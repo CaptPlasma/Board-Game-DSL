@@ -15,6 +15,8 @@ public:
     explicit ASTNode(SourceLocation loc = {}) : location(loc) {}
     virtual ~ASTNode() = default;
 
+    SourceLocation getLocation() const {return location;}
+
     virtual void dump() const = 0;
 
 private:
