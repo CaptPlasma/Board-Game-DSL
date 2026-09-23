@@ -15,42 +15,82 @@ public:
     explicit ASTNode(SourceLocation loc = {}) : location(loc) {}
     virtual ~ASTNode() = default;
 
+    SourceLocation getLocation() const {return location;}
+
+    virtual void dump() const = 0;
+
 private:
     SourceLocation location;
 };
 
+class ExprASTNode : public ASTNode {
+    using ASTNode::ASTNode;
+};
+
 // TODO: concrete node types (wait for tokenizer header completion)
 
-class LiteralASTNode : public ASTNode {
+class LiteralASTNode : public ExprASTNode {
 public:
     enum class Type {Number, Boolean, String};
 
     LiteralASTNode(Type t, std::string val, SourceLocation loc)
-        : ASTNode(loc), literalType(t), value(std::move(val)) {}
+        : ExprASTNode(loc), literalType(t), value(std::move(val)) {}
 
     Type getLiteralType() const {return literalType;}
     std::string_view getValue() const {return value;}
+
+    void dump();
 
 private:
     Type literalType;
     std::string value;
 };
 
-class BinaryExprASTNode : public ASTNode {
+class BinaryExprASTNode : public ExprASTNode {
 public:
     enum class Operation {Add, Subtract, Multiply, Divide, Assign, EQ, GT, LT, GTE, LTE, AND, OR, XOR};
 
-    BinaryExprASTNode(Operation operation, std::unique_ptr<ASTNode> left, std::unique_ptr<ASTNode> right, SourceLocation loc = {})
-        : ASTNode(loc), operation(operation), left(std::move(left)), right(std::move(right)) {}
+    BinaryExprASTNode(Operation operation, std::unique_ptr<ExprASTNode> left, std::unique_ptr<ExprASTNode> right, SourceLocation loc = {})
+        : ExprASTNode(loc), operation(operation), left(std::move(left)), right(std::move(right)) {}
 
     Operation getOperation() const {return operation;}
-    ASTNode* getLeft() const {return left.get();}
-    ASTNode* getRight() const {return right.get();}
+    ExprASTNode* getLeft() const {return left.get();}
+    ExprASTNode* getRight() const {return right.get();}
+
+    void dump();
 
 private:
     Operation operation;
-    std::unique_ptr<ASTNode> left;
-    std::unique_ptr<ASTNode> right;
+    std::unique_ptr<ExprASTNode> left;
+    std::unique_ptr<ExprASTNode> right;
+};
+
+class UnaryExprASTNode : public ExprASTNode {
+public:
+    enum class Operation {NOT, NEGATIVE};
+
+    UnaryExprASTNode(Operation operation, std::unique_ptr<ExprASTNode> child, SourceLocation loc = {})
+        : ExprASTNode(loc), operation(operation), child(std::move(child)) {}
+
+    Operation getOperation() const {return operation;}
+    ExprASTNode* getChild() const {return child.get();}
+
+    void dump();
+
+private:
+    Operation operation;
+    std::unique_ptr<ExprASTNode> child;
+};
+
+class VariableExprASTNode : public ExprASTNode {
+public:
+    VariableExprASTNode(std::string name, SourceLocation loc = {})
+        : ExprASTNode(loc), name(name) {}
+    
+    std::string_view getName() const {return name;}
+
+private:
+    std::string name;
 };
 
 #endif
