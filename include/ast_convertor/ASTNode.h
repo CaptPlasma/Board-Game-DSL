@@ -5,6 +5,8 @@
 #include <string>
 #include <memory>
 
+class ASTVisitor;
+
 class ASTNode {
 public:
     struct SourceLocation {
@@ -15,9 +17,9 @@ public:
     explicit ASTNode(SourceLocation loc = {}) : location(loc) {}
     virtual ~ASTNode() = default;
 
-    SourceLocation getLocation() const {return location;}
+    virtual void accept(ASTVisitor& visitor) = 0;
 
-    virtual void dump() const = 0;
+    SourceLocation getLocation() const {return location;}
 
 private:
     SourceLocation location;
@@ -27,19 +29,17 @@ class ExprASTNode : public ASTNode {
     using ASTNode::ASTNode;
 };
 
-// TODO: concrete node types (wait for tokenizer header completion)
-
-class LiteralASTNode : public ExprASTNode {
+class LiteralExprASTNode : public ExprASTNode {
 public:
     enum class Type {Number, Boolean, String};
 
-    LiteralASTNode(Type t, std::string val, SourceLocation loc)
+    LiteralExprASTNode(Type t, std::string val, SourceLocation loc)
         : ExprASTNode(loc), literalType(t), value(std::move(val)) {}
 
     Type getLiteralType() const {return literalType;}
     std::string_view getValue() const {return value;}
 
-    void dump();
+    void accept(ASTVisitor& visitor) override;
 
 private:
     Type literalType;
@@ -48,7 +48,7 @@ private:
 
 class BinaryExprASTNode : public ExprASTNode {
 public:
-    enum class Operation {Add, Subtract, Multiply, Divide, Assign, EQ, GT, LT, GTE, LTE, AND, OR, XOR};
+    enum class Operation {Add, Sub, Mul, Div, Assign, EQ, GT, LT, GTE, LTE, And, Or};
 
     BinaryExprASTNode(Operation operation, std::unique_ptr<ExprASTNode> left, std::unique_ptr<ExprASTNode> right, SourceLocation loc = {})
         : ExprASTNode(loc), operation(operation), left(std::move(left)), right(std::move(right)) {}
@@ -57,7 +57,7 @@ public:
     ExprASTNode* getLeft() const {return left.get();}
     ExprASTNode* getRight() const {return right.get();}
 
-    void dump();
+    void accept(ASTVisitor& visitor) override;
 
 private:
     Operation operation;
@@ -67,7 +67,7 @@ private:
 
 class UnaryExprASTNode : public ExprASTNode {
 public:
-    enum class Operation {NOT, NEGATIVE};
+    enum class Operation {Not, Neg};
 
     UnaryExprASTNode(Operation operation, std::unique_ptr<ExprASTNode> child, SourceLocation loc = {})
         : ExprASTNode(loc), operation(operation), child(std::move(child)) {}
@@ -75,7 +75,7 @@ public:
     Operation getOperation() const {return operation;}
     ExprASTNode* getChild() const {return child.get();}
 
-    void dump();
+    void accept(ASTVisitor& visitor) override;
 
 private:
     Operation operation;
@@ -88,6 +88,8 @@ public:
         : ExprASTNode(loc), name(name) {}
     
     std::string_view getName() const {return name;}
+
+    void accept(ASTVisitor& visitor) override;
 
 private:
     std::string name;
