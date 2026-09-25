@@ -48,7 +48,7 @@ private:
 
 class BinaryExprASTNode : public ExprASTNode {
 public:
-    enum class Operation {Add, Subtract, Multiply, Divide, Assign, EQ, GT, LT, GTE, LTE, AND, OR, XOR};
+    enum class Operation {Add, Sub, Mul, Div, Assign, EQ, GT, LT, GTE, LTE, And, Or};
 
     BinaryExprASTNode(Operation operation, std::unique_ptr<ExprASTNode> left, std::unique_ptr<ExprASTNode> right, SourceLocation loc = {})
         : ExprASTNode(loc), operation(operation), left(std::move(left)), right(std::move(right)) {}
@@ -67,7 +67,7 @@ private:
 
 class UnaryExprASTNode : public ExprASTNode {
 public:
-    enum class Operation {NOT, NEGATIVE};
+    enum class Operation {Not, Neg};
 
     UnaryExprASTNode(Operation operation, std::unique_ptr<ExprASTNode> child, SourceLocation loc = {})
         : ExprASTNode(loc), operation(operation), child(std::move(child)) {}

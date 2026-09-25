@@ -13,12 +13,4 @@ public:
     virtual void visit(VariableExprASTNode& node);
 };
 
-class DumpASTVisitor : public ASTVisitor {
-public:
-    void visit(LiteralExprASTNode& node) override;
-    void visit(BinaryExprASTNode& node) override;
-    void visit(UnaryExprASTNode& node) override;
-    void visit(VariableExprASTNode& node) override;
-};
-
 #endif
