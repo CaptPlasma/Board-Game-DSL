@@ -1,7 +1,7 @@
 #ifndef ASTVISITOR_H
 #define ASTVISITOR_H
 
-#include "ASTNode.h"
+#include "ast_convertor/ASTNode.h"
 
 class ASTVisitor {
 public:
