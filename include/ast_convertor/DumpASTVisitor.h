@@ -14,6 +14,7 @@ public:
     void visit(const VariableExprASTNode& node) override;
     void visit(const CodeBlockASTNode& node) override;
     void visit(const FunctionExprASTNode& node) override;
+    void visit(const CallExprASTNode& node) override;
     void visit(const OptionASTNode& node) override;
     void visit(const LoopASTNode& node) override;
     void visit(const ConditionalASTNode& node) override;

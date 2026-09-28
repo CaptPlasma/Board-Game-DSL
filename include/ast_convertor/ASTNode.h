@@ -127,19 +127,36 @@ private:
     std::unique_ptr<CodeBlockASTNode> body;
 };
 
+class CallExprASTNode : public ExprASTNode {
+public:
+    CallExprASTNode(std::unique_ptr<VariableExprASTNode> fn, std::vector<std::unique_ptr<ExprASTNode>>& params, SourceLocation loc = {})
+        : ExprASTNode(loc), fn(std::move(fn)), params(std::move(params)) {}
+    
+    const VariableExprASTNode& getFn() const {return *fn;}
+    const std::vector<std::unique_ptr<ExprASTNode>>& getParams() const {return params;}
+
+    void accept(ASTVisitor& visitor) const override;
+
+private:
+    std::unique_ptr<VariableExprASTNode> fn;
+    std::vector<std::unique_ptr<ExprASTNode>> params;
+};
+
 class OptionASTNode : public ASTNode {
 public:
-    OptionASTNode(std::unique_ptr<LiteralExprASTNode> target, std::vector<std::unique_ptr<LiteralExprASTNode>>& options, std::vector<std::unique_ptr<CodeBlockASTNode>>& bodies, SourceLocation loc = {})
-        : ASTNode(loc), target(std::move(target)), options(std::move(options)), bodies(std::move(bodies)) {}
+    OptionASTNode(std::unique_ptr<ExprASTNode> target, std::unique_ptr<LiteralExprASTNode> prompt, std::vector<std::unique_ptr<LiteralExprASTNode>>& options, std::vector<std::unique_ptr<CodeBlockASTNode>>& bodies, SourceLocation loc = {})
+        : ASTNode(loc), target(std::move(target)), prompt(std::move(prompt)), options(std::move(options)), bodies(std::move(bodies)) {}
     
-    const LiteralExprASTNode& getTarget() const {return *target;}
+    const ExprASTNode& getTarget() const {return *target;}
+    const LiteralExprASTNode& getPrompt() const {return *prompt;}
     const std::vector<std::unique_ptr<LiteralExprASTNode>>& getOptions() const {return options;};
     const std::vector<std::unique_ptr<CodeBlockASTNode>>& getBodies() const {return bodies;};
 
     void accept(ASTVisitor& visitor) const override;
 
 private:
-    std::unique_ptr<LiteralExprASTNode> target;
+    std::unique_ptr<ExprASTNode> target;
+    std::unique_ptr<LiteralExprASTNode> prompt;
     std::vector<std::unique_ptr<LiteralExprASTNode>> options;
     std::vector<std::unique_ptr<CodeBlockASTNode>> bodies;
 };

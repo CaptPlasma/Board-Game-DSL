@@ -103,6 +103,16 @@ void DumpASTVisitor::visit(const FunctionExprASTNode& node) {
     indentLevel--;
 }
 
+void DumpASTVisitor::visit(const CallExprASTNode& node) {
+    printIndent();
+
+    out << "Call:\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
 void DumpASTVisitor::visit(const OptionASTNode& node) {
     printIndent();
 

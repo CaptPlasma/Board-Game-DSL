@@ -32,6 +32,10 @@ void FunctionExprASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
 
+void CallExprASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
 void OptionASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }

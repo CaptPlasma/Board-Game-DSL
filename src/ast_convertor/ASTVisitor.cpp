@@ -28,8 +28,15 @@ void ASTVisitor::visit(const FunctionExprASTNode& node) {
     node.getBody().accept(*this);
 }
 
+void ASTVisitor::visit(const CallExprASTNode& node) {
+    node.getFn().accept(*this);
+    for (const std::unique_ptr<ExprASTNode>& node : node.getParams())
+        node->accept(*this);
+}
+
 void ASTVisitor::visit(const OptionASTNode& node) {
     node.getTarget().accept(*this);
+    node.getPrompt().accept(*this);
     for (const std::unique_ptr<LiteralExprASTNode>& node : node.getOptions())
         node->accept(*this);
     for (const std::unique_ptr<CodeBlockASTNode>& node : node.getBodies())
