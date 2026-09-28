@@ -101,7 +101,8 @@ private:
 
 class CodeBlockASTNode : public ASTNode {
 public:
-    CodeBlockASTNode(std::vector<std::unique_ptr<ASTNode>> body, SourceLocation loc = {});
+    CodeBlockASTNode(std::vector<std::unique_ptr<ASTNode>>& body, SourceLocation loc = {})
+        : ASTNode(loc), body(std::move(body)) {}
     
     const std::vector<std::unique_ptr<ASTNode>>& getBody() const {return body;};
 
@@ -113,7 +114,8 @@ private:
 
 class FunctionExprASTNode : public ExprASTNode {
 public:
-    FunctionExprASTNode(std::vector<std::unique_ptr<VariableExprASTNode>> params, std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {});
+    FunctionExprASTNode(std::vector<std::unique_ptr<VariableExprASTNode>>& params, std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {})
+        : ExprASTNode(loc), params(std::move(params)), body(std::move(body)) {}
     
     const std::vector<std::unique_ptr<VariableExprASTNode>>& getParams() const {return params;};
     const CodeBlockASTNode& getBody() const {return *body;};
@@ -127,7 +129,8 @@ private:
 
 class OptionASTNode : public ASTNode {
 public:
-    OptionASTNode(std::unique_ptr<LiteralExprASTNode> target, std::vector<std::unique_ptr<LiteralExprASTNode>> options, std::vector<std::unique_ptr<CodeBlockASTNode>> bodies, SourceLocation loc = {});
+    OptionASTNode(std::unique_ptr<LiteralExprASTNode> target, std::vector<std::unique_ptr<LiteralExprASTNode>>& options, std::vector<std::unique_ptr<CodeBlockASTNode>>& bodies, SourceLocation loc = {})
+        : ASTNode(loc), target(std::move(target)), options(std::move(options)), bodies(std::move(bodies)) {}
     
     const LiteralExprASTNode& getTarget() const {return *target;}
     const std::vector<std::unique_ptr<LiteralExprASTNode>>& getOptions() const {return options;};
