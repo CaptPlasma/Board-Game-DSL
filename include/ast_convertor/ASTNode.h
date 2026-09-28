@@ -12,10 +12,14 @@ public:
     struct SourceLocation {
         size_t line = 0;
         size_t column = 0;
+
+        SourceLocation() {} 
     };
 
     explicit ASTNode(SourceLocation loc = {}) : location(loc) {}
     virtual ~ASTNode() = default;
+
+    friend std::ostream& operator<<(std::ostream& os, const ASTNode& node);
 
     virtual void accept(ASTVisitor& visitor) = 0;
 
@@ -33,7 +37,7 @@ class LiteralExprASTNode : public ExprASTNode {
 public:
     enum class Type {Number, Boolean, String};
 
-    LiteralExprASTNode(Type t, std::string val, SourceLocation loc)
+    LiteralExprASTNode(Type t, std::string val, SourceLocation loc = {})
         : ExprASTNode(loc), literalType(t), value(std::move(val)) {}
 
     Type getLiteralType() const {return literalType;}

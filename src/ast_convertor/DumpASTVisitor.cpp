@@ -1,4 +1,4 @@
-#include "DumpASTVisitor.h"
+#include "ast_convertor/DumpASTVisitor.h"
 #include <iostream>
 
 void DumpASTVisitor::printIndent() {
@@ -15,16 +15,6 @@ void DumpASTVisitor::visit(LiteralExprASTNode& node) {
     } else {
         out << node.getValue() << '\n';
     }
-
-    indentLevel++;
-    ASTVisitor::visit(node);
-    indentLevel--;
-}
-
-void DumpASTVisitor::visit(BinaryExprASTNode& node) {
-    printIndent();
-
-    out << "BinaryExpr [" << binaryOpToString(node.getOperation()) << "]\n";
 
     indentLevel++;
     ASTVisitor::visit(node);
@@ -52,10 +42,10 @@ std::string binaryOpToString(BinaryExprASTNode::Operation op) {
 }
 }
 
-void DumpASTVisitor::visit(UnaryExprASTNode& node) {
+void DumpASTVisitor::visit(BinaryExprASTNode& node) {
     printIndent();
 
-    out << "UnaryExpr [" << unaryOpToString(node.getOperation()) << "]\n";
+    out << "BinaryExpr [" << binaryOpToString(node.getOperation()) << "]\n";
 
     indentLevel++;
     ASTVisitor::visit(node);
@@ -71,6 +61,16 @@ std::string unaryOpToString(UnaryExprASTNode::Operation op) {
     }
     return "Unknown operation";
 }
+}
+
+void DumpASTVisitor::visit(UnaryExprASTNode& node) {
+    printIndent();
+
+    out << "UnaryExpr [" << unaryOpToString(node.getOperation()) << "]\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
 }
 
 void DumpASTVisitor::visit(VariableExprASTNode& node) {
