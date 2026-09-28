@@ -6,7 +6,7 @@ void DumpASTVisitor::printIndent() {
         out << "\t";
 }
 
-void DumpASTVisitor::visit(LiteralExprASTNode& node) {
+void DumpASTVisitor::visit(const LiteralExprASTNode& node) {
     printIndent();
     out << "LiteralExpr: ";
 
@@ -37,12 +37,14 @@ std::string binaryOpToString(BinaryExprASTNode::Operation op) {
         case BinaryExprASTNode::Operation::LTE: return "<=";
         case BinaryExprASTNode::Operation::And: return "&&";
         case BinaryExprASTNode::Operation::Or: return "||";
+        case BinaryExprASTNode::Operation::Index: return "[]";
+        case BinaryExprASTNode::Operation::Field: return ".";
     }
     return "Unknown operation";
 }
 }
 
-void DumpASTVisitor::visit(BinaryExprASTNode& node) {
+void DumpASTVisitor::visit(const BinaryExprASTNode& node) {
     printIndent();
 
     out << "BinaryExpr [" << binaryOpToString(node.getOperation()) << "]\n";
@@ -63,7 +65,7 @@ std::string unaryOpToString(UnaryExprASTNode::Operation op) {
 }
 }
 
-void DumpASTVisitor::visit(UnaryExprASTNode& node) {
+void DumpASTVisitor::visit(const UnaryExprASTNode& node) {
     printIndent();
 
     out << "UnaryExpr [" << unaryOpToString(node.getOperation()) << "]\n";
@@ -73,10 +75,70 @@ void DumpASTVisitor::visit(UnaryExprASTNode& node) {
     indentLevel--;
 }
 
-void DumpASTVisitor::visit(VariableExprASTNode& node) {
+void DumpASTVisitor::visit(const VariableExprASTNode& node) {
     printIndent();
 
     out << "VariableExpr: " << node.getName() << '\n';
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
+void DumpASTVisitor::visit(const CodeBlockASTNode& node) {
+    printIndent();
+
+    out << "CodeBlock:\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
+void DumpASTVisitor::visit(const FunctionExprASTNode& node) {
+    printIndent();
+
+    out << "Function:\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
+void DumpASTVisitor::visit(const CallExprASTNode& node) {
+    printIndent();
+
+    out << "Call:\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
+void DumpASTVisitor::visit(const OptionASTNode& node) {
+    printIndent();
+
+    out << "Options:\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
+void DumpASTVisitor::visit(const LoopASTNode& node) {
+    printIndent();
+
+    out << "Loop:\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
+void DumpASTVisitor::visit(const ConditionalASTNode& node) {
+    printIndent();
+
+    out << "If/Else:\n";
 
     indentLevel++;
     ASTVisitor::visit(node);

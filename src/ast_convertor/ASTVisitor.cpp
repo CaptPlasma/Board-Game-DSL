@@ -1,18 +1,55 @@
 #include "ast_convertor/ASTVisitor.h"
 
-void ASTVisitor::visit(LiteralExprASTNode& node) {
+void ASTVisitor::visit(const LiteralExprASTNode& node) {
 
 }
 
-void ASTVisitor::visit(BinaryExprASTNode& node) {
-    if (node.getLeft()) node.getLeft()->accept(*this);
-    if (node.getRight()) node.getRight()->accept(*this);
+void ASTVisitor::visit(const BinaryExprASTNode& node) {
+    node.getLeft().accept(*this);
+    node.getRight().accept(*this);
 }
 
-void ASTVisitor::visit(UnaryExprASTNode& node) {
-    if (node.getChild()) node.getChild()->accept(*this);
+void ASTVisitor::visit(const UnaryExprASTNode& node) {
+    node.getChild().accept(*this);
 }
 
-void ASTVisitor::visit(VariableExprASTNode& node) {
+void ASTVisitor::visit(const VariableExprASTNode& node) {
 
+}
+
+void ASTVisitor::visit(const CodeBlockASTNode& node) {
+    for (const std::unique_ptr<ASTNode>& node : node.getBody())
+        node->accept(*this);
+}
+
+void ASTVisitor::visit(const FunctionExprASTNode& node) {
+    for (const std::unique_ptr<VariableExprASTNode>& node : node.getParams())
+        node->accept(*this);
+    node.getBody().accept(*this);
+}
+
+void ASTVisitor::visit(const CallExprASTNode& node) {
+    node.getFn().accept(*this);
+    for (const std::unique_ptr<ExprASTNode>& node : node.getParams())
+        node->accept(*this);
+}
+
+void ASTVisitor::visit(const OptionASTNode& node) {
+    node.getTarget().accept(*this);
+    node.getPrompt().accept(*this);
+    for (const std::unique_ptr<LiteralExprASTNode>& node : node.getOptions())
+        node->accept(*this);
+    for (const std::unique_ptr<CodeBlockASTNode>& node : node.getBodies())
+        node->accept(*this);
+}
+
+void ASTVisitor::visit(const LoopASTNode& node) {
+    node.getCondition().accept(*this);
+    node.getBody().accept(*this);
+}
+
+void ASTVisitor::visit(const ConditionalASTNode& node) {
+    node.getCondition().accept(*this);
+    node.getBody().accept(*this);
+    node.getAlternative().accept(*this);
 }

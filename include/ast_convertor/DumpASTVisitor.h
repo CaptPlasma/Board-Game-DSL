@@ -8,10 +8,16 @@ class DumpASTVisitor : public ASTVisitor {
 public:
     explicit DumpASTVisitor(std::ostream& os = std::cout) : out(os) {}
 
-    void visit(LiteralExprASTNode& node) override;
-    void visit(BinaryExprASTNode& node) override;
-    void visit(UnaryExprASTNode& node) override;
-    void visit(VariableExprASTNode& node) override;
+    void visit(const LiteralExprASTNode& node) override;
+    void visit(const BinaryExprASTNode& node) override;
+    void visit(const UnaryExprASTNode& node) override;
+    void visit(const VariableExprASTNode& node) override;
+    void visit(const CodeBlockASTNode& node) override;
+    void visit(const FunctionExprASTNode& node) override;
+    void visit(const CallExprASTNode& node) override;
+    void visit(const OptionASTNode& node) override;
+    void visit(const LoopASTNode& node) override;
+    void visit(const ConditionalASTNode& node) override;
 
 private:
     unsigned indentLevel = 0;
