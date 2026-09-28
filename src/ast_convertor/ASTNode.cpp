@@ -8,18 +8,38 @@ std::ostream& operator<<(std::ostream& os, const ASTNode& node) {
     return os;
 }
 
-void LiteralExprASTNode::accept(ASTVisitor& visitor) {
+void LiteralExprASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
 
-void BinaryExprASTNode::accept(ASTVisitor& visitor) {
+void BinaryExprASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
 
-void UnaryExprASTNode::accept(ASTVisitor& visitor) {
+void UnaryExprASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
 
-void VariableExprASTNode::accept(ASTVisitor& visitor) {
+void VariableExprASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
+void CodeBlockASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
+void FunctionExprASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
+void OptionASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
+void LoopASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
+void ConditionalASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
