@@ -46,11 +46,11 @@ class StaticChecker {
     private:
         ValueType checkNode(const ASTNode* node);
 
-        ValueType checkLiteral(const LiteralASTNode* node);
+        ValueType checkLiteral(const LiteralExprASTNode* node);
         ValueType checkBinaryExpr(const BinaryExprASTNode* node);
         // TODO: add check function for other ASTNode types
 
-        static ValueType getValueTypeFromLieteral(LiteralASTNode::Type type);
+        static ValueType getValueTypeFromLieteral(LiteralExprASTNode::Type type);
         void report(std::string message, const ASTNode& node); //records an error, with message, and node and adds that to errors
 
         SymbolTable symbols;

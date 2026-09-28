@@ -371,3 +371,59 @@ Turn(number):
   Dice = Show(Roll)
   return Roll
 ```
+
+# Check-in 2
+
+## Planned division of main responsibilities between team members, considering how to enable working in parallel as much as possible.
+
+*Consider the following points:*
+
+*Modular design for the software system: what is the input, output of each component? Who is responsible for each component? Do you want to be jointly responsible for some components?*
+
++ Spec as shown below
++ Header files to be completed earlier (according to timeline)
++ Allows for relying on header file of previous step
++ Components will have one member take ownership with others helping where available
+
+*What is the data at each interface point? Are there invariants over the data other than the class structure?*
+
++ As shown in spec below
+
+*How will you be able to build component X independently? Can you write tests for component X independently of its dependent components?*
+
++ Spec as shown below
++ Header files to be completed earlier (according to timeline)
++ Allows for relying on header file of previous step
+
+*Who will be responsible for writing which tests, and when (will the same people write the tests as the code)?*
+
++ Everyone is responsible for writing tests for their own code
++ If help is needed, other group members will pitch in
+
+*Are there design or other project tasks (possibly including team management), other than these components, that need to be assigned/completed?*
+
++ Front-end: add in this document
++ User studies
++ Documentation
++ CLI (for first user study)
++ Final showcase video
++ Fleshed out example board games
+
+*Roadmap/timeline(s) for what should be done when, and how you will synchronise/check-in with each other to make sure progress is on-track. Talk clearly with your team members about your expectations for communication and progress, and what you will do as a team if someone falls behind.*
+
+*Summary of progress so far.*
+
+[Roadmap](https://mermaid.ai/live/edit#pako:eNqFkk-L2zAQxb-KmHM2a0lWHJtSKJsu7aGXNrRQfNFas4lYWzKSvGwb8t0rbf7gxIH6JI3nvfm9QTtorEKoIOgOW22wNiR-QYcWyfqi9s0aUt4zSiry3UrVyZ40tutbDBhLK_2qvY4t9pk49L01Xj_pVgeN_qD_hSrpOfnw5D6S9SfysMXm5U4bwqL-C0qFzp8tD5pHp5NGHDQjwWo4dqwHTB1ltPhq4jTZEp0cOjRBhgQ0gjx1BPTBj398fpPpfFF71M4H8hqhjrGUbYap7Tgcz6bheLT6EaQLZPDoiA-DOq8kxaPZfcau8vGU74zg7GBUAhgb3JifnIopQJ4AsLHR4xRmuuSkLa8o8iPFUXwbw6doqC4oaD6lEP8zGm3-p1ZoSd9K42-j0sUVqjg8CJjBxmkFVXADzqBD18l0hV2S1xC28V3UUMWjku6lhtrso6aX5re13UkW-TZbqJ5l6-Nt6JUMuNJy42R3rjo08bk-xCQBKiry4t0Fqh28QXVXsPmSCiZyRmnORLGcwR-oeL6YFyIvKec8y4ol3c_g7_vcbF7yklJaspJlCyEo3f8D9ZQjJw)
+
+*Division of Responsibilities (for check-in 3)*
+
+| Person | Primary Component | Secondary / Rebalancing Tasks | Target Workload
+|--|--|--|--|
+| Team Member A | Tokenizer (10%) | Language Spec & Example Games: Write user-facing documentation. Defines language syntax rules and writes 2–3 complete sample DSL files for target board games. | ~20% |
+| Team Member C | Parser (25%) | Grammar & Syntax Errors: Owns context-free grammar logic, operator precedence, and friendly syntax error messaging. | ~20%|
+| CaptPlasma | AST Converter (15%) | CLI Driver & Test Harness: Builds the command-line runner, test runner infrastructure, and AST visualization tools. | ~20%|
+| Team Member D | Static Checker (25%) | Type & Scope Engine: Builds symbol tables, type validation rules, and checks for illegal game states before execution. | ~20% |
+| Team Member B | Evaluator (25%) | Runtime Engine & State Machine: Manages interactive player inputs, turn-by-turn state mutations, and win/loss rules. | ~20% |
+
+## Rough Spec
+See [internal spec document](https://docs.google.com/document/d/1K6O0VVc-3g2EG2VCyUbIu6HIbC14SbFd9iUeAJXoH5g/edit?usp=sharing)
