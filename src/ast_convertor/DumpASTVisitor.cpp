@@ -37,6 +37,8 @@ std::string binaryOpToString(BinaryExprASTNode::Operation op) {
         case BinaryExprASTNode::Operation::LTE: return "<=";
         case BinaryExprASTNode::Operation::And: return "&&";
         case BinaryExprASTNode::Operation::Or: return "||";
+        case BinaryExprASTNode::Operation::Index: return "[]";
+        case BinaryExprASTNode::Operation::Field: return ".";
     }
     return "Unknown operation";
 }
