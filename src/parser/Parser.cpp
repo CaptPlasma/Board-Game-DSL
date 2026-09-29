@@ -29,11 +29,18 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
 
     switch (stream.peek().type) {
         case TokenType::TOKEN_IF:
-            // TODO
-            break;
-        case TokenType::TOKEN_ELSE:
-            // TODO
-            break;
+            // Handle conditional
+
+            // Handle body
+
+            // Handle else
+
+
+        //     // TODO
+        //     break;
+        // case TokenType::TOKEN_ELSE:
+        //     // TODO
+        //     break;
         case TokenType::TOKEN_WHILE:
             // TODO
             break;
@@ -90,6 +97,31 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream) {
             //     std::make_unique<CodeBlockASTNode>(codeBlock, codeBlockLoc),
             //     loc
             // );
+
+
+        // literals
+        case TokenType::TOKEN_NUMBER:
+        case TokenType::TOKEN_STRING:
+        case TokenType::TOKEN_BOOL:
+
+        // operations
+        case TokenType::OP_PLUS:
+        case TokenType::OP_MINUS:
+        case TokenType::OP_MUL:
+        case TokenType::OP_DIV:
+        case TokenType::OP_MOD:
+        case TokenType::OP_EQUALS:
+        case TokenType::OP_NOT_EQUALS:
+        case TokenType::OP_LESS:
+        case TokenType::OP_LESS_EQUALS:
+        case TokenType::OP_GREATER:
+        case TokenType::OP_GREATER_EQUALS:
+        case TokenType::KW_AND:
+        case TokenType::KW_OR:
+        case TokenType::KW_NOT:
+        case TokenType::OP_PLUS_ASSIGN:
+        case TokenType::OP_MINUS_ASSIGN:
+
         default:
             return nullptr; // TODO: add error
     }
