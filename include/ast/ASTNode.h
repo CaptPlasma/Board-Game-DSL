@@ -82,7 +82,7 @@ private:
 
 class UnaryExprASTNode : public ExprASTNode {
 public:
-    enum class Operation {Not, Neg};
+    enum class Operation {Not, Neg, Pos};
 
     UnaryExprASTNode(Operation operation, std::unique_ptr<ExprASTNode> child, SourceLocation loc = {})
         : ExprASTNode(loc), operation(operation), child(std::move(child)) {}
