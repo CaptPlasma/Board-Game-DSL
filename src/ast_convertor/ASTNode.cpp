@@ -1,6 +1,6 @@
-#include "ast_convertor/ASTNode.h"
-#include "ast_convertor/ASTVisitor.h"
-#include "ast_convertor/DumpASTVisitor.h"
+#include "ast/ASTNode.h"
+#include "ast/ASTVisitor.h"
+#include "ast/DumpASTVisitor.h"
 
 std::ostream& operator<<(std::ostream& os, const ASTNode& node) {
     DumpASTVisitor visitor(os);

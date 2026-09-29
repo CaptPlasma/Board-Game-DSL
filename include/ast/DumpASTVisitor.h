@@ -1,7 +1,7 @@
 #ifndef DUMPASTVISITOR_H
 #define DUMPASTVISITOR_H
 
-#include "ast_convertor/ASTVisitor.h"
+#include "ast/ASTVisitor.h"
 #include <iostream>
 
 class DumpASTVisitor : public ASTVisitor {
