@@ -35,11 +35,18 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
     switch (stream.peek().type) {
         // control flow cases
         case TokenType::TOKEN_IF:
-            // TODO
-            break;
-        case TokenType::TOKEN_ELSE:
-            // TODO
-            break;
+            // Handle conditional
+
+            // Handle body
+
+            // Handle else
+
+
+        //     // TODO
+        //     break;
+        // case TokenType::TOKEN_ELSE:
+        //     // TODO
+        //     break;
         case TokenType::TOKEN_WHILE:
             // TODO
             break;

@@ -1,7 +1,6 @@
 #ifndef TOKENIZER_H
 #define TOKENIZER_H
 
-
 #include <string>
 #include <string_view>
 #include <vector>
@@ -53,6 +52,5 @@ struct Token {
 };
 
 std::vector<Token> tokenize(const std::string& rawtext);
-
 
 #endif
