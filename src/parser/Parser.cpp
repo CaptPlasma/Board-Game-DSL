@@ -1,9 +1,14 @@
 #include "parser/parser.h"
 #include "ast/ASTNode.h"
 #include "TokenStream.h"
+#include <queue>
 
 std::unique_ptr<ASTNode> parseStatement(TokenStream& stream);
 std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream);
+std::unique_ptr<ExprASTNode> createIdLiteralNode(TokenStream& stream);
+
+ASTNode::SourceLocation::SourceLocation(Location loc)
+    : line(loc.line), column(loc.column) {}
 
 std::unique_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
     if (tokens.empty()) return nullptr;
@@ -28,6 +33,7 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
     if (stream.isAtEnd()) return nullptr;
 
     switch (stream.peek().type) {
+        // control flow cases
         case TokenType::TOKEN_IF:
             // TODO
             break;
@@ -54,45 +60,114 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
     return nullptr;
 }
 
+/***
+ * parses 1 whole expression group and returns the expression root
+ * i.e. 1 + fn(2, 3) * (4 + 5)
+ */
 std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream) {
     if (stream.isAtEnd()) return nullptr;
 
-    // TODO: case for each expr-related token
+    std::unique_ptr<ExprASTNode> root = nullptr;
+
+    // start of expression
     switch (stream.peek().type) {
-        // identifiers
-        case TokenType::KW_SETTINGS:
-        case TokenType::KW_BOARD:
-        case TokenType::KW_GAMELOOP:
-        case TokenType::KW_OPTIONS:
-        case TokenType::KW_TITLE:
-        case TokenType::KW_MIN_PLAYERS:
-        case TokenType::KW_MAX_PLAYERS:
-        case TokenType::KW_NUM_TILES:
-        case TokenType::KW_TILES:
-        case TokenType::KW_DEFAULT_PLAYER:
-        case TokenType::KW_DEFAULT_TILE:
-        case TokenType::KW_ON_LAND:
-        case TokenType::KW_ADVANCE:
-        case TokenType::KW_ENDTURN:
-        case TokenType::KW_WIN:
-            // Location loc = stream.peek().location;
-            // std::unique_ptr<VariableExprASTNode> idNode = std::make_unique<VariableExprASTNode>(stream.peek().text, stream.consume().location);
+        case TokenType::IDENTIFIER:
+        case TokenType::TOKEN_NUMBER:
+        case TokenType::TOKEN_STRING:
+        case TokenType::TOKEN_BOOL:
+            root = createIdLiteralNode(stream);
+            break;
 
-            // // if not fn call
-            // if (stream.peek().type != TokenType::LPAREN) {
-            //     return idNode;
-            // }
+        case TokenType::OP_NOT:
+        case TokenType::OP_NEG:
+            return nullptr; // TODO: parseUnaryExprStatement
+            break;
+            
+        case TokenType::KW_SET: {
+            Location loc = stream.consume().location;
 
-            // // if fn call
-            // Location codeBlockLoc = stream.peek().location;
-            // return std::make_unique<CallExprASTNode>(
-            //     idNode,
-            //     std::make_unique<CodeBlockASTNode>(codeBlock, codeBlockLoc),
-            //     loc
-            // );
+            std::unique_ptr<ExprASTNode> leftChild = parseExprStatement(stream);
+
+            if (stream.consume().type != TokenType::KW_TO) return nullptr; // TODO: throw error
+
+            root = std::make_unique<BinaryExprASTNode>(
+                BinaryExprASTNode::Operation::Assign,
+                std::move(leftChild),
+                parseExprStatement(stream),
+                loc);
+            
+            break;
+        }
+
+        case TokenType::LPAREN:
+            return nullptr; // TODO: parseParenthesesExprStatement
+            break;
+
         default:
-            return nullptr; // TODO: add error
+            return nullptr; // TODO: throw error
+    }
+
+    const ExprASTNode* rightLeaf = root.get();
+    while (!stream.isAtEnd()) {
+        switch (stream.peek().type) {
+            // only allowed when rightmost leaf is nullptr
+            case TokenType::IDENTIFIER:
+            case TokenType::TOKEN_NUMBER:
+            case TokenType::TOKEN_STRING:
+            case TokenType::TOKEN_BOOL:
+                if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
+                    n->setRight(createIdLiteralNode(stream));
+                }
+                else {
+                    return nullptr; // TODO: throw error
+                }
+                break;
+            
+            case TokenType::OP_PLUS:
+            case TokenType::OP_MINUS:
+            case TokenType::OP_MUL:
+            case TokenType::OP_DIV:
+            case TokenType::OP_MOD:
+            case TokenType::OP_EQUALS:
+            case TokenType::OP_NOT_EQUALS:
+            case TokenType::OP_LESS:
+            case TokenType::OP_LESS_EQUALS:
+            case TokenType::OP_GREATER:
+            case TokenType::OP_GREATER_EQUALS:
+            case TokenType::OP_AND:
+            case TokenType::OP_OR:
+            case TokenType::KW_ASSIGN:
+                break;
+            case TokenType::OP_NOT:
+            case TokenType::OP_NEG:
+                break;
+
+            case TokenType::KW_SET:
+                break;
+            case TokenType::LBRACK:
+                break;
+            case TokenType::LPAREN:
+                break;
+
+            default:
+                return nullptr; // TODO: add error
+        }
     }
 
     return nullptr;
+}
+
+std::unique_ptr<ExprASTNode> createIdLiteralNode(TokenStream& stream) {
+    std::string_view text = stream.peek().text;
+    switch (stream.peek().type) {
+        case TokenType::IDENTIFIER:
+            return std::make_unique<VariableExprASTNode>(text, stream.consume().location);
+        case TokenType::TOKEN_NUMBER:
+            return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, text, stream.consume().location);
+        case TokenType::TOKEN_STRING:
+            return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, text, stream.consume().location);
+        case TokenType::TOKEN_BOOL:
+            return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Boolean, text, stream.consume().location);
+    }
+    return nullptr; // throw error
 }
