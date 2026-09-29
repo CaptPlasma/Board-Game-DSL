@@ -61,6 +61,15 @@ public:
     const ExprASTNode& getLeft() const {return *left;}
     const ExprASTNode& getRight() const {return *right;}
 
+    /***
+     * precond: newRight has no left node
+     */
+    void rotateRight(std::unique_ptr<BinaryExprASTNode> newRight);
+    /***
+     * precond: right is nullptr
+     */
+    void setRight(std::unique_ptr<ExprASTNode> right);
+
     void accept(ASTVisitor& visitor) const override;
 
 private:

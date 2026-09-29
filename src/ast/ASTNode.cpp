@@ -7,3 +7,8 @@ std::ostream& operator<<(std::ostream& os, const ASTNode& node) {
     const_cast<ASTNode&>(node).accept(visitor); 
     return os;
 }
+
+void BinaryExprASTNode::rotateRight(std::unique_ptr<BinaryExprASTNode> newRight) {
+    newRight->left = std::move(this->right);
+    this->right = std::move(newRight);
+}
