@@ -58,3 +58,11 @@ void ASTVisitor::visit(const ConditionalASTNode& node) {
     node.getBody().accept(*this);
     node.getAlternative().accept(*this);
 }
+
+void ASTVisitor::visit(const ReturnASTNode& node) {
+    node.getValue().accept(*this);
+}
+
+void ASTVisitor::visit(const BreakASTNode& node) {
+    
+}

@@ -51,3 +51,11 @@ void LoopASTNode::accept(ASTVisitor& visitor) const {
 void ConditionalASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
+
+void ReturnASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
+void BreakASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}

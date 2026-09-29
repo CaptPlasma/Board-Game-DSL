@@ -154,3 +154,23 @@ void DumpASTVisitor::visit(const ConditionalASTNode& node) {
     ASTVisitor::visit(node);
     indentLevel--;
 }
+
+void DumpASTVisitor::visit(const ReturnASTNode& node) {
+    printIndent();
+
+    out << "Return:\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
+void DumpASTVisitor::visit(const BreakASTNode& node) {
+    printIndent();
+
+    out << "Break\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
