@@ -112,6 +112,19 @@ private:
     std::vector<std::unique_ptr<ASTNode>> body;
 };
 
+class ProgramASTNode : public ASTNode {
+public:
+    ProgramASTNode(std::vector<std::unique_ptr<ASTNode>>& body, SourceLocation loc = {})
+        : ASTNode(loc), body(std::move(body)) {}
+    
+    const std::vector<std::unique_ptr<ASTNode>>& getBody() const {return body;};
+
+    void accept(ASTVisitor& visitor) const override;
+
+private:
+    std::vector<std::unique_ptr<ASTNode>> body;
+};
+
 class FunctionExprASTNode : public ExprASTNode {
 public:
     FunctionExprASTNode(std::vector<std::unique_ptr<VariableExprASTNode>>& params, std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {})
@@ -176,7 +189,7 @@ private:
     std::unique_ptr<CodeBlockASTNode> body;
 };
 
-class ConditionalASTNode: public ASTNode {
+class ConditionalASTNode : public ASTNode {
 public:
     ConditionalASTNode(std::unique_ptr<ExprASTNode> condition, std::unique_ptr<CodeBlockASTNode> body, std::unique_ptr<CodeBlockASTNode> alternative, SourceLocation loc = {})
         : ASTNode(loc), condition(std::move(condition)), body(std::move(body)), alternative(std::move(alternative)) {}
@@ -191,6 +204,27 @@ private:
     std::unique_ptr<ExprASTNode> condition;
     std::unique_ptr<CodeBlockASTNode> body;
     std::unique_ptr<CodeBlockASTNode> alternative;
+};
+
+class ReturnASTNode : public ASTNode {
+public:
+    ReturnASTNode(std::unique_ptr<ExprASTNode> value, SourceLocation loc = {})
+        : ASTNode(loc), value(std::move(value)) {}
+
+    const ExprASTNode& getValue() const {return *value;}
+
+    void accept(ASTVisitor& visitor) const override;
+
+private:
+    std::unique_ptr<ExprASTNode> value;
+};
+
+class BreakASTNode : public ASTNode {
+public:
+    BreakASTNode(SourceLocation loc = {})
+        : ASTNode(loc) {}
+
+    void accept(ASTVisitor& visitor) const override;
 };
 
 #endif

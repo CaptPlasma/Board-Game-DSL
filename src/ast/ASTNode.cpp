@@ -1,6 +1,6 @@
-#include "ast_convertor/ASTNode.h"
-#include "ast_convertor/ASTVisitor.h"
-#include "ast_convertor/DumpASTVisitor.h"
+#include "ast/ASTNode.h"
+#include "ast/ASTVisitor.h"
+#include "ast/DumpASTVisitor.h"
 
 std::ostream& operator<<(std::ostream& os, const ASTNode& node) {
     DumpASTVisitor visitor(os);
@@ -28,6 +28,10 @@ void CodeBlockASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
 
+void ProgramASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
 void FunctionExprASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
@@ -45,5 +49,13 @@ void LoopASTNode::accept(ASTVisitor& visitor) const {
 }
 
 void ConditionalASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
+void ReturnASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
+void BreakASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
