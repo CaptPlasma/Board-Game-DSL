@@ -3,6 +3,7 @@
 #include "TokenStream.h"
 
 std::unique_ptr<ASTNode> parseStatement(TokenStream& stream);
+std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream);
 
 std::unique_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
     if (tokens.empty()) return nullptr;
@@ -47,9 +48,19 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
             break;
         default:
             // expression case
-            // TODO:
-            return nullptr; //stub
+            return parseExprStatement(stream);
     }
 
     return nullptr; // stub
+}
+
+std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream) {
+    if (stream.isAtEnd()) return nullptr;
+
+    // TODO: case for each expr-related token
+    // switch (stream.peek().type) {
+        
+    // }
+
+    return nullptr; //stub
 }
