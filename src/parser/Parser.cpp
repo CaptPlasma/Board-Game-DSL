@@ -51,16 +51,48 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
             return parseExprStatement(stream);
     }
 
-    return nullptr; // stub
+    return nullptr;
 }
 
 std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream) {
     if (stream.isAtEnd()) return nullptr;
 
     // TODO: case for each expr-related token
-    // switch (stream.peek().type) {
-        
-    // }
+    switch (stream.peek().type) {
+        // identifiers
+        case TokenType::KW_SETTINGS:
+        case TokenType::KW_BOARD:
+        case TokenType::KW_GAMELOOP:
+        case TokenType::KW_OPTIONS:
+        case TokenType::KW_TITLE:
+        case TokenType::KW_MIN_PLAYERS:
+        case TokenType::KW_MAX_PLAYERS:
+        case TokenType::KW_NUM_TILES:
+        case TokenType::KW_TILES:
+        case TokenType::KW_DEFAULT_PLAYER:
+        case TokenType::KW_DEFAULT_TILE:
+        case TokenType::KW_ON_LAND:
+        case TokenType::KW_ADVANCE:
+        case TokenType::KW_ENDTURN:
+        case TokenType::KW_WIN:
+            // Location loc = stream.peek().location;
+            // std::unique_ptr<VariableExprASTNode> idNode = std::make_unique<VariableExprASTNode>(stream.peek().text, stream.consume().location);
 
-    return nullptr; //stub
+            // // if not fn call
+            // if (stream.peek().type != TokenType::LPAREN) {
+            //     return idNode;
+            // }
+
+            // // if fn call
+            // Location codeBlockLoc = stream.peek().location;
+            // return std::make_unique<CallExprASTNode>(
+            //     idNode,
+            //     std::make_unique<CodeBlockASTNode>(codeBlock, codeBlockLoc),
+            //     loc
+            // );
+        default:
+            return nullptr; // TODO: add error
+    }
+
+    return nullptr;
 }
