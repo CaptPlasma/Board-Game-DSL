@@ -130,30 +130,33 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream) {
                 }
                 break;
             
-            case TokenType::OP_PLUS:
-            case TokenType::OP_MINUS:
+            case TokenType::LPAREN:
+                break;
+            case TokenType::LBRACK:
+                break;
+            case TokenType::OP_NOT:
+            case TokenType::OP_NEG:
+            case TokenType::OP_POS:
+                break;
             case TokenType::OP_MUL:
             case TokenType::OP_DIV:
             case TokenType::OP_MOD:
+                break;
+            case TokenType::OP_PLUS:
+            case TokenType::OP_MINUS:
+                break;
             case TokenType::OP_EQUALS:
             case TokenType::OP_NOT_EQUALS:
             case TokenType::OP_LESS:
             case TokenType::OP_LESS_EQUALS:
             case TokenType::OP_GREATER:
             case TokenType::OP_GREATER_EQUALS:
+                break;
             case TokenType::OP_AND:
+                break;
             case TokenType::OP_OR:
+                break;
             case TokenType::KW_ASSIGN:
-                break;
-            case TokenType::OP_NOT:
-            case TokenType::OP_NEG:
-                break;
-
-            case TokenType::KW_SET:
-                break;
-            case TokenType::LBRACK:
-                break;
-            case TokenType::LPAREN:
                 break;
 
             default:
