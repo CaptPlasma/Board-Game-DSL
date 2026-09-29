@@ -6,7 +6,6 @@ enum class TokenType {
     // TODO
     INDENT, DEDENT,
     COLON,
-    DQUOTE,
     NEWLINE,
     SETTER,
     LBRACE, RBRACE,
@@ -32,7 +31,7 @@ enum class TokenType {
 
     OP_PLUS, OP_MINUS, OP_MUL, OP_DIV, OP_MOD,
     OP_EQUALS, OP_NOT_EQUALS, OP_LESS, OP_LESS_EQUALS, OP_GREATER, OP_GREATER_EQUALS,
-    KW_AND, KW_OR, KW_NOT,
+    OP_AND, OP_OR, OP_NOT,
     OP_PLUS_ASSIGN, OP_MINUS_ASSIGN,
     
     TOKEN_EOF, TOKEN_ERROR
