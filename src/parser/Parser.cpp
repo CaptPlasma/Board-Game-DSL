@@ -24,5 +24,32 @@ std::unique_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
 }
 
 std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
-    // TODO
+    if (stream.isAtEnd()) return nullptr;
+
+    switch (stream.peek().type) {
+        case TokenType::TOKEN_IF:
+            // TODO
+            break;
+        case TokenType::TOKEN_ELSE:
+            // TODO
+            break;
+        case TokenType::TOKEN_WHILE:
+            // TODO
+            break;
+        case TokenType::TOKEN_FOREACH:
+            // TODO
+            break;
+        case TokenType::TOKEN_RETURN:
+            // TODO
+            break;
+        case TokenType::TOKEN_BREAK:
+            // TODO
+            break;
+        default:
+            // expression case
+            // TODO:
+            return nullptr; //stub
+    }
+
+    return nullptr; // stub
 }
