@@ -5,7 +5,8 @@
 #include <string>
 #include <memory>
 
-class ASTVisitor;
+class ASTVisitor; // from astvisitor
+struct Location; // from tokenizer
 
 class ASTNode {
 public:
@@ -13,7 +14,8 @@ public:
         size_t line = 0;
         size_t column = 0;
 
-        SourceLocation() {} 
+        SourceLocation() {}
+        SourceLocation(Location); // efined in Parser.cpp
     };
 
     explicit ASTNode(SourceLocation loc = {}) : location(loc) {}
@@ -37,7 +39,7 @@ class LiteralExprASTNode : public ExprASTNode {
 public:
     enum class Type {Number, Boolean, String};
 
-    LiteralExprASTNode(Type t, std::string val, SourceLocation loc = {})
+    LiteralExprASTNode(Type t, std::string_view val, SourceLocation loc = {})
         : ExprASTNode(loc), literalType(t), value(std::move(val)) {}
 
     const Type getLiteralType() const {return literalType;}
@@ -47,7 +49,7 @@ public:
 
 private:
     Type literalType;
-    std::string value;
+    std::string_view value;
 };
 
 class BinaryExprASTNode : public ExprASTNode {
@@ -97,7 +99,7 @@ private:
 
 class VariableExprASTNode : public ExprASTNode {
 public:
-    VariableExprASTNode(std::string name, SourceLocation loc = {})
+    VariableExprASTNode(std::string_view name, SourceLocation loc = {})
         : ExprASTNode(loc), name(name) {}
     
     const std::string_view getName() const {return name;}
@@ -105,7 +107,7 @@ public:
     void accept(ASTVisitor& visitor) const override;
 
 private:
-    std::string name;
+    std::string_view name;
 };
 
 class CodeBlockASTNode : public ASTNode {
