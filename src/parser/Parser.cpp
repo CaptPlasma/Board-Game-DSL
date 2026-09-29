@@ -2,6 +2,8 @@
 #include "ast/ASTNode.h"
 #include "TokenStream.h"
 
+std::unique_ptr<ASTNode> parseStatement(TokenStream& stream);
+
 std::unique_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
     if (tokens.empty()) return nullptr;
 
