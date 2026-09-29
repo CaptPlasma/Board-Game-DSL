@@ -32,10 +32,10 @@ enum class TokenType {
     OP_PLUS, OP_MINUS, OP_MUL, OP_DIV, OP_MOD,
     OP_EQUALS, OP_NOT_EQUALS, OP_LESS, OP_LESS_EQUALS, OP_GREATER, OP_GREATER_EQUALS,
     OP_AND, OP_OR,
+    KW_ASSIGN,
     OP_NOT, OP_NEG,
 
-    // assign operations
-    KW_ASSIGN,
+    // sugar
     KW_SET, KW_TO,
     
     TOKEN_EOF, TOKEN_ERROR
