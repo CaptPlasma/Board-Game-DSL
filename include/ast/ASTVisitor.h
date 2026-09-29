@@ -12,6 +12,7 @@ public:
     virtual void visit(const UnaryExprASTNode& node);
     virtual void visit(const VariableExprASTNode& node);
     virtual void visit(const CodeBlockASTNode& node);
+    virtual void visit(const ProgramASTNode& node);
     virtual void visit(const FunctionExprASTNode& node);
     virtual void visit(const CallExprASTNode& node);
     virtual void visit(const OptionASTNode& node);

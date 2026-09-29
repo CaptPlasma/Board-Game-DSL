@@ -112,6 +112,19 @@ private:
     std::vector<std::unique_ptr<ASTNode>> body;
 };
 
+class ProgramASTNode : public ASTNode {
+public:
+    ProgramASTNode(std::vector<std::unique_ptr<ASTNode>>& body, SourceLocation loc = {})
+        : ASTNode(loc), body(std::move(body)) {}
+    
+    const std::vector<std::unique_ptr<ASTNode>>& getBody() const {return body;};
+
+    void accept(ASTVisitor& visitor) const override;
+
+private:
+    std::vector<std::unique_ptr<ASTNode>> body;
+};
+
 class FunctionExprASTNode : public ExprASTNode {
 public:
     FunctionExprASTNode(std::vector<std::unique_ptr<VariableExprASTNode>>& params, std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {})

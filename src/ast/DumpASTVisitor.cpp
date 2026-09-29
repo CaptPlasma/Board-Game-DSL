@@ -95,6 +95,16 @@ void DumpASTVisitor::visit(const CodeBlockASTNode& node) {
     indentLevel--;
 }
 
+void DumpASTVisitor::visit(const ProgramASTNode& node) {
+    printIndent();
+
+    out << "Program:\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
 void DumpASTVisitor::visit(const FunctionExprASTNode& node) {
     printIndent();
 

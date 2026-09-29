@@ -28,6 +28,10 @@ void CodeBlockASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
 
+void ProgramASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
 void FunctionExprASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
