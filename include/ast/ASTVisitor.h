@@ -1,7 +1,7 @@
 #ifndef ASTVISITOR_H
 #define ASTVISITOR_H
 
-#include "ast_convertor/ASTNode.h"
+#include "ast/ASTNode.h"
 
 class ASTVisitor {
 public:
@@ -12,11 +12,14 @@ public:
     virtual void visit(const UnaryExprASTNode& node);
     virtual void visit(const VariableExprASTNode& node);
     virtual void visit(const CodeBlockASTNode& node);
+    virtual void visit(const ProgramASTNode& node);
     virtual void visit(const FunctionExprASTNode& node);
     virtual void visit(const CallExprASTNode& node);
     virtual void visit(const OptionASTNode& node);
     virtual void visit(const LoopASTNode& node);
     virtual void visit(const ConditionalASTNode& node);
+    virtual void visit(const ReturnASTNode& node);
+    virtual void visit(const BreakASTNode& node);
 };
 
 #endif

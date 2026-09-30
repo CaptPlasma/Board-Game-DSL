@@ -1,4 +1,4 @@
-#include "ast_convertor/ASTVisitor.h"
+#include "ast/ASTVisitor.h"
 
 void ASTVisitor::visit(const LiteralExprASTNode& node) {
 
@@ -18,6 +18,11 @@ void ASTVisitor::visit(const VariableExprASTNode& node) {
 }
 
 void ASTVisitor::visit(const CodeBlockASTNode& node) {
+    for (const std::unique_ptr<ASTNode>& node : node.getBody())
+        node->accept(*this);
+}
+
+void ASTVisitor::visit(const ProgramASTNode& node) {
     for (const std::unique_ptr<ASTNode>& node : node.getBody())
         node->accept(*this);
 }
@@ -52,4 +57,12 @@ void ASTVisitor::visit(const ConditionalASTNode& node) {
     node.getCondition().accept(*this);
     node.getBody().accept(*this);
     node.getAlternative().accept(*this);
+}
+
+void ASTVisitor::visit(const ReturnASTNode& node) {
+    node.getValue().accept(*this);
+}
+
+void ASTVisitor::visit(const BreakASTNode& node) {
+    
 }
