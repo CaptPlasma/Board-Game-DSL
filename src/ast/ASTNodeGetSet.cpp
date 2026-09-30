@@ -3,3 +3,7 @@
 void BinaryExprASTNode::setRight(std::unique_ptr<ExprASTNode> right) {
     this->right = std::move(right);
 }
+
+void UnaryExprASTNode::setChild(std::unique_ptr<ExprASTNode> child) {
+    this->child = std::move(child);
+}
