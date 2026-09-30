@@ -315,7 +315,7 @@ void run_parser_tests() {
                 Token(TokenType::IDENTIFIER, "b", {1, 6}),
                 Token(TokenType::TOKEN_EOF, "", {1, 7})}),
             *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
-            "a OR b"
+            "a || b"
         );
 
         vec.push_back(std::make_unique<BinaryExprASTNode>(
