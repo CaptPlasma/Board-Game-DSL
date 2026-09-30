@@ -1,4 +1,4 @@
-#include "Tester.h"
+#include "Tester.hpp"
 #include "parser/Parser.h"
 
 const std::string TEST_CATEGORY = "Parser";
