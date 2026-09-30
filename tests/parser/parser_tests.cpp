@@ -290,7 +290,7 @@ void run_parser_tests() {
             BinaryExprASTNode::Operation::And, 
                 std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
                 std::make_unique<VariableExprASTNode>("b", Location(1, 6)),
-            Location(1, 6)));
+            Location(1, 3)));
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse({
