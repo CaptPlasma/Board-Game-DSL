@@ -98,9 +98,9 @@ std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
         body.push_back(std::move(line));
     }
 
-    if (stream.isAtEnd() || stream.consume().type != TokenType::DEDENT) // TODO: Exception handling
+    if (stream.isAtEnd() || stream.consume().type != TokenType::DEDENT) {}// TODO: Exception handling
 
-    return std::make_unique<CodeBlockASTNode>(std::move(body));
+    return std::make_unique<CodeBlockASTNode>(body);
 }
 
 /*
@@ -326,6 +326,7 @@ int getPrecedence(const ExprASTNode* np) {
         }
         return -1; // TODO: throw error
     }
+    return -1; // TODO: throw error
 }
 
 /***
