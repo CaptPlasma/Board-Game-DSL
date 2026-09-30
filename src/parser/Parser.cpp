@@ -12,6 +12,8 @@ std::unique_ptr<ASTNode> parseParenthesesExprStatement(TokenStream& stream, Toke
 std::vector<std::unique_ptr<ExprASTNode>> parseParams(TokenStream& stream);
 TokenType getClosingTokenType(TokenType tt);
 void ignoreSpacing(TokenStream& stream);
+std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream);
+std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& stream);
 std::unique_ptr<ExprASTNode> createIdLiteralNode(TokenStream& stream);
 
 ASTNode::SourceLocation::SourceLocation(Location loc)
@@ -42,6 +44,7 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
     switch (stream.peek().type) {
         // control flow cases
         case TokenType::TOKEN_IF:
+            return parseConditionalStatement(stream);
             // Handle conditional
 
             // Handle body
@@ -72,6 +75,62 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
     }
 
     return nullptr;
+}
+
+/*
+A code block is in the form:
+INDENT
+    List of ASTNodes separated by newline
+DEDENT
+*/
+std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
+    if (stream.isAtEnd()) return nullptr;
+    if (stream.consume().type != TokenType::INDENT) return nullptr; // TODO: Exception handling
+
+    std::vector<std::unique_ptr<ASTNode>> body;
+
+    while (!stream.isAtEnd() && stream.peek().type != TokenType::DEDENT) {
+        std::unique_ptr<ASTNode> line = parseStatement(stream);
+        if (!stream.isAtEnd() || stream.consume().type != TokenType::NEWLINE) return nullptr; // TODO: Exception handling
+        if (!line) break;
+
+        body.push_back(std::move(line));
+    }
+
+    if (stream.isAtEnd() || stream.consume().type != TokenType::DEDENT) // TODO: Exception handling
+
+    return std::make_unique<CodeBlockASTNode>(std::move(body));
+}
+
+/*
+A conditional is in the form:
+TOKEN_IF ExprStatement COLON
+CodeBlock
+
+(Optional)
+
+TOKEN_ELSE COLON
+CodeBlock
+*/
+std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& stream) {
+    if (stream.isAtEnd()) return nullptr;
+    stream.consume();
+
+    std::unique_ptr<ConditionalASTNode> root = std::make_unique<ConditionalASTNode>(
+        nullptr, nullptr, nullptr
+    );
+
+    root->setCondition(std::move(parseExprStatement(stream)));
+    if (stream.isAtEnd() || stream.consume().type != TokenType::COLON) return nullptr; // TODO: Exception handling
+
+    root->setBody(std::move(parseCodeBlock(stream)));
+
+    if (stream.isAtEnd() || stream.consume().type != TokenType::TOKEN_ELSE) return root;
+    if (stream.isAtEnd() || stream.consume().type != TokenType::COLON) return nullptr; // TODO: Exception handling
+
+    root->setAlternative(std::move(parseCodeBlock(stream)));
+
+    return root;
 }
 
 /***

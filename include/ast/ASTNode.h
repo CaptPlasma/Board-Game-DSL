@@ -212,6 +212,10 @@ public:
     const CodeBlockASTNode* getBody() const {return body.get();}
     const CodeBlockASTNode* getAlternative() const {return alternative.get();}
 
+    void setCondition(std::unique_ptr<ExprASTNode> condition) {this->condition = std::move(condition);};
+    void setBody(std::unique_ptr<CodeBlockASTNode> body) {this->body = std::move(body);};
+    void setAlternative(std::unique_ptr<CodeBlockASTNode> alternative) {this->alternative = std::move(alternative);};
+
     void accept(ASTVisitor& visitor) const override;
 
 private:
