@@ -10,7 +10,7 @@ void run_parser_tests() {
     vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, "1", Location(1, 1)));
     tester.expect_equal(
         TEST_CATEGORY,
-        *Parser().parse({Token(TokenType::TOKEN_NUMBER, "1", {1, 1})}),
+        *Parser().parse({Token(TokenType::TOKEN_NUMBER, "1", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
         *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
         "single number literal"
     );

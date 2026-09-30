@@ -18,7 +18,7 @@ public:
     }
 
     bool isAtEnd() const {
-        return index >= tokens.size();
+        return index >= tokens.size() || tokens[index].type == TokenType::TOKEN_EOF;
     }
 
 private:

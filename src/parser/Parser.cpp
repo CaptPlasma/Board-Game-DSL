@@ -3,6 +3,8 @@
 #include "TokenStream.h"
 #include <queue>
 
+#include <iostream>
+
 std::unique_ptr<ASTNode> parseStatement(TokenStream& stream);
 std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool insideParentheses = false);
 int getPrecedence(const ExprASTNode* np);
@@ -155,7 +157,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
         case TokenType::OP_NOT:
         case TokenType::OP_PLUS:
         case TokenType::OP_MINUS:
-            return nullptr; // TODO: parseUnaryExprStatement
+            // root = std::make_unique<UnaryExprASTNode>(); TODO
             break;
             
         case TokenType::KW_SET: {
@@ -277,7 +279,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
         }
     }
 
-    return nullptr;
+    return root;
 }
 
 /***
