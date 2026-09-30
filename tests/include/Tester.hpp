@@ -24,6 +24,7 @@ public:
     void expect_equal(const std::string& category, const T& actual, const T& expected, const std::string& name) {
         if (actual == expected) {
             results[category].passed++;
+            std::cout << "[" << category << " PASS] " << name << "\n";
         } else {
             results[category].failed++;
             std::cerr << "[" << category << " FAIL] " << name << "\n"
