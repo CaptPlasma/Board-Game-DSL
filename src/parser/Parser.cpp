@@ -277,6 +277,11 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
     return nullptr;
 }
 
+/***
+ * precond: np is not nullptr
+ * Get operator precedence based on ExprASTNode np
+ * see documentation for precedence table
+ */
 int getPrecedence(const ExprASTNode* np) {
     if (const LiteralExprASTNode* _ = dynamic_cast<const LiteralExprASTNode*>(np)) {
         return 0;
@@ -320,6 +325,10 @@ int getPrecedence(const ExprASTNode* np) {
     }
 }
 
+/***
+ * Get operator precedence based on TokenType tt
+ * see documentation for precedence table
+ */
 int binaryTokenTypeToPrecedence(TokenType tt) {
     switch (tt) {
         case TokenType::OP_MUL:
@@ -351,6 +360,10 @@ int binaryTokenTypeToPrecedence(TokenType tt) {
     return -1; // TODO: throw error
 }
 
+/***
+ * precond: root is root of expression statement
+ * Return the rightmost child node that is a parent of a node with higher (lesser) precedence
+ */
 const ExprASTNode* findLocationByPrecedence(const ExprASTNode* root, unsigned precedence) {
     if (root == nullptr) return nullptr; // TODO: throw error
     const ExprASTNode* parent = root;
@@ -368,6 +381,12 @@ const ExprASTNode* findLocationByPrecedence(const ExprASTNode* root, unsigned pr
     return parent;
 }
 
+/***
+ * Do not use for function calls. Allows for only one expression statement.
+ * Multi-line parenthesized expressions are supported.
+ * Returns the expression statement inside the parentheses.
+ * Throws error if incorrect closing parentheses is encountered.
+ */
 std::unique_ptr<ASTNode> parseParenthesesExprStatement(TokenStream& stream, TokenType tt) {
     ignoreSpacing(stream);
     switch (tt) {
@@ -383,6 +402,11 @@ std::unique_ptr<ASTNode> parseParenthesesExprStatement(TokenStream& stream, Toke
     return nullptr; // TODO: add error
 }
 
+/***
+ * Returns the comma-seperated expression statements inside the parentheses as a vector.
+ * Multi-line parenthesized expressions are supported.
+ * Throws error if incorrect closing parentheses is encountered.
+ */
 std::vector<std::unique_ptr<ExprASTNode>> parseParams(TokenStream& stream) {
     ignoreSpacing(stream);
     std::vector<std::unique_ptr<ExprASTNode>> params;
