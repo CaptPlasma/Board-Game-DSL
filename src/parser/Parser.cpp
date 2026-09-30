@@ -236,24 +236,27 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 // i.e. (1+2)*3 should not become 1+(2*3)
                 const ExprASTNode* np = findLocationByPrecedence(root.get(), 1);
                 std::vector<std::unique_ptr<ExprASTNode>> params;
-                stream.consume();
+                Location loc = stream.consume().location;
                 if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
                     if (n->getRight() != nullptr) { // is fn call
-                        n->rotateRight(std::make_unique<CallExprASTNode>(nullptr, parseParams(stream, params)));
+                        n->rotateRight(std::make_unique<CallExprASTNode>(nullptr, parseParams(stream, params), loc));
                     }
-                    n->setRight(parseParenthesesExprStatement(stream, TokenType::LPAREN));
+                    else {
+                        n->setRight(parseParenthesesExprStatement(stream, TokenType::LPAREN));
+                    }
                 }
                 else if (UnaryExprASTNode* n = dynamic_cast<UnaryExprASTNode*>(root.get())) {
-                    if (n->getChild() != nullptr) return nullptr; // TODO: throw error
-                    n->setChild(parseParenthesesExprStatement(stream, TokenType::LPAREN));
+                    if (n->getChild() == nullptr) return nullptr; // TODO: throw error
+                    else {
+                        n->setChild(parseParenthesesExprStatement(stream, TokenType::LPAREN));
+                    }
                 }
                 else {
-                    return nullptr; // TODO: throw error
+                    root = std::make_unique<CallExprASTNode>(std::move(root), parseParams(stream, params), loc);
                 }
                 break;
             }
-                
-                break;
+            
             case TokenType::LBRACK: {
                 Location loc = stream.peek().location;
                 stream.consume();
@@ -476,7 +479,8 @@ std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std:
         params.push_back(parseExprStatement(stream, true));
         ignoreSpacing(stream);
     }
-    if (stream.peek().type == TokenType::RPAREN) return params;
+    for (const std::unique_ptr<ExprASTNode>& p : params) std::cout<<*p.get()<<std::endl;
+    if (stream.consume().type == TokenType::RPAREN) return params;
     return params; // TODO: add error
 }
 
