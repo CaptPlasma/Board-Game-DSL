@@ -258,13 +258,13 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             }
 
             case TokenType::OP_NOT: {
-                const ExprASTNode* np = findLocationByPrecedence(root.get(), 2);
-                if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
-                    n->rotateRight(std::make_unique<UnaryExprASTNode>(UnaryExprASTNode::Operation::Not, nullptr, stream.consume().location));
-                }
-                else {
-                    return nullptr; // TODO: throw error
-                }
+                Location loc = stream.consume().location;
+                std::unique_ptr<ExprASTNode> child = parseExprStatement(stream, false, true);
+                root = std::make_unique<UnaryExprASTNode>(
+                    UnaryExprASTNode::Operation::Not,
+                    std::move(child),
+                    loc
+                );
                 break;
             }
 
@@ -283,6 +283,10 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             case TokenType::OP_OR:
             case TokenType::KW_ASSIGN: {
                 const ExprASTNode* np = findLocationByPrecedence(root.get(), binaryTokenTypeToPrecedence(stream.peek().type));
+                if (np == root.get()) {
+                    root = std::make_unique<BinaryExprASTNode>(getBinaryOperationFromTokenType(stream.consume().type), std::move(root), nullptr);
+                    break;
+                }
                 if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
                     n->rotateRight(std::make_unique<BinaryExprASTNode>(getBinaryOperationFromTokenType(stream.consume().type), nullptr, nullptr));
                 }
