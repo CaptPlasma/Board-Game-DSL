@@ -329,7 +329,7 @@ void run_parser_tests() {
                 Token(TokenType::IDENTIFIER, "a", {1, 1}),
                 Token(TokenType::LBRACK, "[", {1, 2}),
                 Token(TokenType::IDENTIFIER, "b", {1, 3}),
-                Token(TokenType::RBRACK, "[", {1, 4}),
+                Token(TokenType::RBRACK, "]", {1, 4}),
                 Token(TokenType::TOKEN_EOF, "", {1, 5})}),
             *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
             "a[b]"
