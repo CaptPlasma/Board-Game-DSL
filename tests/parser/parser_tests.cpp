@@ -11,5 +11,5 @@ void run_parser_tests() {
         *Parser().parse({Token(TokenType::TOKEN_NUMBER, "1", {1, 1})}),
         *(ASTNode*)(new LiteralExprASTNode(LiteralExprASTNode::Type::Number, "1", Location(1, 1))),
         "single number literal"
-    )
+    );
 }
