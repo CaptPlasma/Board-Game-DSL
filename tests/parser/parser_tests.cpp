@@ -45,4 +45,44 @@ void run_parser_tests() {
         );
         vec.clear();
     }
+
+    {   // unary operators - 1 deep
+        std::vector<std::unique_ptr<ASTNode>> vec;
+
+        vec.push_back(std::make_unique<UnaryExprASTNode>(
+            UnaryExprASTNode::Operation::Pos,
+                std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, "1", Location(1, 2)),
+            Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::OP_PLUS, "+", {1, 1}), Token(TokenType::TOKEN_NUMBER, "1", {1, 2}), Token(TokenType::TOKEN_EOF, "", {1, 3})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "positive operator"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<UnaryExprASTNode>(
+            UnaryExprASTNode::Operation::Neg,
+                std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, "1", Location(1, 2)),
+            Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::OP_MINUS, "-", {1, 1}), Token(TokenType::TOKEN_NUMBER, "1", {1, 2}), Token(TokenType::TOKEN_EOF, "", {1, 3})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "positive operator"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<UnaryExprASTNode>(
+            UnaryExprASTNode::Operation::Not,
+                std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Boolean, "True", Location(1, 2)),
+            Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::OP_NOT, "!", {1, 1}), Token(TokenType::TOKEN_BOOL, "True", {1, 2}), Token(TokenType::TOKEN_EOF, "", {1, 3})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "positive operator"
+        );
+        vec.clear();
+    }
 }
