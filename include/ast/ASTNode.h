@@ -60,8 +60,8 @@ public:
         : ExprASTNode(loc), operation(operation), left(std::move(left)), right(std::move(right)) {}
 
     const Operation getOperation() const {return operation;}
-    const ExprASTNode& getLeft() const {return *left;}
-    const ExprASTNode& getRight() const {return *right;}
+    const ExprASTNode* getLeft() const {return left.get();}
+    const ExprASTNode* getRight() const {return right.get();}
 
     /***
      * precond: newRight has no left node
@@ -88,7 +88,7 @@ public:
         : ExprASTNode(loc), operation(operation), child(std::move(child)) {}
 
     const Operation getOperation() const {return operation;}
-    const ExprASTNode& getChild() const {return *child;}
+    const ExprASTNode* getChild() const {return child.get();}
 
     void accept(ASTVisitor& visitor) const override;
 
@@ -142,7 +142,7 @@ public:
         : ExprASTNode(loc), params(std::move(params)), body(std::move(body)) {}
     
     const std::vector<std::unique_ptr<VariableExprASTNode>>& getParams() const {return params;};
-    const CodeBlockASTNode& getBody() const {return *body;};
+    const CodeBlockASTNode* getBody() const {return body.get();};
 
     void accept(ASTVisitor& visitor) const override;
 
@@ -156,7 +156,7 @@ public:
     CallExprASTNode(std::unique_ptr<VariableExprASTNode> fn, std::vector<std::unique_ptr<ExprASTNode>>& params, SourceLocation loc = {})
         : ExprASTNode(loc), fn(std::move(fn)), params(std::move(params)) {}
     
-    const VariableExprASTNode& getFn() const {return *fn;}
+    const VariableExprASTNode* getFn() const {return fn.get();}
     const std::vector<std::unique_ptr<ExprASTNode>>& getParams() const {return params;}
 
     void accept(ASTVisitor& visitor) const override;
@@ -171,8 +171,8 @@ public:
     OptionASTNode(std::unique_ptr<ExprASTNode> target, std::unique_ptr<LiteralExprASTNode> prompt, std::vector<std::unique_ptr<LiteralExprASTNode>>& options, std::vector<std::unique_ptr<CodeBlockASTNode>>& bodies, SourceLocation loc = {})
         : ASTNode(loc), target(std::move(target)), prompt(std::move(prompt)), options(std::move(options)), bodies(std::move(bodies)) {}
     
-    const ExprASTNode& getTarget() const {return *target;}
-    const LiteralExprASTNode& getPrompt() const {return *prompt;}
+    const ExprASTNode* getTarget() const {return target.get();}
+    const LiteralExprASTNode* getPrompt() const {return prompt.get();}
     const std::vector<std::unique_ptr<LiteralExprASTNode>>& getOptions() const {return options;};
     const std::vector<std::unique_ptr<CodeBlockASTNode>>& getBodies() const {return bodies;};
 
@@ -190,8 +190,8 @@ public:
     LoopASTNode(std::unique_ptr<ExprASTNode> condition, std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {})
         : ASTNode(loc), condition(std::move(condition)), body(std::move(body)) {}
 
-    const ExprASTNode& getCondition() const {return *condition;}
-    const CodeBlockASTNode& getBody() const {return *body;}
+    const ExprASTNode* getCondition() const {return condition.get();}
+    const CodeBlockASTNode* getBody() const {return body.get();}
 
     void accept(ASTVisitor& visitor) const override;
 
@@ -205,9 +205,9 @@ public:
     ConditionalASTNode(std::unique_ptr<ExprASTNode> condition, std::unique_ptr<CodeBlockASTNode> body, std::unique_ptr<CodeBlockASTNode> alternative, SourceLocation loc = {})
         : ASTNode(loc), condition(std::move(condition)), body(std::move(body)), alternative(std::move(alternative)) {}
     
-    const ExprASTNode& getCondition() const {return *condition;}
-    const CodeBlockASTNode& getBody() const {return *body;}
-    const CodeBlockASTNode& getAlternative() const {return *alternative;}
+    const ExprASTNode* getCondition() const {return condition.get();}
+    const CodeBlockASTNode* getBody() const {return body.get();}
+    const CodeBlockASTNode* getAlternative() const {return alternative.get();}
 
     void accept(ASTVisitor& visitor) const override;
 
@@ -222,7 +222,7 @@ public:
     ReturnASTNode(std::unique_ptr<ExprASTNode> value, SourceLocation loc = {})
         : ASTNode(loc), value(std::move(value)) {}
 
-    const ExprASTNode& getValue() const {return *value;}
+    const ExprASTNode* getValue() const {return value.get();}
 
     void accept(ASTVisitor& visitor) const override;
 
