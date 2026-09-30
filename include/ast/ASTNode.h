@@ -53,6 +53,7 @@ private:
     std::string_view value;
 };
 
+class UnaryExprASTNode;
 class BinaryExprASTNode : public ExprASTNode {
 public:
     enum class Operation {Add, Sub, Mul, Div, Mod, Assign, EQ, DNE, GT, LT, GTE, LTE, And, Or, Index, Field};
