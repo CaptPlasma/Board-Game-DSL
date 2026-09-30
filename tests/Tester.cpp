@@ -1,4 +1,4 @@
-#include "tests/Tester.h"
+#include "Tester.h"
 
 template <typename T>
 void Tester::expect_equal(const std::string& category, const T& actual, const T& expected, const std::string& name) {

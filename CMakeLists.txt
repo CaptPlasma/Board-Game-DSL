@@ -35,9 +35,6 @@ if(ENABLE_TESTS)
             get_filename_component(category_name "${file_dir}" NAME)
         endif()
 
-        set_source_files_properties("${source_file}" PROPERTIES
-            COMPILE_DEFINITIONS "TEST_CATEGORY=\"${category_name}\""
-        )
     endforeach()
 else()
     message(STATUS "Test compilation is DISABLED. Building production app only.")

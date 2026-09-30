@@ -1,4 +1,4 @@
-#include "tests/Tester.h"
+#include "Tester.h"
 
 void run_parser_tests();
 
