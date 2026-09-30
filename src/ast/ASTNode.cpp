@@ -24,3 +24,8 @@ void BinaryExprASTNode::rotateRight(std::unique_ptr<UnaryExprASTNode> newRight) 
     newRight->setChild(std::move(this->right));
     this->right = std::move(newRight);
 }
+
+void BinaryExprASTNode::rotateRight(std::unique_ptr<CallExprASTNode> newRight) {
+    newRight->setFn(std::move(this->right));
+    this->right = std::move(newRight);
+}

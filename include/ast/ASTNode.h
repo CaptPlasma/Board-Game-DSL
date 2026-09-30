@@ -54,6 +54,7 @@ private:
 };
 
 class UnaryExprASTNode;
+class CallExprASTNode;
 class BinaryExprASTNode : public ExprASTNode {
 public:
     enum class Operation {Add, Sub, Mul, Div, Mod, Assign, EQ, DNE, GT, LT, GTE, LTE, And, Or, Index, Field};
@@ -70,6 +71,7 @@ public:
      */
     void rotateRight(std::unique_ptr<BinaryExprASTNode> newRight);
     void rotateRight(std::unique_ptr<UnaryExprASTNode> newRight);
+    void rotateRight(std::unique_ptr<CallExprASTNode> newRight);
     /***
      * precond: right is nullptr
      */
@@ -158,16 +160,18 @@ private:
 
 class CallExprASTNode : public ExprASTNode {
 public:
-    CallExprASTNode(std::unique_ptr<VariableExprASTNode> fn, std::vector<std::unique_ptr<ExprASTNode>>& params, SourceLocation loc = {})
+    CallExprASTNode(std::unique_ptr<ExprASTNode> fn, std::vector<std::unique_ptr<ExprASTNode>>& params, SourceLocation loc = {})
         : ExprASTNode(loc), fn(std::move(fn)), params(std::move(params)) {}
     
-    const VariableExprASTNode* getFn() const {return fn.get();}
+    const ExprASTNode* getFn() const {return fn.get();}
     const std::vector<std::unique_ptr<ExprASTNode>>& getParams() const {return params;}
+
+    void setFn(std::unique_ptr<ExprASTNode> fn);
 
     void accept(ASTVisitor& visitor) const override;
 
 private:
-    std::unique_ptr<VariableExprASTNode> fn;
+    std::unique_ptr<ExprASTNode> fn;
     std::vector<std::unique_ptr<ExprASTNode>> params;
 };
 

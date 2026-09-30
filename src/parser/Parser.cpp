@@ -11,7 +11,7 @@ int getPrecedence(const ExprASTNode* np);
 int binaryTokenTypeToPrecedence(TokenType tt);
 const ExprASTNode* findLocationByPrecedence(const ExprASTNode* root, unsigned precedence);
 std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream, TokenType tt);
-std::vector<std::unique_ptr<ExprASTNode>> parseParams(TokenStream& stream);
+std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std::vector<std::unique_ptr<ExprASTNode>>& params);
 TokenType getClosingTokenType(TokenType tt);
 void ignoreSpacing(TokenStream& stream);
 std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream);
@@ -216,14 +216,14 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             case TokenType::TOKEN_NUMBER:
             case TokenType::TOKEN_STRING:
             case TokenType::TOKEN_BOOL: {
-                const ExprASTNode* np = findLocationByPrecedence(root.get(), 1);
+                const ExprASTNode* np = findLocationByPrecedence(root.get(), 0);
                 if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
                     if (n->getRight() != nullptr) return nullptr; // TODO: throw error
                     n->setRight(createIdLiteralNode(stream));
                 }
                 else if (UnaryExprASTNode* n = dynamic_cast<UnaryExprASTNode*>(root.get())) {
-                    n->setChild(createIdLiteralNode(stream));
                     if (n->getChild() != nullptr) return nullptr; // TODO: throw error
+                    n->setChild(createIdLiteralNode(stream));
                 }
                 else {
                     return nullptr; // TODO: throw error
@@ -231,12 +231,28 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 break;
             }
             
-            case TokenType::LPAREN:
-                // TODO: determine call vs parenthesesExprStatement
-                // call is precedence 1
-                // parenstmt is precedence 0
-                // also need to find way to save node precedence to prevent rotations inside parenstmts once outside
+            case TokenType::LPAREN:{
+                // TODO: find way to save node precedence to prevent rotations inside parenstmts once outside
                 // i.e. (1+2)*3 should not become 1+(2*3)
+                const ExprASTNode* np = findLocationByPrecedence(root.get(), 1);
+                std::vector<std::unique_ptr<ExprASTNode>> params;
+                stream.consume();
+                if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
+                    if (n->getRight() != nullptr) { // is fn call
+                        n->rotateRight(std::make_unique<CallExprASTNode>(nullptr, parseParams(stream, params)));
+                    }
+                    n->setRight(parseParenthesesExprStatement(stream, TokenType::LPAREN));
+                }
+                else if (UnaryExprASTNode* n = dynamic_cast<UnaryExprASTNode*>(root.get())) {
+                    if (n->getChild() != nullptr) return nullptr; // TODO: throw error
+                    n->setChild(parseParenthesesExprStatement(stream, TokenType::LPAREN));
+                }
+                else {
+                    return nullptr; // TODO: throw error
+                }
+                break;
+            }
+                
                 break;
             case TokenType::LBRACK: {
                 Location loc = stream.peek().location;
@@ -450,9 +466,8 @@ std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream, 
  * Multi-line parenthesized expressions are supported.
  * Throws error if incorrect closing parentheses is encountered.
  */
-std::vector<std::unique_ptr<ExprASTNode>> parseParams(TokenStream& stream) {
+std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std::vector<std::unique_ptr<ExprASTNode>>& params) {
     ignoreSpacing(stream);
-    std::vector<std::unique_ptr<ExprASTNode>> params;
     params.push_back(parseExprStatement(stream, true));
     ignoreSpacing(stream);
     while (stream.peek().type == TokenType::COMMA) {
@@ -462,7 +477,7 @@ std::vector<std::unique_ptr<ExprASTNode>> parseParams(TokenStream& stream) {
         ignoreSpacing(stream);
     }
     if (stream.peek().type == TokenType::RPAREN) return params;
-    return {}; // TODO: add error
+    return params; // TODO: add error
 }
 
 TokenType getClosingTokenType(TokenType tt) {
