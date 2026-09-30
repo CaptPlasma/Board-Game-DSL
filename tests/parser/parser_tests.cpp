@@ -5,6 +5,16 @@ const std::string TEST_CATEGORY = "Parser";
 
 void run_parser_tests() {
     Tester& tester = Tester::instance();
+
+    {   // empty file test
+        std::vector<std::unique_ptr<ASTNode>> vec;
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::TOKEN_EOF, "", {1, 1})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "empty code file"
+        );
+    }
     
     {   // single literals + identifier
         std::vector<std::unique_ptr<ASTNode>> vec;
@@ -351,4 +361,6 @@ void run_parser_tests() {
             "a.b"
         );
     }
+
+
 }
