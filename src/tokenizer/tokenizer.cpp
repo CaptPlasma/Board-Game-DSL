@@ -3,15 +3,10 @@
 #include <unordered_map>
 #include <cctype>
 
-std::vector<Token> tokenize(const std::string& rawtext) {
-
-    size_t pos = 0;         // 0 based
-    int line = 1, col = 1;  // 1 based
- 
-    std::vector<Token> tokens;
-
-    std::vector<int> indentStack{0};
+std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
     
+    Buffer buffer = Buffer(rawtext);
+
     // dict
     static const std::unordered_map<std::string_view, TokenType> keywords = {
         {"if", TokenType::TOKEN_IF},       
@@ -31,131 +26,93 @@ std::vector<Token> tokenize(const std::string& rawtext) {
         {"continue", TokenType::TOKEN_CONTINUE}
     };
 
-    // HELPERS
+    while (buffer.pos < rawtext.size()) {
 
-    // returns what char is read
-    auto peek = [&]() { return pos < rawtext.size() ? rawtext[pos] : '\0'; };
-
-    // returns what char is read
-    // advances pointer
-    // warning: never use without checking pos < rawtext.size()
-    auto advance = [&]() {
-        char c = rawtext[pos++];
-        if (c == '\n') { line++; col = 1; } else { col++; }
-        return c;
-    };
-
-    // add token to the output
-    auto add = [&](TokenType t, size_t start, Location loc) {
-        tokens.push_back(Token{t, std::string_view(rawtext).substr(start, pos - start), loc});
-    };
-
-    // blacklist
-    auto isDelimiter = [](char c) {
-        switch (c) {
-            // whitespace
-            case ' ': case '\t': case '\r': case '\n': case '\0':
-            
-            case '"': case '\'':
-            
-            case '(': case ')': case '{': case '}': case '[': case ']':
-            case ':': case '.': case ',':
-            
-            case '+': case '-': case '*': case '/': case '%':
-            case '=': case '!': case '<': case '>': case '&': case '|':
-                return true;
-            default:
-                return false;
-        }
-    };
-
-    while (pos < rawtext.size()) {
-
-        size_t start = pos;
-        Location loc{line, col};
-        char currchar = advance();
+        buffer.start = buffer.pos;
+        buffer.loc = {buffer.line, buffer.col};
+        char currchar = advance(buffer);
 
         switch (currchar) {
-            case '(': add(TokenType::LPAREN, start, loc); break;
-            case ')': add(TokenType::RPAREN, start, loc); break;
-            case '{': add(TokenType::LBRACE, start, loc); break;
-            case '}': add(TokenType::RBRACE, start, loc); break;
-            case '[': add(TokenType::LBRACK, start, loc); break;
-            case ']': add(TokenType::RBRACK, start, loc); break;
-            case ':': add(TokenType::COLON,  start, loc); break;
-            case '.': add(TokenType::DOT,    start, loc); break;
-            case ',': add(TokenType::COMMA,  start, loc); break;
-            case '+': add(TokenType::OP_PLUS, start, loc); break;
-            case '-': add(TokenType::OP_MINUS, start, loc); break;
-            case '*': add(TokenType::OP_MUL, start, loc); break;
-            case '/': add(TokenType::OP_DIV, start, loc); break;
-            case '%': add(TokenType::OP_MOD, start, loc); break;
+            case '(': addToken(buffer, TokenType::LPAREN); break;
+            case ')': addToken(buffer, TokenType::RPAREN); break;
+            case '{': addToken(buffer, TokenType::LBRACE); break;
+            case '}': addToken(buffer, TokenType::RBRACE); break;
+            case '[': addToken(buffer, TokenType::LBRACK); break;
+            case ']': addToken(buffer, TokenType::RBRACK); break;
+            case ':': addToken(buffer, TokenType::COLON); break;
+            case '.': addToken(buffer, TokenType::DOT); break;
+            case ',': addToken(buffer, TokenType::COMMA); break;
+            case '+': addToken(buffer, TokenType::OP_PLUS); break;
+            case '-': addToken(buffer, TokenType::OP_MINUS); break;
+            case '*': addToken(buffer, TokenType::OP_MUL); break;
+            case '/': addToken(buffer, TokenType::OP_DIV); break;
+            case '%': addToken(buffer, TokenType::OP_MOD); break;
 
             case ' ': case '\t': case '\r':
                 break;
             
             case '=':
-                if (peek() == '=') { advance(); add(TokenType::OP_EQUALS, start, loc); }
-                else add(TokenType::KW_ASSIGN, start, loc);
+                if (peek(buffer) == '=') { advance(buffer); addToken(buffer, TokenType::OP_EQUALS); }
+                else addToken(buffer, TokenType::KW_ASSIGN);
                 break;
 
             case '!':
-                if (peek() == '=') { advance(); add(TokenType::OP_NOT_EQUALS, start, loc); }
-                else add(TokenType::OP_NOT, start, loc);
+                if (peek(buffer) == '=') { advance(buffer); addToken(buffer, TokenType::OP_NOT_EQUALS); }
+                else addToken(buffer, TokenType::OP_NOT);
                 break;
 
             case '<':
-                if (peek() == '=') { advance(); add(TokenType::OP_LESS_EQUALS, start, loc); }
-                else add(TokenType::OP_LESS, start, loc);
+                if (peek(buffer) == '=') { advance(buffer); addToken(buffer, TokenType::OP_LESS_EQUALS); }
+                else addToken(buffer, TokenType::OP_LESS);
                 break;
 
             case '>':
-                if (peek() == '=') { advance(); add(TokenType::OP_GREATER_EQUALS, start, loc); }
-                else add(TokenType::OP_GREATER, start, loc);
+                if (peek(buffer) == '=') { advance(buffer); addToken(buffer, TokenType::OP_GREATER_EQUALS); }
+                else addToken(buffer, TokenType::OP_GREATER);
                 break;
 
             case '&':
-                if (peek() == '&') { advance(); add(TokenType::OP_AND, start, loc); }
-                else add(TokenType::TOKEN_ERROR, start, loc);
+                if (peek(buffer) == '&') { advance(buffer); addToken(buffer, TokenType::OP_AND); }
+                else addToken(buffer, TokenType::TOKEN_ERROR);
                 break;
 
             case '|':
-                if (peek() == '|') { advance(); add(TokenType::OP_OR, start, loc); }
-                else add(TokenType::TOKEN_ERROR, start, loc);
+                if (peek(buffer) == '|') { advance(buffer); addToken(buffer, TokenType::OP_OR); }
+                else addToken(buffer, TokenType::TOKEN_ERROR);
                 break;
 
 
             case '"':
-                while (peek() != '"' && peek() != '\n' && peek() != '\0') advance();
-                if (peek() == '"') { advance(); add(TokenType::TOKEN_STRING, start, loc); } 
-                else add(TokenType::TOKEN_ERROR, start, loc);   // unterminated string
+                while (peek(buffer) != '"' && peek(buffer) != '\n' && peek(buffer) != '\0') advance(buffer);
+                if (peek(buffer) == '"') { advance(buffer); addToken(buffer, TokenType::TOKEN_STRING); } 
+                else addToken(buffer, TokenType::TOKEN_ERROR);   // unterminated string
                 break;
             
 
 
             case '\n': {
                 // NEWLINE only if the line had a token (skips blank lines)
-                if (!tokens.empty() && tokens.back().type != TokenType::NEWLINE
-                    && tokens.back().type != TokenType::INDENT && tokens.back().type != TokenType::DEDENT)
-                    add(TokenType::NEWLINE, start, loc);
+                if (!buffer.tokens.empty() && buffer.tokens.back().type != TokenType::NEWLINE
+                    && buffer.tokens.back().type != TokenType::INDENT && buffer.tokens.back().type != TokenType::DEDENT)
+                    addToken(buffer, TokenType::NEWLINE);
 
                 // measure the next line's indentation
                 int width = 0;
-                while (peek() == ' ' || peek() == '\t') { width += (peek() == '\t') ? 4 : 1; advance(); }
-                if (peek() == '\n' || peek() == '\r' || peek() == '\0') break;   // blank line: ignore
+                while (peek(buffer) == ' ' || peek(buffer) == '\t') { width += (peek(buffer) == '\t') ? 4 : 1; advance(buffer); }
+                if (peek(buffer) == '\n' || peek(buffer) == '\r' || peek(buffer) == '\0') break;   // blank line: ignore
 
-                Location here{line, col};
+                Location here{buffer.line, buffer.col};
 
-                if (width > indentStack.back()) {
-                    indentStack.push_back(width);
-                    tokens.push_back(Token{TokenType::INDENT, {}, here});
+                if (width > buffer.indentStack.back()) {
+                    buffer.indentStack.push_back(width);
+                    buffer.tokens.push_back(Token{TokenType::INDENT, {}, here});
                 } else {
-                    while (width < indentStack.back()) {
-                        indentStack.pop_back();
-                        tokens.push_back(Token{TokenType::DEDENT, {}, here});
+                    while (width < buffer.indentStack.back()) {
+                        buffer.indentStack.pop_back();
+                        buffer.tokens.push_back(Token{TokenType::DEDENT, {}, here});
                     }
-                    if (width != indentStack.back())
-                        tokens.push_back(Token{TokenType::TOKEN_ERROR, {}, here});   // inconsistent indent
+                    if (width != buffer.indentStack.back())
+                        buffer.tokens.push_back(Token{TokenType::TOKEN_ERROR, {}, here});   // inconsistent indent
                 }
                 break;
 
@@ -165,45 +122,83 @@ std::vector<Token> tokenize(const std::string& rawtext) {
                 if (std::isdigit(static_cast<unsigned char>(currchar))) {
 
                     // integers
-                    while (std::isdigit(static_cast<unsigned char>(peek()))) advance();
+                    while (std::isdigit(static_cast<unsigned char>(peek(buffer)))) advance(buffer);
 
                     // decimal
-                    if (peek() == '.' && pos + 1 < rawtext.size() && std::isdigit(static_cast<unsigned char>(rawtext[pos + 1]))) {
-                        advance();
-                        while (std::isdigit(static_cast<unsigned char>(peek()))) advance();
+                    if (peek(buffer) == '.' && buffer.pos + 1 < rawtext.size() && std::isdigit(static_cast<unsigned char>(rawtext[buffer.pos + 1]))) {
+                        advance(buffer);
+                        while (std::isdigit(static_cast<unsigned char>(peek(buffer)))) advance(buffer);
                     }
 
                     // a number must end at a delimiter: "12abc" is an error
-                    if (!isDelimiter(peek())) {
-                        while (!isDelimiter(peek())) advance();
-                        add(TokenType::TOKEN_ERROR, start, loc);
+                    if (!isDelimiter(peek(buffer))) {
+                        while (!isDelimiter(peek(buffer))) advance(buffer);
+                        addToken(buffer, TokenType::TOKEN_ERROR);
                     } else {
-                        add(TokenType::TOKEN_NUMBER, start, loc);
+                        addToken(buffer, TokenType::TOKEN_NUMBER);
                     }
                 
                 } else if (!isDelimiter(currchar)) {
                     // permitted identifier
-                    while (!isDelimiter(peek())) advance();
-                    std::string_view word(rawtext.data() + start, pos - start);
+                    while (!isDelimiter(peek(buffer))) advance(buffer);
+                    std::string_view word(rawtext.data() + buffer.start, buffer.pos - buffer.start);
                     auto it = keywords.find(word);
-                    add(it != keywords.end() ? it->second : TokenType::IDENTIFIER, start, loc);
+                    addToken(buffer, it != keywords.end() ? it->second : TokenType::IDENTIFIER);
                 } else {
-                    add(TokenType::TOKEN_ERROR, start, loc);
+                    addToken(buffer, TokenType::TOKEN_ERROR);
             
                 } break;
         }
     }
     
-    if (!tokens.empty() && tokens.back().type != TokenType::NEWLINE
-        && tokens.back().type != TokenType::INDENT && tokens.back().type != TokenType::DEDENT)
-        tokens.push_back(Token{TokenType::NEWLINE, {}, Location{line, col}});
-    while (indentStack.size() > 1) {
-        indentStack.pop_back();
-        tokens.push_back(Token{TokenType::DEDENT, {}, Location{line, col}});
+    if (!buffer.tokens.empty() && buffer.tokens.back().type != TokenType::NEWLINE
+        && buffer.tokens.back().type != TokenType::INDENT && buffer.tokens.back().type != TokenType::DEDENT)
+        buffer.tokens.push_back(Token{TokenType::NEWLINE, {}, Location{buffer.line, buffer.col}});
+    while (buffer.indentStack.size() > 1) {
+        buffer.indentStack.pop_back();
+        buffer.tokens.push_back(Token{TokenType::DEDENT, {}, Location{buffer.line, buffer.col}});
     }
 
     // List ends with TOKEN_EOF.
-    tokens.push_back(Token{TokenType::TOKEN_EOF, {}, Location{line, col}});
+    buffer.tokens.push_back(Token{TokenType::TOKEN_EOF, {}, Location{buffer.line, buffer.col}});
  
-    return tokens;
+    return buffer.tokens;
+}
+
+// HELPERS
+
+// returns what char is read
+char peek(Tokenizer::Buffer& buffer) { return buffer.pos < buffer.rawtext.size() ? buffer.rawtext[buffer.pos] : '\0'; };
+
+// returns what char is read
+// advances pointer
+// warning: never use without checking pos < rawtext.size()
+char advance(Tokenizer::Buffer& buffer) {
+    char c = buffer.rawtext[buffer.pos++];
+    if (c == '\n') { buffer.line++; buffer.col = 1; } else { buffer.col++; }
+    return c;
+};
+
+// add token to the output
+void addToken(Tokenizer::Buffer& buffer, TokenType t) {
+    buffer.tokens.push_back(Token{t, std::string_view(buffer.rawtext).substr(buffer.start, buffer.pos - buffer.start), buffer.loc});
+}
+
+// blacklist
+bool isDelimiter(char c) {
+    switch (c) {
+        // whitespace
+        case ' ': case '\t': case '\r': case '\n': case '\0':
+        
+        case '"': case '\'':
+        
+        case '(': case ')': case '{': case '}': case '[': case ']':
+        case ':': case '.': case ',':
+        
+        case '+': case '-': case '*': case '/': case '%':
+        case '=': case '!': case '<': case '>': case '&': case '|':
+            return true;
+        default:
+            return false;
+    }
 }
