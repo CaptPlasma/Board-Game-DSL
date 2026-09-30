@@ -6,7 +6,7 @@
 #include <iostream>
 
 std::unique_ptr<ASTNode> parseStatement(TokenStream& stream);
-std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool insideParentheses = false);
+std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool insideParentheses = false, bool singleExpr = false);
 int getPrecedence(const ExprASTNode* np);
 int binaryTokenTypeToPrecedence(TokenType tt);
 const ExprASTNode* findLocationByPrecedence(const ExprASTNode* root, unsigned precedence);
@@ -139,8 +139,10 @@ std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& strea
 /***
  * parses 1 whole expression group and returns the expression root
  * i.e. 1 + fn(2, 3) * (4 + 5)
+ * insideParentheses toggles skipping newlines and indents (for multiline)
+ * singleExpr toggle only parsing the first identifier, literal, unary operation, or parenthesized expression
  */
-std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool insideParentheses) {
+std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool insideParentheses, bool singleExpr) {
     if (stream.isAtEnd()) return nullptr;
 
     std::unique_ptr<ExprASTNode> root = nullptr;
@@ -156,9 +158,23 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
 
         case TokenType::OP_NOT:
         case TokenType::OP_PLUS:
-        case TokenType::OP_MINUS:
-            // root = std::make_unique<UnaryExprASTNode>(); TODO
+        case TokenType::OP_MINUS: {
+            UnaryExprASTNode::Operation op;
+            switch (stream.peek().type) {
+                case TokenType::OP_NOT: op = UnaryExprASTNode::Operation::Not; break;
+                case TokenType::OP_PLUS: op = UnaryExprASTNode::Operation::Pos; break;
+                case TokenType::OP_MINUS: op = UnaryExprASTNode::Operation::Neg; break;
+                default: return nullptr; // TODO: throw error
+            }
+            Location loc = stream.consume().location;
+            std::unique_ptr<ExprASTNode> child = parseExprStatement(stream, false, true);
+            root = std::make_unique<UnaryExprASTNode>(
+                op,
+                std::move(child),
+                loc
+            );
             break;
+        }
             
         case TokenType::KW_SET: {
             Location loc = stream.consume().location;
@@ -190,6 +206,8 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
         default:
             return nullptr; // TODO: throw error
     }
+
+    if (singleExpr) return root;
 
     while (!stream.isAtEnd()) {
         switch (stream.peek().type) {
