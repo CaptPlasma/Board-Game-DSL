@@ -239,13 +239,22 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 // i.e. (1+2)*3 should not become 1+(2*3)
                 break;
             case TokenType::LBRACK: {
+                Location loc = stream.peek().location;
+                stream.consume();
                 const ExprASTNode* np = findLocationByPrecedence(root.get(), 1);
-                if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
-                    Location loc = stream.peek().location;
+                if (np == nullptr) {
+                    // std::cout<<parseParenthesesExprStatement(stream, TokenType::LBRACK)<<std::endl;
+                    root = std::make_unique<BinaryExprASTNode>(
+                        BinaryExprASTNode::Operation::Index,
+                        std::move(root),
+                        parseParenthesesExprStatement(stream, TokenType::LBRACK),
+                        loc);
+                }
+                else if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
                     n->rotateRight(std::make_unique<BinaryExprASTNode>(
                         BinaryExprASTNode::Operation::Index,
                         std::unique_ptr<ExprASTNode>(nullptr),
-                        parseParenthesesExprStatement(stream, stream.consume().type),
+                        parseParenthesesExprStatement(stream, TokenType::LBRACK),
                         loc));
                 }
                 else if (UnaryExprASTNode* n = dynamic_cast<UnaryExprASTNode*>(root.get())) {
@@ -256,6 +265,10 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 }
                 break;
             }
+            case TokenType::RPAREN:
+            case TokenType::RBRACK:
+                if (insideParentheses) return root;
+                return nullptr; // TODO: throw error
 
             case TokenType::OP_NOT: {
                 Location loc = stream.consume().location;
@@ -272,7 +285,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             case TokenType::OP_DIV:
             case TokenType::OP_MOD:
             case TokenType::OP_PLUS:
-            case TokenType::OP_MINUS:
+            case TokenType::OP_MINUS: // TODO: add case where it is unary (i.e. a + -b)
             case TokenType::OP_EQUALS:
             case TokenType::OP_NOT_EQUALS:
             case TokenType::OP_LESS:
@@ -281,10 +294,11 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             case TokenType::OP_GREATER_EQUALS:
             case TokenType::OP_AND:
             case TokenType::OP_OR:
-            case TokenType::KW_ASSIGN: {
+            case TokenType::KW_ASSIGN:
+            case TokenType::DOT: {
                 const ExprASTNode* np = findLocationByPrecedence(root.get(), binaryTokenTypeToPrecedence(stream.peek().type));
                 Location loc = stream.peek().location;
-                if (np == root.get()) {
+                if (np == nullptr) {
                     root = std::make_unique<BinaryExprASTNode>(getBinaryOperationFromTokenType(stream.consume().type), std::move(root), nullptr, loc);
                     break;
                 }
@@ -301,7 +315,6 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 return nullptr; // TODO: add error
         }
     }
-
     return root;
 }
 
@@ -392,10 +405,11 @@ int binaryTokenTypeToPrecedence(TokenType tt) {
 /***
  * precond: root is root of expression statement
  * Return the rightmost child node that is a parent of a node with higher (lesser) precedence
+ * Returns nullptr if root is of higher precedence
  */
 const ExprASTNode* findLocationByPrecedence(const ExprASTNode* root, unsigned precedence) {
     if (root == nullptr) return nullptr; // TODO: throw error
-    const ExprASTNode* parent = root;
+    const ExprASTNode* parent = nullptr;
     while (precedence < getPrecedence(root)) {
         if (const UnaryExprASTNode* n = dynamic_cast<const UnaryExprASTNode*>(root)) {
             parent = root;
@@ -516,6 +530,8 @@ BinaryExprASTNode::Operation getBinaryOperationFromTokenType(TokenType tt) {
             return BinaryExprASTNode::Operation::Or;
         case TokenType::KW_ASSIGN:
             return BinaryExprASTNode::Operation::Assign;
+        case TokenType::DOT:
+            return BinaryExprASTNode::Operation::Field;
     }
     return BinaryExprASTNode::Operation::Add; // TODO: throw error
 }
