@@ -22,6 +22,7 @@ public:
     virtual ~ASTNode() = default;
 
     friend std::ostream& operator<<(std::ostream& os, const ASTNode& node);
+    friend bool operator==(const ASTNode& lhs, const ASTNode& rhs);
 
     virtual void accept(ASTVisitor& visitor) const = 0;
 

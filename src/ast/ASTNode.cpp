@@ -1,11 +1,18 @@
 #include "ast/ASTNode.h"
 #include "ast/ASTVisitor.h"
 #include "ast/DumpASTVisitor.h"
+#include "ast/EqualityASTVisitor.h"
 
 std::ostream& operator<<(std::ostream& os, const ASTNode& node) {
     DumpASTVisitor visitor(os);
     const_cast<ASTNode&>(node).accept(visitor); 
     return os;
+}
+
+bool operator==(const ASTNode& lhs, const ASTNode& rhs) {
+    EqualityASTVisitor visitor(rhs);
+    const_cast<ASTNode&>(lhs).accept(visitor);
+    return visitor.result();
 }
 
 void BinaryExprASTNode::rotateRight(std::unique_ptr<BinaryExprASTNode> newRight) {
