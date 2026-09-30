@@ -36,7 +36,7 @@ std::unique_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
         }
     }
 
-    std::unique_ptr<ProgramASTNode> root = std::make_unique<ProgramASTNode>(topLevelStatements);
+    std::unique_ptr<ProgramASTNode> root = std::make_unique<ProgramASTNode>(topLevelStatements, Location(1, 1));
 
     return root;
 }

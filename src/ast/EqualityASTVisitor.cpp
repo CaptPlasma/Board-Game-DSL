@@ -1,5 +1,7 @@
 #include "ast/EqualityASTVisitor.h"
 
+#include <iostream>
+
 void EqualityASTVisitor::visit(const LiteralExprASTNode& node) {
     if (const LiteralExprASTNode* rhs = dynamic_cast<const LiteralExprASTNode*>(&target)) {
         if (node.getLiteralType() == rhs->getLiteralType()
@@ -70,7 +72,28 @@ void EqualityASTVisitor::visit(const VariableExprASTNode& node) {
 }
 
 void EqualityASTVisitor::visit(const CodeBlockASTNode& node) {}
-void EqualityASTVisitor::visit(const ProgramASTNode& node) {}
+
+void EqualityASTVisitor::visit(const ProgramASTNode& node) {
+    if (const ProgramASTNode* rhs = dynamic_cast<const ProgramASTNode*>(&target)) {
+    std::cout<<1<<std::endl;
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+    std::cout<<2<<std::endl;
+            is_equal = node.getBody() == rhs->getBody();
+            std::cout<<(*node.getBody()[0].get()==*rhs->getBody()[0].get())<<std::endl;
+        }
+        else {
+    std::cout<<3<<std::endl;
+            is_equal = false;
+        }
+    }
+    else {
+    std::cout<<4<<std::endl;
+        is_equal = false;
+    }
+}
+
 void EqualityASTVisitor::visit(const FunctionExprASTNode& node) {}
 void EqualityASTVisitor::visit(const CallExprASTNode& node) {}
 void EqualityASTVisitor::visit(const OptionASTNode& node) {}
