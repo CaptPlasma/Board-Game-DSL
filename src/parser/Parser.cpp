@@ -522,7 +522,13 @@ std::unique_ptr<ExprASTNode> createIdLiteralNode(TokenStream& stream) {
         case TokenType::TOKEN_NUMBER:
             return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, text, stream.consume().location);
         case TokenType::TOKEN_STRING:
-            return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, text, stream.consume().location);
+            if (stream.peek().text.front() == '\"' && stream.peek().text.back() == '\"') {
+                text = std::string_view(text.substr(1, text.length() - 2));
+                return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, text, stream.consume().location);
+            }
+            else {
+                return nullptr; // throw error
+            }
         case TokenType::TOKEN_BOOL:
             return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Boolean, text, stream.consume().location);
     }
