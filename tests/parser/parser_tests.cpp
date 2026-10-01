@@ -430,6 +430,7 @@ void run_parser_tests() {
         std::vector<std::unique_ptr<ExprASTNode>> params;
         std::vector<std::unique_ptr<ASTNode>> body;
 
+        body.push_back(std::make_unique<VariableExprASTNode>("a", Location(2, 2)));
         vec.push_back(std::make_unique<FunctionExprASTNode>(params, std::make_unique<CodeBlockASTNode>(body, Location(2, 2)), Location(1, 1)));
         tester.expect_equal(
             TEST_CATEGORY,
@@ -440,10 +441,10 @@ void run_parser_tests() {
                 Token(TokenType::COLON, ":", {1, 7}),
                 Token(TokenType::NEWLINE, "\n", {1, 8}),
                 Token(TokenType::INDENT, "\t", {2, 1}),
-                Token(TokenType::NEWLINE, "\n", {2, 2}),
-                Token(TokenType::TOKEN_EOF, "", {3, 1})}),
+                Token(TokenType::IDENTIFIER, "a", {2, 2}),
+                Token(TokenType::TOKEN_EOF, "", {2, 3})}),
             *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
-            "func():\n\t\n"
+            "empty function"
         );
         params.clear();
         body.clear();

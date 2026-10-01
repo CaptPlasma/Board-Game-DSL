@@ -24,6 +24,8 @@ ASTNode::SourceLocation::SourceLocation(Location loc)
     : line(loc.line), column(loc.column) {}
 
 std::unique_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
+    
+    // for(Token t : tokens)std::cout<<static_cast<int>(t.type)<<std::endl;
     if (tokens.empty()) return nullptr;
 
     TokenStream ts(tokens);

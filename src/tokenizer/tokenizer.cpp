@@ -3,6 +3,8 @@
 #include <unordered_map>
 #include <cctype>
 
+#include <iostream>
+
 // helpers
 char peek(Tokenizer::Buffer& buffer);
 char advance(Tokenizer::Buffer& buffer);
@@ -161,14 +163,15 @@ std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
     if (!buffer.tokens.empty() && buffer.tokens.back().type != TokenType::NEWLINE
         && buffer.tokens.back().type != TokenType::INDENT && buffer.tokens.back().type != TokenType::DEDENT)
         buffer.tokens.push_back(Token{TokenType::NEWLINE, {}, Location{buffer.line, buffer.col}});
-    while (buffer.indentStack.size() > 1) {
-        buffer.indentStack.pop_back();
-        buffer.tokens.push_back(Token{TokenType::DEDENT, {}, Location{buffer.line, buffer.col}});
-    }
+    // while (buffer.indentStack.size() > 1) {
+    //     buffer.indentStack.pop_back();
+    //     buffer.tokens.push_back(Token{TokenType::DEDENT, {}, Location{buffer.line, buffer.col}});
+    // }
 
     // List ends with TOKEN_EOF.
     buffer.tokens.push_back(Token{TokenType::TOKEN_EOF, {}, Location{buffer.line, buffer.col}});
- 
+
+    // for(Token t : buffer.tokens)std::cout<<static_cast<int>(t.type)<<std::endl;
     return buffer.tokens;
 }
 
