@@ -100,10 +100,9 @@ std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
 
     while (!stream.isAtEnd() && stream.peek().type != TokenType::DEDENT) {
         std::unique_ptr<ASTNode> line = parseStatement(stream);
-        if (stream.consume().type != TokenType::NEWLINE) return nullptr; // TODO: Exception handling
-        if (!line) break;
+        if (!stream.isAtEnd() && stream.consume().type != TokenType::NEWLINE) return nullptr; // TODO: Exception handling
 
-        body.push_back(std::move(line));
+        if (line) body.push_back(std::move(line));
     }
 
     return std::make_unique<CodeBlockASTNode>(body, loc);
