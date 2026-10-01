@@ -93,7 +93,27 @@ void EqualityASTVisitor::visit(const ProgramASTNode& node) {
 }
 
 void EqualityASTVisitor::visit(const FunctionExprASTNode& node) {}
-void EqualityASTVisitor::visit(const CallExprASTNode& node) {}
+
+void EqualityASTVisitor::visit(const CallExprASTNode& node) {
+    if (const CallExprASTNode* rhs = dynamic_cast<const CallExprASTNode*>(&target)) {
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+            is_equal = (*node.getFn() == *rhs->getFn())
+                && (node.getParams().size() == rhs->getParams().size())
+                && std::equal(node.getParams().begin(), node.getParams().end(), rhs->getParams().begin(), [](const std::unique_ptr<ExprASTNode>& a, const std::unique_ptr<ExprASTNode>& b) {
+                    return *a.get() == *b.get();
+                });
+        }
+        else {
+            is_equal = false;
+        }
+    }
+    else {
+        is_equal = false;
+    }
+}
+
 void EqualityASTVisitor::visit(const OptionASTNode& node) {}
 void EqualityASTVisitor::visit(const LoopASTNode& node) {}
 void EqualityASTVisitor::visit(const ConditionalASTNode& node) {}
