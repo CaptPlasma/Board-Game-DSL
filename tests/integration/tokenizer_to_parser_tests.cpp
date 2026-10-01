@@ -30,7 +30,7 @@ void run_token_parse_integration_tests() {
         );
         vec.clear();
 
-        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, "\"a\"", Location(1, 1)));
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, "a", Location(1, 1)));
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("\"a\"")),
