@@ -71,7 +71,24 @@ void EqualityASTVisitor::visit(const VariableExprASTNode& node) {
     }
 }
 
-void EqualityASTVisitor::visit(const CodeBlockASTNode& node) {}
+void EqualityASTVisitor::visit(const CodeBlockASTNode& node) {
+    if (const ProgramASTNode* rhs = dynamic_cast<const ProgramASTNode*>(&target)) {
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+            is_equal = (node.getBody().size() == rhs->getBody().size())
+                && std::equal(node.getBody().begin(), node.getBody().end(), rhs->getBody().begin(), [](const std::unique_ptr<ASTNode>& a, const std::unique_ptr<ASTNode>& b) {
+                    return *a.get() == *b.get();
+                });
+        }
+        else {
+            is_equal = false;
+        }
+    }
+    else {
+        is_equal = false;
+    }
+}
 
 void EqualityASTVisitor::visit(const ProgramASTNode& node) {
     if (const ProgramASTNode* rhs = dynamic_cast<const ProgramASTNode*>(&target)) {
@@ -92,7 +109,25 @@ void EqualityASTVisitor::visit(const ProgramASTNode& node) {
     }
 }
 
-void EqualityASTVisitor::visit(const FunctionExprASTNode& node) {}
+void EqualityASTVisitor::visit(const FunctionExprASTNode& node) {
+    if (const FunctionExprASTNode* rhs = dynamic_cast<const FunctionExprASTNode*>(&target)) {
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+            is_equal = (node.getParams().size() == rhs->getParams().size())
+                && std::equal(node.getParams().begin(), node.getParams().end(), rhs->getParams().begin(), [](const std::unique_ptr<ExprASTNode>& a, const std::unique_ptr<ExprASTNode>& b) {
+                    return *a.get() == *b.get();
+                })
+                && (*node.getBody() == *rhs->getBody());
+        }
+        else {
+            is_equal = false;
+        }
+    }
+    else {
+        is_equal = false;
+    }
+}
 
 void EqualityASTVisitor::visit(const CallExprASTNode& node) {
     if (const CallExprASTNode* rhs = dynamic_cast<const CallExprASTNode*>(&target)) {
