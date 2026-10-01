@@ -5,6 +5,7 @@
 
 // helpers
 char peek(Tokenizer::Buffer& buffer);
+char newbiePeek(Tokenizer::Buffer& buffer);
 char advance(Tokenizer::Buffer& buffer);
 void addToken(Tokenizer::Buffer& buffer, TokenType t);
 bool isDelimiter(char c);
@@ -51,8 +52,16 @@ std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
             case '+': addToken(buffer, TokenType::OP_PLUS); break;
             case '-': addToken(buffer, TokenType::OP_MINUS); break;
             case '*': addToken(buffer, TokenType::OP_MUL); break;
-            case '/': addToken(buffer, TokenType::OP_DIV); break;
             case '%': addToken(buffer, TokenType::OP_MOD); break;
+
+            case '/':
+                if (peek(buffer) == '/') {
+                    // comment: skip to end of line
+                    while (peek(buffer) != '\n' && peek(buffer) != '\0') advance(buffer);
+                } else {
+                    addToken(buffer, TokenType::OP_DIV);
+                }
+                break;
 
             case ' ': case '\t': case '\r':
                 break;
@@ -105,7 +114,9 @@ std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
                 // measure the next line's indentation
                 int width = 0;
                 while (peek(buffer) == ' ' || peek(buffer) == '\t') { width += (peek(buffer) == '\t') ? 4 : 1; advance(buffer); }
-                if (peek(buffer) == '\n' || peek(buffer) == '\r' || peek(buffer) == '\0') break;   // blank line: ignore
+
+                if (peek(buffer) == '\n' || peek(buffer) == '\r' || peek(buffer) == '\0') break;    // blank line: ignore
+                if (peek(buffer) == '/' && newbiePeek(buffer) == '/') break;                          // comment-only line: ignore
 
                 Location here{buffer.line, buffer.col};
 
@@ -184,6 +195,11 @@ char advance(Tokenizer::Buffer& buffer) {
     if (c == '\n') { buffer.line++; buffer.col = 1; } else { buffer.col++; }
     return c;
 };
+
+// returns what char is read next
+char newbiePeek(Tokenizer::Buffer& buffer) {
+    return buffer.pos + 1 < buffer.rawtext.size() ? buffer.rawtext[buffer.pos + 1] : '\0';
+}
 
 // add token to the output
 void addToken(Tokenizer::Buffer& buffer, TokenType t) {

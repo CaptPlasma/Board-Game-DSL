@@ -76,7 +76,6 @@ public:
 
         size_t start = 0;
         Location loc{1,1};
-        char currchar;
     };
 
 private:
