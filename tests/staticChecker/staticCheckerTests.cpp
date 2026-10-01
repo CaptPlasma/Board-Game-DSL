@@ -86,6 +86,6 @@ void testChecker() {
 }
 
 void run_static_checker_tests() {
-    testSymbolTable();;
+    testSymbolTable();
     testChecker();
 }

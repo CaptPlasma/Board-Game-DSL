@@ -19,7 +19,8 @@ enum class ValueType {
     Deck,
     Function,
     Void,
-    Unknown
+    Unknown,
+    Array
 };
 
 struct SemanticError {
