@@ -4,8 +4,6 @@ settings.max_players = 4
 
 board.num_tiles = 16
 
-tiles[1].on_land
-
 tiles[2].on_land = func():
     current_player.location = tiles[7]
 tiles[6].on_land = func():
