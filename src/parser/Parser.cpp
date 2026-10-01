@@ -72,6 +72,9 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
         case TokenType::TOKEN_BREAK:
             // TODO
             break;
+        case TokenType::NEWLINE:
+            stream.consume();
+            break;
         default:
             // expression case
             return parseExprStatement(stream);
@@ -329,6 +332,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 break;
             }
 
+            case TokenType::NEWLINE:
             case TokenType::COMMA: {
                 return root;
             }
