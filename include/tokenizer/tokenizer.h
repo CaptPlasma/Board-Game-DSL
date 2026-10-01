@@ -24,6 +24,8 @@ enum class TokenType {
 
     IDENTIFIER,
 
+    TOKEN_FUNC,
+
     // literals
     TOKEN_NUMBER,
     TOKEN_STRING,
