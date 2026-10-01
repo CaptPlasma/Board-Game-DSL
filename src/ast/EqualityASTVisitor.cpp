@@ -151,6 +151,24 @@ void EqualityASTVisitor::visit(const CallExprASTNode& node) {
 
 void EqualityASTVisitor::visit(const OptionASTNode& node) {}
 void EqualityASTVisitor::visit(const LoopASTNode& node) {}
-void EqualityASTVisitor::visit(const ConditionalASTNode& node) {}
+
+void EqualityASTVisitor::visit(const ConditionalASTNode& node) {
+    if (const ConditionalASTNode* rhs = dynamic_cast<const ConditionalASTNode*>(&target)) {
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+            is_equal = (*node.getCondition() == *rhs->getCondition())
+                && (*node.getBody() == *rhs->getBody())
+                && (*node.getAlternative() == *rhs->getAlternative());
+        }
+        else {
+            is_equal = false;
+        }
+    }
+    else {
+        is_equal = false;
+    }
+}
+
 void EqualityASTVisitor::visit(const ReturnASTNode& node) {}
 void EqualityASTVisitor::visit(const BreakASTNode& node) {}
