@@ -262,7 +262,6 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 stream.consume();
                 const ExprASTNode* np = findLocationByPrecedence(root.get(), 1);
                 if (np == nullptr) {
-                    // std::cout<<parseParenthesesExprStatement(stream, TokenType::LBRACK)<<std::endl;
                     root = std::make_unique<BinaryExprASTNode>(
                         BinaryExprASTNode::Operation::Index,
                         std::move(root),
@@ -479,7 +478,6 @@ std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std:
         params.push_back(parseExprStatement(stream, true));
         ignoreSpacing(stream);
     }
-    for (const std::unique_ptr<ExprASTNode>& p : params) std::cout<<*p.get()<<std::endl;
     if (stream.consume().type == TokenType::RPAREN) return params;
     return params; // TODO: add error
 }
