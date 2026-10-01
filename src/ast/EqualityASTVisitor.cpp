@@ -72,7 +72,7 @@ void EqualityASTVisitor::visit(const VariableExprASTNode& node) {
 }
 
 void EqualityASTVisitor::visit(const CodeBlockASTNode& node) {
-    if (const ProgramASTNode* rhs = dynamic_cast<const ProgramASTNode*>(&target)) {
+    if (const CodeBlockASTNode* rhs = dynamic_cast<const CodeBlockASTNode*>(&target)) {
         if (node.getLocation().line == rhs->getLocation().line
             && node.getLocation().column == rhs->getLocation().column
         ) {
