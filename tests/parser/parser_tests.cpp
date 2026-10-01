@@ -365,6 +365,23 @@ void run_parser_tests() {
     {   // function call
         std::vector<std::unique_ptr<ASTNode>> vec;
         std::vector<std::unique_ptr<ExprASTNode>> param;
+        
+        vec.push_back(std::make_unique<CallExprASTNode>(
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                param,
+            Location(1, 2)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::LPAREN, "(", {1, 2}),
+                Token(TokenType::RPAREN, ")", {1, 3}),
+                Token(TokenType::TOKEN_EOF, "", {1, 4})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a()"
+        );
+        vec.clear();
+        param.clear();
 
         param.push_back(std::make_unique<VariableExprASTNode>("b", Location(1, 3)));
         vec.push_back(std::make_unique<CallExprASTNode>(
