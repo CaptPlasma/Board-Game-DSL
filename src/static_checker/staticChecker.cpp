@@ -85,6 +85,7 @@ void StaticChecker::declareBuiltins() {
         symbols.declare(fn, ValueType::Function);
     symbols.declare("current_player", ValueType::Player);
     symbols.declare("player", ValueType::Player);
+    symbols.declare("tiles", ValueType::Array);
     //TODO: fill in the rest of the built in functions
 }
 
@@ -119,6 +120,7 @@ void StaticChecker::visit(const VariableExprASTNode& node) {
 void StaticChecker::visit(const UnaryExprASTNode& node) {
     if (!node.getChild()) {
         report("Unary expression needs a child", node);
+        return;
     }
     ValueType child = typeOf(*node.getChild());
     if(node.getOperation() == UnaryExprASTNode::Operation::Not) {
@@ -146,11 +148,13 @@ ValueType StaticChecker::checkAssign(const BinaryExprASTNode& node) {
             if (*existing != ValueType::Unknown && value != ValueType::Unknown && *existing != value) {
                 report(std::string(var->getName()) + " is already declared as " + typeName(*existing), *var);
             }
-            else {
-                symbols.declare(var->getName(), value);
+            else if (value != ValueType::Unknown) {
+                *existing = value;
             }
-            return value;
+        } else {
+            symbols.declare(var->getName(), value);
         }
+        return value;
     }
 
     auto* field_index = dynamic_cast<const BinaryExprASTNode*>(left);
@@ -181,6 +185,7 @@ ValueType StaticChecker::checkField(const BinaryExprASTNode& node) {
 void StaticChecker::visit(const BinaryExprASTNode& node) {
     if (!node.getLeft() || !node.getRight()) {
         report("Binary expression needs a left and right child", node);
+        return;
     }
     using Op = BinaryExprASTNode::Operation;
 
