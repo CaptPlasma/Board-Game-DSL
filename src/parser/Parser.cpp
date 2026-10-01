@@ -25,7 +25,7 @@ ASTNode::SourceLocation::SourceLocation(Location loc)
 
 std::unique_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
     
-    // for(Token t : tokens)std::cout<<static_cast<int>(t.type)<<std::endl;
+    // for(Token t : tokens)std::cout<</*static_cast<int>*/(t.text)<<std::endl;
     if (tokens.empty()) return nullptr;
 
     TokenStream ts(tokens);
@@ -107,6 +107,8 @@ std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
         if (line) body.push_back(std::move(line));
     }
 
+    if (stream.peek().type == TokenType::DEDENT) stream.consume();
+
     return std::make_unique<CodeBlockASTNode>(body, loc);
 }
 
@@ -162,8 +164,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             break;
             
         case TokenType::TOKEN_FUNC: {
-            root = parseFuncExpr(stream);
-            break;
+            return parseFuncExpr(stream);
         }
 
         case TokenType::OP_NOT:
