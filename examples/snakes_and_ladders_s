@@ -1,0 +1,17 @@
+settings.title = "4x4 Snakes and Ladders"
+settings.min_players = 1
+settings.max_players = 4
+
+board.num_tiles = 16
+
+tiles[2].on_land = func():
+    current_player.location = tiles[7]
+tiles[6].on_land = func():
+    current_player.location = tiles[3]
+tiles[16].next_tile = 1
+
+
+gameloop = func():
+    advance(random(6))
+    if current_player.location == tiles[16]:
+        win()

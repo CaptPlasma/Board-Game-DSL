@@ -1,38 +1,47 @@
+#ifndef TOKENIZER_H
+#define TOKENIZER_H
+
 #include <string>
 #include <string_view>
 #include <vector>
 
 enum class TokenType {
-    // TODO
-    TAB,
+    INDENT, DEDENT,
+
     COLON,
-    SPACE,
-    DQUOTE,
     NEWLINE,
-    SETTER,
+
     LBRACE, RBRACE,
+    LBRACK, RBRACK,
+    LPAREN, RPAREN,
+    DOT, COMMA,
 
-    KW_SETTINGS, KW_BOARD, KW_GAMELOOP, KW_OPTIONS,
-    KW_TITLE, KW_MIN_PLAYERS, KW_MAX_PLAYERS,
-    KW_NUM_TILES, KW_TILES, 
-    KW_DEFAULT_PLAYER, KW_DEFAULT_TILE,
-    KW_TO, KW_ON_LAND, KW_OPTIONS, KW_ADVANCE,
-    KW_ENDTURN, KW_WIN,
-
+    // control flow
     TOKEN_IF, TOKEN_ELSE,
     TOKEN_WHILE, TOKEN_FOREACH, 
-    TOKEN_RETURN, TOKEN_BREAK,
+    TOKEN_IN, TOKEN_CONTINUE,
+    TOKEN_RETURN, TOKEN_BREAK, 
 
     IDENTIFIER,
 
+    TOKEN_FUNC,
+
+    // literals
     TOKEN_NUMBER,
     TOKEN_STRING,
     TOKEN_BOOL,
 
-    OP_PLUS, OP_MINUS, OP_MUL, OP_DIV, OP_MOD,
-    OP_EQUALS, OP_NOT_EQUALS, OP_LESS, OP_LESS_EQUALS, OP_GREATER, OP_GREATER_EQUALS,
-    KW_AND, KW_OR, KW_NOT,
-    OP_PLUS_ASSIGN, OP_MINUS_ASSIGN,
+    // operations
+    OP_PLUS, OP_MINUS, 
+    OP_MUL, OP_DIV, OP_MOD,
+    OP_EQUALS, OP_NOT_EQUALS, 
+    OP_LESS, OP_LESS_EQUALS, 
+    OP_GREATER, OP_GREATER_EQUALS,
+    OP_AND, OP_OR, OP_NOT,
+    KW_ASSIGN,
+
+    // sugar
+    KW_SET, KW_TO,
     
     TOKEN_EOF, TOKEN_ERROR
 };
@@ -48,4 +57,32 @@ struct Token {
     Location         location;
 };
 
-std::vector<Token> tokenize(const std::string& rawtext);
+class Tokenizer {
+public: 
+    static Tokenizer& instance() {
+        static Tokenizer tokenizer;
+        return tokenizer;
+    }
+
+    std::vector<Token> tokenize(const std::string_view& rawtext);
+    
+    struct Buffer {
+        const std::string_view &rawtext;
+
+        size_t pos = 0;         // 0 based
+        int line = 1, col = 1;  // 1 based
+ 
+        std::vector<Token> tokens;
+
+        std::vector<int> indentStack{0};
+
+        size_t start = 0;
+        Location loc{1,1};
+    };
+
+private:
+    
+};
+
+
+#endif
