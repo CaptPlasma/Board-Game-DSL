@@ -3,6 +3,12 @@
 #include <unordered_map>
 #include <cctype>
 
+// helpers
+char peek(Tokenizer::Buffer& buffer);
+char advance(Tokenizer::Buffer& buffer);
+void addToken(Tokenizer::Buffer& buffer, TokenType t);
+bool isDelimiter(char c);
+
 std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
     
     Buffer buffer = Buffer(rawtext);
