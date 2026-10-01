@@ -160,9 +160,9 @@ std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
         }
     }
     
-    if (!buffer.tokens.empty() && buffer.tokens.back().type != TokenType::NEWLINE
-        && buffer.tokens.back().type != TokenType::INDENT && buffer.tokens.back().type != TokenType::DEDENT)
-        buffer.tokens.push_back(Token{TokenType::NEWLINE, {}, Location{buffer.line, buffer.col}});
+    // if (!buffer.tokens.empty() && buffer.tokens.back().type != TokenType::NEWLINE
+    //     && buffer.tokens.back().type != TokenType::INDENT && buffer.tokens.back().type != TokenType::DEDENT)
+    //     buffer.tokens.push_back(Token{TokenType::NEWLINE, {}, Location{buffer.line, buffer.col}});
     // while (buffer.indentStack.size() > 1) {
     //     buffer.indentStack.pop_back();
     //     buffer.tokens.push_back(Token{TokenType::DEDENT, {}, Location{buffer.line, buffer.col}});
