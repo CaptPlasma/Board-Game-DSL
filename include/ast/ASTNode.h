@@ -145,16 +145,16 @@ private:
 
 class FunctionExprASTNode : public ExprASTNode {
 public:
-    FunctionExprASTNode(std::vector<std::unique_ptr<VariableExprASTNode>>& params, std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {})
+    FunctionExprASTNode(std::vector<std::unique_ptr<ExprASTNode>>& params, std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {})
         : ExprASTNode(loc), params(std::move(params)), body(std::move(body)) {}
     
-    const std::vector<std::unique_ptr<VariableExprASTNode>>& getParams() const {return params;};
+    const std::vector<std::unique_ptr<ExprASTNode>>& getParams() const {return params;};
     const CodeBlockASTNode* getBody() const {return body.get();};
 
     void accept(ASTVisitor& visitor) const override;
 
 private:
-    std::vector<std::unique_ptr<VariableExprASTNode>> params;
+    std::vector<std::unique_ptr<ExprASTNode>> params;
     std::unique_ptr<CodeBlockASTNode> body;
 };
 

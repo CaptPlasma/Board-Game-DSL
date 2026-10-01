@@ -28,7 +28,7 @@ void ASTVisitor::visit(const ProgramASTNode& node) {
 }
 
 void ASTVisitor::visit(const FunctionExprASTNode& node) {
-    for (const std::unique_ptr<VariableExprASTNode>& node : node.getParams())
+    for (const std::unique_ptr<ExprASTNode>& node : node.getParams())
         node->accept(*this);
     node.getBody()->accept(*this);
 }

@@ -345,6 +345,24 @@ void run_token_parse_integration_tests() {
         vec.clear();
         param.clear();
     }
+    
+    {   // function definition
+        std::vector<std::unique_ptr<ASTNode>> vec;
+        std::vector<std::unique_ptr<ExprASTNode>> params;
+        std::vector<std::unique_ptr<ASTNode>> body;
+
+        body.push_back(std::make_unique<VariableExprASTNode>("a", Location(2, 2)));
+        vec.push_back(std::make_unique<FunctionExprASTNode>(params, std::make_unique<CodeBlockASTNode>(body, Location(2, 2)), Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse(Tokenizer().tokenize("func():\n\ta")),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "empty function"
+        );
+        params.clear();
+        body.clear();
+        vec.clear();
+    }
 
     {   // multi-line tests
         std::vector<std::unique_ptr<ASTNode>> vec;
