@@ -1,13 +1,8 @@
-func():
-    a
-
 settings.title = "4x4 Snakes and Ladders"
 settings.min_players = 1
 settings.max_players = 4
 
 board.num_tiles = 16
-
-tiles[1].on_land
 
 tiles[2].on_land = func():
     current_player.location = tiles[7]
