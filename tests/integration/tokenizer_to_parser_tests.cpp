@@ -346,4 +346,17 @@ void run_token_parse_integration_tests() {
         param.clear();
     }
 
+    {   // multi-line tests
+        std::vector<std::unique_ptr<ASTNode>> vec;
+
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, "1", Location(1, 1)));
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, "a", Location(2, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse(Tokenizer().tokenize("1\n\"a\"")),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "multi-line: 2 literals"
+        );
+        vec.clear();
+    }
 }
