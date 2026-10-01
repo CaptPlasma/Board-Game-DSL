@@ -329,6 +329,10 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 break;
             }
 
+            case TokenType::COMMA: {
+                return root;
+            }
+
             default:
                 return nullptr; // TODO: add error
         }
