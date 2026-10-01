@@ -55,6 +55,33 @@ struct Token {
     Location         location;
 };
 
-std::vector<Token> tokenize(const std::string& rawtext);
+class Tokenizer {
+public: 
+    static Tokenizer& instance() {
+        static Tokenizer tokenizer;
+        return tokenizer;
+    }
+
+    std::vector<Token> tokenize(const std::string_view& rawtext);
+    
+    struct Buffer {
+        const std::string_view &rawtext;
+
+        size_t pos = 0;         // 0 based
+        int line = 1, col = 1;  // 1 based
+ 
+        std::vector<Token> tokens;
+
+        std::vector<int> indentStack{0};
+
+        size_t start = 0;
+        Location loc{1,1};
+        char currchar;
+    };
+
+private:
+    
+};
+
 
 #endif
