@@ -424,4 +424,22 @@ void run_parser_tests() {
         vec.clear();
         param.clear();
     }
+
+    {   // multi-line tests
+        std::vector<std::unique_ptr<ASTNode>> vec;
+
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, "1", Location(1, 1)));
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, "a", Location(2, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::TOKEN_NUMBER, "1", {1, 1}),
+                Token(TokenType::NEWLINE, "\n", {1, 2}),
+                Token(TokenType::TOKEN_STRING, "a", {2, 1}),
+                Token(TokenType::TOKEN_EOF, "", {2, 2})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "multi-line: 2 literals"
+        );
+        vec.clear();
+    }
 }
