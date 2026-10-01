@@ -140,7 +140,7 @@ std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& strea
 
     if (stream.isAtEnd() || stream.peek().type != TokenType::TOKEN_ELSE) {
         std::vector<std::unique_ptr<ASTNode>> vec;
-        root->setAlternative(std::make_unique<CodeBlockASTNode>(vec));
+        root->setAlternative(std::make_unique<CodeBlockASTNode>(vec, loc));
         return root;
     };
     stream.consume();
