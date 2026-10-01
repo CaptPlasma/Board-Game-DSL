@@ -10,7 +10,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
 int getPrecedence(const ExprASTNode* np);
 int binaryTokenTypeToPrecedence(TokenType tt);
 const ExprASTNode* findLocationByPrecedence(const ExprASTNode* root, unsigned precedence);
-std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream, TokenType tt);
+std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream);
 std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std::vector<std::unique_ptr<ExprASTNode>>& params);
 TokenType getClosingTokenType(TokenType tt);
 void ignoreSpacing(TokenStream& stream);
@@ -101,10 +101,12 @@ std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
     std::vector<std::unique_ptr<ASTNode>> body;
 
     while (!stream.isAtEnd() && stream.peek().type != TokenType::DEDENT) {
+
         std::unique_ptr<ASTNode> line = parseStatement(stream);
         if (!stream.isAtEnd() && stream.consume().type != TokenType::NEWLINE) return nullptr; // TODO: Exception handling
 
         if (line) body.push_back(std::move(line));
+
     }
 
     if (stream.peek().type == TokenType::DEDENT) stream.consume();
@@ -124,22 +126,25 @@ CodeBlock
 */
 std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& stream) {
     if (stream.isAtEnd()) return nullptr;
-    stream.consume();
+    Location loc = stream.consume().location;
 
     std::unique_ptr<ConditionalASTNode> root = std::make_unique<ConditionalASTNode>(
-        nullptr, nullptr, nullptr
+        nullptr, nullptr, nullptr, loc
     );
 
     root->setCondition(std::move(parseExprStatement(stream)));
     if (stream.isAtEnd() || stream.consume().type != TokenType::COLON) return nullptr; // TODO: Exception handling
 
+    if (stream.consume().type != TokenType::NEWLINE) return nullptr; // TODO: add error
+
     root->setBody(std::move(parseCodeBlock(stream)));
 
     if (stream.isAtEnd() || stream.consume().type != TokenType::TOKEN_ELSE) return root;
     if (stream.isAtEnd() || stream.consume().type != TokenType::COLON) return nullptr; // TODO: Exception handling
+    if (stream.consume().type != TokenType::NEWLINE) return nullptr; // TODO: add error
 
     root->setAlternative(std::move(parseCodeBlock(stream)));
-
+    
     return root;
 }
 
@@ -261,8 +266,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 else {
                     return nullptr; // throw error
                 }
-                root = parseFuncExpr(stream);
-                break;
+                return root;
             }
             
             case TokenType::LPAREN:{
@@ -270,19 +274,19 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 // i.e. (1+2)*3 should not become 1+(2*3)
                 const ExprASTNode* np = findLocationByPrecedence(root.get(), 1);
                 std::vector<std::unique_ptr<ExprASTNode>> params;
-                Location loc = stream.consume().location;
+                Location loc = stream.peek().location;
                 if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
                     if (n->getRight() != nullptr) { // is fn call
                         n->rotateRight(std::make_unique<CallExprASTNode>(nullptr, parseParams(stream, params), loc));
                     }
                     else {
-                        n->setRight(parseParenthesesExprStatement(stream, TokenType::LPAREN));
+                        n->setRight(parseParenthesesExprStatement(stream));
                     }
                 }
                 else if (UnaryExprASTNode* n = dynamic_cast<UnaryExprASTNode*>(root.get())) {
                     if (n->getChild() == nullptr) return nullptr; // TODO: throw error
                     else {
-                        n->setChild(parseParenthesesExprStatement(stream, TokenType::LPAREN));
+                        n->setChild(parseParenthesesExprStatement(stream));
                     }
                 }
                 else {
@@ -293,20 +297,19 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             
             case TokenType::LBRACK: {
                 Location loc = stream.peek().location;
-                stream.consume();
                 const ExprASTNode* np = findLocationByPrecedence(root.get(), 1);
                 if (np == nullptr) {
                     root = std::make_unique<BinaryExprASTNode>(
                         BinaryExprASTNode::Operation::Index,
                         std::move(root),
-                        parseParenthesesExprStatement(stream, TokenType::LBRACK),
+                        parseParenthesesExprStatement(stream),
                         loc);
                 }
                 else if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
                     n->rotateRight(std::make_unique<BinaryExprASTNode>(
                         BinaryExprASTNode::Operation::Index,
                         std::unique_ptr<ExprASTNode>(nullptr),
-                        parseParenthesesExprStatement(stream, TokenType::LBRACK),
+                        parseParenthesesExprStatement(stream),
                         loc));
                 }
                 else if (UnaryExprASTNode* n = dynamic_cast<UnaryExprASTNode*>(root.get())) {
@@ -364,7 +367,8 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             }
 
             case TokenType::NEWLINE:
-            case TokenType::COMMA: {
+            case TokenType::COMMA:
+            case TokenType::COLON: {
                 return root;
             }
 
@@ -484,20 +488,23 @@ const ExprASTNode* findLocationByPrecedence(const ExprASTNode* root, unsigned pr
 /***
  * Do not use for function calls. Allows for only one expression statement.
  * Multi-line parenthesized expressions are supported.
- * Returns the expression statement inside the parentheses.
- * Throws error if incorrect closing parentheses is encountered.
+ * Returns the expression statement inside the parentheses and removes both the opening and closing parentheses
+ * Throws error if incorrect opening or closing parentheses is encountered.
  */
-std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream, TokenType tt) {
+std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream) {
+    TokenType opening = stream.consume().type;
     ignoreSpacing(stream);
-    switch (tt) {
+    switch (opening) {
         case TokenType::LBRACE:
             return nullptr; // TODO: either implement or throw error
         case TokenType::LBRACK:
         case TokenType::LPAREN: {
             std::unique_ptr<ExprASTNode> index = parseExprStatement(stream, true);
-            if (stream.consume().type != getClosingTokenType(tt)) return nullptr; // TODO: throw error
+            if (stream.consume().type != getClosingTokenType(opening)) return nullptr; // TODO: throw error
             return index;
         }
+        default:
+            return nullptr; // TODO: add error
     }
     return nullptr; // TODO: add error
 }
@@ -508,6 +515,7 @@ std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream, 
  * Throws error if incorrect closing parentheses is encountered.
  */
 std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std::vector<std::unique_ptr<ExprASTNode>>& params) {
+    if (stream.consume().type != TokenType::LPAREN) return params; // TODO: throw error
     ignoreSpacing(stream);
     if (stream.peek().type == TokenType::RPAREN) {
         stream.consume();
@@ -607,7 +615,6 @@ BinaryExprASTNode::Operation getBinaryOperationFromTokenType(TokenType tt) {
  */
 std::unique_ptr<FunctionExprASTNode> parseFuncExpr(TokenStream& stream) {
     Location loc = stream.consume().location;
-    if (stream.consume().type != TokenType::LPAREN) return nullptr; // throw error
     std::vector<std::unique_ptr<ExprASTNode>> params;
     parseParams(stream, params);
     if (stream.consume().type != TokenType::COLON) return nullptr; // throw error
