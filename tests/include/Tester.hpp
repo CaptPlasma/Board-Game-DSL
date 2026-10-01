@@ -4,6 +4,8 @@
 #include <iostream>
 #include <string>
 #include <map>
+#include <fstream>
+#include <sstream>
 
 struct TestResult { 
     int passed = 0; 
@@ -52,6 +54,23 @@ public:
         std::cout << "TOTAL COUNT | Passed: " << total_passed << " | Failed: " << total_failed << "\n";
         
         return total_failed;
+    }
+    
+
+    std::string pathToString(std::string filepath) {
+        std::ifstream file(filepath);
+
+        if (!file.is_open()) {
+            std::cerr << "Could not open file at path: " << filepath << std::endl;
+            return "";
+        }
+
+        std::stringstream buffer;
+        buffer << file.rdbuf();
+
+        file.close();
+
+        return buffer.str();
     }
 };
 
