@@ -30,10 +30,10 @@ void run_token_parse_integration_tests() {
         );
         vec.clear();
 
-        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, "a", Location(1, 1)));
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, "\"a\"", Location(1, 1)));
         tester.expect_equal(
             TEST_CATEGORY,
-            *Parser().parse(Tokenizer().tokenize("a")),
+            *Parser().parse(Tokenizer().tokenize("\"a\"")),
             *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
             "single string literal"
         );
@@ -147,7 +147,7 @@ void run_token_parse_integration_tests() {
             Location(1, 3)));
         tester.expect_equal(
             TEST_CATEGORY,
-            *Parser().parse(Tokenizer().tokenize("a/b")),
+            *Parser().parse(Tokenizer().tokenize("a / b")),
             *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
             "a / b"
         );
