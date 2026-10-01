@@ -1,7 +1,13 @@
-#include "tokenizer.h"
+#include "tokenizer/tokenizer.h"
 
 #include <unordered_map>
 #include <cctype>
+
+// helpers
+char peek(Tokenizer::Buffer& buffer);
+char advance(Tokenizer::Buffer& buffer);
+void addToken(Tokenizer::Buffer& buffer, TokenType t);
+bool isDelimiter(char c);
 
 std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
     
@@ -17,8 +23,8 @@ std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
         {"break", TokenType::TOKEN_BREAK},
         {"set", TokenType::KW_SET},        
         {"to", TokenType::KW_TO},
-        {"true", TokenType::TOKEN_BOOL},   
-        {"false", TokenType::TOKEN_BOOL},
+        {"True", TokenType::TOKEN_BOOL},   
+        {"False", TokenType::TOKEN_BOOL},
         {"and", TokenType::OP_AND},        
         {"or", TokenType::OP_OR},
         {"not", TokenType::OP_NOT},

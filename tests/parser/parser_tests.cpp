@@ -5,13 +5,441 @@ const std::string TEST_CATEGORY = "Parser";
 
 void run_parser_tests() {
     Tester& tester = Tester::instance();
+
+    {   // empty file test
+        std::vector<std::unique_ptr<ASTNode>> vec;
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::TOKEN_EOF, "", {1, 1})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "empty code file"
+        );
+    }
     
-    std::vector<std::unique_ptr<ASTNode>> vec;
-    vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, "1", Location(1, 1)));
-    tester.expect_equal(
-        TEST_CATEGORY,
-        *Parser().parse({Token(TokenType::TOKEN_NUMBER, "1", {1, 1})}),
-        *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
-        "single number literal"
-    );
+    {   // single literals + identifier
+        std::vector<std::unique_ptr<ASTNode>> vec;
+
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, "1", Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::TOKEN_NUMBER, "1", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "single number literal"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, "a", Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::TOKEN_STRING, "\"a\"", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "single string literal"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Boolean, "True", Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::TOKEN_BOOL, "True", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "single boolean literal"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<VariableExprASTNode>("i", Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::IDENTIFIER, "i", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "single identifier"
+        );
+        vec.clear();
+    }
+
+    {   // unary operators - 1 deep
+        std::vector<std::unique_ptr<ASTNode>> vec;
+
+        vec.push_back(std::make_unique<UnaryExprASTNode>(
+            UnaryExprASTNode::Operation::Pos,
+                std::make_unique<VariableExprASTNode>("a", Location(1, 2)),
+            Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::OP_PLUS, "+", {1, 1}), Token(TokenType::IDENTIFIER, "a", {1, 2}), Token(TokenType::TOKEN_EOF, "", {1, 3})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "+a"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<UnaryExprASTNode>(
+            UnaryExprASTNode::Operation::Neg,
+                std::make_unique<VariableExprASTNode>("a", Location(1, 2)),
+            Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::OP_MINUS, "-", {1, 1}), Token(TokenType::IDENTIFIER, "a", {1, 2}), Token(TokenType::TOKEN_EOF, "", {1, 3})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "-a"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<UnaryExprASTNode>(
+            UnaryExprASTNode::Operation::Not,
+                std::make_unique<VariableExprASTNode>("a", Location(1, 2)),
+            Location(1, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({Token(TokenType::OP_NOT, "!", {1, 1}), Token(TokenType::IDENTIFIER, "a", {1, 2}), Token(TokenType::TOKEN_EOF, "", {1, 3})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "!a"
+        );
+        vec.clear();
+    }
+
+    {   // binary operators - 1 deep
+        std::vector<std::unique_ptr<ASTNode>> vec;
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Add, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 5)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_PLUS, "+", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 5}),
+                Token(TokenType::TOKEN_EOF, "", {1, 6})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a + b"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Sub, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 5)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_MINUS, "-", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 5}),
+                Token(TokenType::TOKEN_EOF, "", {1, 6})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a - b"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Mul, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 5)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_MUL, "*", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 5}),
+                Token(TokenType::TOKEN_EOF, "", {1, 6})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a * b"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Div, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 5)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_DIV, "/", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 5}),
+                Token(TokenType::TOKEN_EOF, "", {1, 6})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a / b"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Mod, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 5)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_MOD, "%", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 5}),
+                Token(TokenType::TOKEN_EOF, "", {1, 6})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a % b"
+        );
+
+        vec.clear();vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Assign, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 5)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::KW_ASSIGN, "=", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 5}),
+                Token(TokenType::TOKEN_EOF, "", {1, 6})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a = b"
+        );
+        vec.clear();
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::EQ, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 6)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_EQUALS, "==", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 6}),
+                Token(TokenType::TOKEN_EOF, "", {1, 7})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a == b"
+        );
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::DNE, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 6)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_NOT_EQUALS, "!=", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 6}),
+                Token(TokenType::TOKEN_EOF, "", {1, 7})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a != b"
+        );
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::GT, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 5)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_GREATER, ">", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 5}),
+                Token(TokenType::TOKEN_EOF, "", {1, 6})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a > b"
+        );
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::LT, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 5)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_LESS, "<", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 5}),
+                Token(TokenType::TOKEN_EOF, "", {1, 6})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a < b"
+        );
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::GTE, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 6)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_GREATER_EQUALS, ">=", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 6}),
+                Token(TokenType::TOKEN_EOF, "", {1, 7})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a >= b"
+        );
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::LTE, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 6)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_LESS_EQUALS, "<=", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 6}),
+                Token(TokenType::TOKEN_EOF, "", {1, 7})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a <= b"
+        );
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::And, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 6)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_AND, "&&", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 6}),
+                Token(TokenType::TOKEN_EOF, "", {1, 7})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a && b"
+        );
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Or, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 6)),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_OR, "||", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 6}),
+                Token(TokenType::TOKEN_EOF, "", {1, 7})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a || b"
+        );
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Index, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 3)),
+            Location(1, 2)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::LBRACK, "[", {1, 2}),
+                Token(TokenType::IDENTIFIER, "b", {1, 3}),
+                Token(TokenType::RBRACK, "]", {1, 4}),
+                Token(TokenType::TOKEN_EOF, "", {1, 5})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a[b]"
+        );
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Field, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<VariableExprASTNode>("b", Location(1, 3)),
+            Location(1, 2)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::DOT, ".", {1, 2}),
+                Token(TokenType::IDENTIFIER, "b", {1, 3}),
+                Token(TokenType::TOKEN_EOF, "", {1, 4})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a.b"
+        );
+    }
+
+    {   // function call
+        std::vector<std::unique_ptr<ASTNode>> vec;
+        std::vector<std::unique_ptr<ExprASTNode>> param;
+        
+        vec.push_back(std::make_unique<CallExprASTNode>(
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                param,
+            Location(1, 2)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::LPAREN, "(", {1, 2}),
+                Token(TokenType::RPAREN, ")", {1, 3}),
+                Token(TokenType::TOKEN_EOF, "", {1, 4})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a()"
+        );
+        vec.clear();
+        param.clear();
+
+        param.push_back(std::make_unique<VariableExprASTNode>("b", Location(1, 3)));
+        vec.push_back(std::make_unique<CallExprASTNode>(
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                param,
+            Location(1, 2)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::LPAREN, "(", {1, 2}),
+                Token(TokenType::IDENTIFIER, "b", {1, 3}),
+                Token(TokenType::RPAREN, ")", {1, 4}),
+                Token(TokenType::TOKEN_EOF, "", {1, 5})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a(b)"
+        );
+        vec.clear();
+        param.clear();
+
+        param.push_back(std::make_unique<VariableExprASTNode>("b", Location(1, 3)));
+        param.push_back(std::make_unique<VariableExprASTNode>("c", Location(1, 6)));
+        vec.push_back(std::make_unique<CallExprASTNode>(
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                param,
+            Location(1, 2)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::LPAREN, "(", {1, 2}),
+                Token(TokenType::IDENTIFIER, "b", {1, 3}),
+                Token(TokenType::COMMA, ",", {1, 4}),
+                Token(TokenType::IDENTIFIER, "c", {1, 6}),
+                Token(TokenType::RPAREN, ")", {1, 7}),
+                Token(TokenType::TOKEN_EOF, "", {1, 8})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "a(b, c)"
+        );
+        vec.clear();
+        param.clear();
+    }
+
+    {   // multi-line tests
+        std::vector<std::unique_ptr<ASTNode>> vec;
+
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, "1", Location(1, 1)));
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, "a", Location(2, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::TOKEN_NUMBER, "1", {1, 1}),
+                Token(TokenType::NEWLINE, "\n", {1, 2}),
+                Token(TokenType::TOKEN_STRING, "\"a\"", {2, 1}),
+                Token(TokenType::TOKEN_EOF, "", {2, 2})}),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "multi-line: 2 literals"
+        );
+        vec.clear();
+    }
 }

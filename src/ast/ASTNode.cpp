@@ -1,6 +1,7 @@
 #include "ast/ASTNode.h"
 #include "ast/ASTVisitor.h"
 #include "ast/DumpASTVisitor.h"
+#include "ast/EqualityASTVisitor.h"
 
 std::ostream& operator<<(std::ostream& os, const ASTNode& node) {
     DumpASTVisitor visitor(os);
@@ -8,54 +9,23 @@ std::ostream& operator<<(std::ostream& os, const ASTNode& node) {
     return os;
 }
 
-void LiteralExprASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
+bool operator==(const ASTNode& lhs, const ASTNode& rhs) {
+    EqualityASTVisitor visitor(rhs);
+    const_cast<ASTNode&>(lhs).accept(visitor);
+    return visitor.result();
 }
 
-void BinaryExprASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
+void BinaryExprASTNode::rotateRight(std::unique_ptr<BinaryExprASTNode> newRight) {
+    newRight->left = std::move(this->right);
+    this->right = std::move(newRight);
 }
 
-void UnaryExprASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
+void BinaryExprASTNode::rotateRight(std::unique_ptr<UnaryExprASTNode> newRight) {
+    newRight->setChild(std::move(this->right));
+    this->right = std::move(newRight);
 }
 
-void VariableExprASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
-}
-
-void CodeBlockASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
-}
-
-void ProgramASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
-}
-
-void FunctionExprASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
-}
-
-void CallExprASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
-}
-
-void OptionASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
-}
-
-void LoopASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
-}
-
-void ConditionalASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
-}
-
-void ReturnASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
-}
-
-void BreakASTNode::accept(ASTVisitor& visitor) const {
-    visitor.visit(*this);
+void BinaryExprASTNode::rotateRight(std::unique_ptr<CallExprASTNode> newRight) {
+    newRight->setFn(std::move(this->right));
+    this->right = std::move(newRight);
 }

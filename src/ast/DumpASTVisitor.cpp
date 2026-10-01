@@ -60,6 +60,7 @@ std::string unaryOpToString(UnaryExprASTNode::Operation op) {
     switch (op) {
         case UnaryExprASTNode::Operation::Not: return "!";
         case UnaryExprASTNode::Operation::Neg: return "-";
+        case UnaryExprASTNode::Operation::Pos: return "+";
     }
     return "Unknown operation";
 }
