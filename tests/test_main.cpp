@@ -2,10 +2,12 @@
 
 void run_parser_tests();
 void run_token_parse_integration_tests();
+void run_static_checker_tests();
 
 int main() {
     // unit tests
     run_parser_tests();
+    run_static_checker_tests();
 
     // integration tests
     run_token_parse_integration_tests();

@@ -90,3 +90,21 @@ void StaticChecker::visit(const VariableExprASTNode& node) {
     report(std::string(node.getName()) + " is not declared", node);
     result = ValueType::Unknown;
 }
+
+void StaticChecker::visit(const UnaryExprASTNode& node) {}
+
+void StaticChecker::visit(const BinaryExprASTNode& node) {}
+
+void StaticChecker::visit(const CallExprASTNode& node) {}
+
+void StaticChecker::visit(const FunctionExprASTNode& node) {}
+
+void StaticChecker::visit(const OptionASTNode& node) {}
+
+void StaticChecker::visit(const LoopASTNode& node) {}
+
+void StaticChecker::visit(const ConditionalASTNode& node) {}
+
+void StaticChecker::visit(const ReturnASTNode& node) {}
+
+void StaticChecker::visit(const BreakASTNode& node) {}
