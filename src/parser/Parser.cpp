@@ -474,6 +474,10 @@ std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream, 
  */
 std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std::vector<std::unique_ptr<ExprASTNode>>& params) {
     ignoreSpacing(stream);
+    if (stream.peek().type == TokenType::RPAREN) {
+        stream.consume();
+        return params;
+    }
     params.push_back(parseExprStatement(stream, true));
     ignoreSpacing(stream);
     while (stream.peek().type == TokenType::COMMA) {
