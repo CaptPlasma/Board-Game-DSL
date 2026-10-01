@@ -31,7 +31,7 @@ void run_parser_tests() {
         vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, "a", Location(1, 1)));
         tester.expect_equal(
             TEST_CATEGORY,
-            *Parser().parse({Token(TokenType::TOKEN_STRING, "a", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
+            *Parser().parse({Token(TokenType::TOKEN_STRING, "\"a\"", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
             *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
             "single string literal"
         );
@@ -435,7 +435,7 @@ void run_parser_tests() {
             *Parser().parse({
                 Token(TokenType::TOKEN_NUMBER, "1", {1, 1}),
                 Token(TokenType::NEWLINE, "\n", {1, 2}),
-                Token(TokenType::TOKEN_STRING, "a", {2, 1}),
+                Token(TokenType::TOKEN_STRING, "\"a\"", {2, 1}),
                 Token(TokenType::TOKEN_EOF, "", {2, 2})}),
             *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
             "multi-line: 2 literals"
