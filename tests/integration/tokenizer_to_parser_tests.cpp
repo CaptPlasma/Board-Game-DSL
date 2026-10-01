@@ -377,4 +377,18 @@ void run_token_parse_integration_tests() {
         );
         vec.clear();
     }
+
+    {   // sample code tests
+        std::vector<std::unique_ptr<ASTNode>> vec;
+
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, "1", Location(1, 1)));
+        vec.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, "a", Location(2, 1)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse(Tokenizer().tokenize(tester.pathToString("examples/snakes_and_ladders_s"))),
+            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            "4x4 Snakes and Ladders"
+        );
+        vec.clear();
+    }
 }
