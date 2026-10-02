@@ -29,6 +29,8 @@ struct SemanticError {
     ASTNode::SourceLocation location;
 };
 
+std::ostream& operator<<(std::ostream& os, const SemanticError& node);
+
 class SymbolTable {
     public:
         void pushScope();

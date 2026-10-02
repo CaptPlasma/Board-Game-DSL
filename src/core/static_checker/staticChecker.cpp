@@ -4,6 +4,11 @@
 #include <array>
 #include <unordered_set>
 
+std::ostream& operator<<(std::ostream& os, const SemanticError& node) {
+    os << node.message << " [Ln " << node.location.line << ", Col " << node.location.column << "]\n";
+    return os;
+}
+
 void SymbolTable::pushScope() {
     scopes.emplace_back();
 }
