@@ -275,6 +275,7 @@ void run_tokenizer_tests() {
         types("settings.title = \"4x4 Snakes and Ladders\"\n"
               "board.num_tiles = 16\n"
               "\n"
+              "// test comment\n"
               "tiles[2].on_land = func():\n"
               "  current_player.location = tiles[7]\n"
               "tiles[16].next_tile = 1\n"
