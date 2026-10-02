@@ -1,14 +1,13 @@
 #ifndef STATIC_CHECKER_H
 #define STATIC_CHECKER_H
 
-#pragma once
 #include <string>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
-#include "ASTNode.h"
+#include "ast/ASTVisitor.h"
 
-// initial stack checker headers, subject to change depending on other components
+// initial static checker headers, subject to change depending on other components
 
 enum class ValueType {
     Number,
@@ -18,7 +17,10 @@ enum class ValueType {
     Tile,
     Card,
     Deck,
-    Unknown
+    Function,
+    Void,
+    Unknown,
+    Array
 };
 
 struct SemanticError {
@@ -38,23 +40,42 @@ class SymbolTable {
 };
 
 // semantic error handling
-class StaticChecker {
+class StaticChecker : public ASTVisitor {
     public:
-        bool check(ASTNode* node);
+        bool check(const ProgramASTNode& program);
         const std::vector<SemanticError>& getErrors() const {return errors;}
-    
+
+        void visit(const LiteralExprASTNode& node) override;
+        void visit(const BinaryExprASTNode& node) override;
+        void visit(const UnaryExprASTNode& node) override;
+        void visit(const VariableExprASTNode& node) override;
+        void visit(const CodeBlockASTNode& node) override;
+        void visit(const ProgramASTNode& node) override;
+        void visit(const FunctionExprASTNode& node) override;
+        void visit(const CallExprASTNode& node) override;
+        void visit(const OptionASTNode& node) override;
+        void visit(const LoopASTNode& node) override;
+        void visit(const ConditionalASTNode& node) override;
+        void visit(const ReturnASTNode& node) override;
+        void visit(const BreakASTNode& node) override;
+
     private:
-        ValueType checkNode(const ASTNode* node);
+        ValueType typeOf(const ASTNode& node); // visits node and returns the type it produced
 
-        ValueType checkLiteral(const LiteralExprASTNode* node);
-        ValueType checkBinaryExpr(const BinaryExprASTNode* node);
-        // TODO: add check function for other ASTNode types
+        ValueType checkAssign(const BinaryExprASTNode& node);
+        ValueType checkField(const BinaryExprASTNode& node);
+        void declareBuiltins();
 
-        static ValueType getValueTypeFromLieteral(LiteralExprASTNode::Type type);
+        static ValueType getValueTypeFromLiteral(LiteralExprASTNode::Type type);
         void report(std::string message, const ASTNode& node); //records an error, with message, and node and adds that to errors
 
         SymbolTable symbols;
         std::vector<SemanticError> errors;
+        ValueType result = ValueType::Unknown; // type produced by the most recent visit
+
+        // variables to track AST depth
+        int loopDepth = 0;
+        int functionDepth = 0;
 };
 
 #endif // STATIC_CHECKER_H
