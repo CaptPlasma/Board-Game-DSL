@@ -208,16 +208,17 @@ gameloop = func():
   <h3>Identifiers</h3>
   <div class="label">Explanation</div>
   <p>
-    An identifier is a name for a variable, property, or function. It is any run of
-    characters that does not start with a digit and contains none of the following:
+    An identifier is a name for a variable, property, or function. 
+    <br><br>
+    Identifiers do NOT start with a number digit and contains NONE of the following:
   </p>
   <ul>
-    <li>whitespace (space, tab, line break)</li>
+    <li>whitespace (i.e., space, tab, line break)</li>
     <li>quotes: <code>"</code> <code>'</code></li>
     <li>punctuation: <code>( ) { } [ ] : . ,</code></li>
     <li>operators: <code>+ - * / % = ! &lt; &gt; &amp; |</code></li>
   </ul>
-  <p>Identifiers are case-sensitive, and a keyword cannot be used as an identifier.</p>
+  <p>Identifiers are case-sensitive, and a keyword CANNOT be used as an identifier.</p>
   <div class="label">Example</div>
   <pre><code>current_player     // valid
 num_tiles          // valid
@@ -233,7 +234,7 @@ player2            // valid
     <tr><td>Control flow</td><td><code>if</code> <code>else</code> <code>while</code> <code>foreach</code> <code>in</code> <code>break</code> <code>continue</code> <code>return</code></td></tr>
     <tr><td>Functions</td><td><code>func</code></td></tr>
     <tr><td>Logic</td><td><code>and</code> <code>or</code> <code>not</code></td></tr>
-    <tr><td>Literals</td><td><code>True</code> <code>False</code></td></tr>
+    <tr><td>Boolean Literals</td><td><code>True</code> <code>False</code></td></tr>
     <tr><td>Reserved for future use</td><td><code>set</code> <code>to</code></td></tr>
   </table>
 </div>
@@ -243,32 +244,25 @@ player2            // valid
   <div class="label">Explanation</div>
   <p>
     A number is a sequence of digits, optionally followed by a decimal point and more
-    digits. There are no separate integer and decimal types. Negative numbers are written
+    digits. Negative numbers are written
     with the minus operator (<code>-5</code>).
   </p>
   <div class="label">Example</div>
-  <pre><code>16
-3.14</code></pre>
-  <div class="label">Notes</div>
-  <p>
-    A number must be followed by a space, operator, or punctuation. <code>12abc</code> is
-    an error. A trailing dot is not part of the number: <code>3.</code> is the number
-    <code>3</code> followed by a dot.
-  </p>
+  <pre><code>16 <br >3.14 <br>-5</code></pre>
 </div>
 
 <div class="entry" id="strings">
   <h3>Strings</h3>
   <div class="label">Explanation</div>
   <p>
-    A string is text enclosed in double quotes. It must open and close on the same line.
-    There are no escape sequences.
+    A string is text enclosed in double quotes <code>"</code>. It must open and close on the same line.
+    There are no escape sequences (for now).
   </p>
   <div class="label">Example</div>
   <pre><code>settings.title = "4x4 Snakes and Ladders"</code></pre>
   <div class="label">Notes</div>
   <p>
-    Only straight quotes (<code>"</code>) are valid. Curly quotes (<code>“ ”</code>),
+    Only straight quotes (<code>"</code>) are valid. Be aware of curly quotes (<code>“ ”</code>),
     which word processors insert automatically, are not recognized.
   </p>
 </div>
@@ -276,8 +270,10 @@ player2            // valid
 <div class="entry" id="booleans">
   <h3>Booleans</h3>
   <p>
-    The boolean values are <code>True</code> and <code>False</code>, capitalized.
-    Lowercase <code>true</code> and <code>false</code> are ordinary identifiers.
+    The boolean values are <code>True</code> and <code>False</code>.
+    They are the opposite of each others.
+    <div class="label">Example</div>
+    <pre><code>not False == True // evaluates to True because the opposite of False is True</code></pre>
   </p>
 </div>
 
@@ -305,6 +301,7 @@ board.num_tiles = 16                       // back at top level</code></pre>
 <!-- ====================================================== -->
 <h2>Language</h2>
 
+<!-- TODO: separate this-->
 <div class="entry" id="operators">
   <h3>Operators</h3>
   <table>
@@ -316,10 +313,9 @@ board.num_tiles = 16                       // back at top level</code></pre>
     <tr><td>Access</td><td><code>.</code> (property), <code>[ ]</code> (index), <code>( )</code> (call)</td></tr>
   </table>
   <p>
-    The word and symbol forms of the logical operators are interchangeable.
-    Compound assignment (<code>+=</code>, <code>-=</code>, ...) is not supported.
+    The word and symbol forms of the logical operators are interchangeable.<br>
+    Compound assignments (<code>+=</code>, <code>-=</code>, ...) are not supported (for now).
   </p>
-  <p class="provisional">TODO: operator precedence table, once the parser defines it.</p>
 </div>
 
 <div class="entry" id="assignment">
@@ -334,17 +330,16 @@ current_player.location = tiles[7]</code></pre>
 </div>
 
 <div class="entry" id="if">
-  <h3>if / else <span class="badge">provisional</span></h3>
+  <h3>if / else </h3>
   <div class="label">Syntax</div>
   <pre><code>if condition:
   statements
 else:
   statements</code></pre>
-  <p class="provisional">TODO: confirm with the parser whether <code>else if</code> is supported.</p>
 </div>
 
 <div class="entry" id="loops">
-  <h3>while / foreach <span class="badge">provisional</span></h3>
+  <h3>while / foreach</h3>
   <div class="label">Syntax</div>
   <pre><code>while condition:
   statements
@@ -352,11 +347,10 @@ else:
 foreach name in collection:
   statements</code></pre>
   <p><code>break</code> exits the loop; <code>continue</code> skips to the next iteration.</p>
-  <p class="provisional">TODO: list which collections <code>foreach</code> accepts (e.g. <code>players</code>, <code>tiles</code>).</p>
 </div>
 
 <div class="entry" id="functions">
-  <h3>Functions <span class="badge">provisional</span></h3>
+  <h3>Functions</h3>
   <div class="label">Syntax</div>
   <pre><code>func(parameters):
   statements</code></pre>
@@ -368,7 +362,6 @@ foreach name in collection:
   <div class="label">Example</div>
   <pre><code>tiles[2].on_land = func():
   current_player.location = tiles[7]</code></pre>
-  <p class="provisional">TODO: parameters and <code>return</code> values.</p>
 </div>
 
 <!-- ====================================================== -->
@@ -426,9 +419,8 @@ foreach name in collection:
 <h2>Built-in functions</h2>
 
 <div class="entry" id="advance">
-  <h3>advance(n) <span class="badge">provisional</span></h3>
+  <h3>advance(n)</h3>
   <p>Moves <code>current_player</code> forward <code>n</code> tiles, following each tile's <code>next_tile</code>.</p>
-  <p class="provisional">TODO: confirm that <code>on_land</code> runs only on the final tile.</p>
 </div>
 
 <div class="entry" id="random">
