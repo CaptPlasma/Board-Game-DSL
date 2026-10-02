@@ -427,3 +427,85 @@ Turn(number):
 
 ## Rough Spec
 See [internal spec document](https://docs.google.com/document/d/1K6O0VVc-3g2EG2VCyUbIu6HIbC14SbFd9iUeAJXoH5g/edit?usp=sharing)
+
+# Check-in 3
+## User Study
+
+*User study subject: *
+
+*Explain a mockup of your concrete language design (as used for your first user study), including descriptions of both the syntax and what is meant to happen.*
+*Include the example snippets you used in your user study, and their outputs.*
+
+*Notes about your first user study.*
+*What did they find easy/difficult?*
+
+*What did you learn from your user(s)?*
+
+*Is there anything you would have done differently? Can this be done for your final user study?*
+
+### Example snippet: roll_doubles (./build/cli.exe "examples/roll_doubles")
+
+### User study subject 1: took coding class in high school
+Easy:
+
+* Following the example to create the desired game (effectively a copy of snakes_and_ladders_s)
+
+Difficult:
+
+* Understanding documentation
+
+  * what comparison operators do (specifically == and the difference between it and =)
+
+  * understanding function definitions and calls
+
+Learned:
+
+* need more in-depth detailed documentation
+
+* current audience given current grammar would be closer to that of ren'py than that of scratch
+
+Different:
+
+* provide a version with much fewer bugs and much clearer documentation
+
+* add more functionality to allow the creation of more advanced games
+
+* create sugar to make language easier to read and write for inexperienced programmers
+
+## Progress Check-in
+*What changes to your language design have you made so far, or are considering?*
+
+So far, we have made the DSL more code-y, its style closer to Python than to Scratch. Blocks are now defined by indentation, values are assigned with =, game objects are accessed with dot notation (for example, current_player.location), and behavior is attached to tiles through functions (tiles[2].on_land = func(): ...). We are also considering reducing our workload by cutting some of the planned features. Elements such as cards, dice types, a fancy graphical interface, and unique character abilities are now treated as stretch goals, which we will implement only if time permits. 
+How does this affect the example snippets you include here?
+The example snippets have been rewritten to follow the new syntax. Earlier drafts:
+
+```
+board:
+  num_tiles: 16
+tiles[2]:
+  on_land:
+    set current_player.location to tiles[7]
+```
+
+The same logic is now written as ordinary assignments and functions:
+```
+board.num_tiles = 16
+tiles[2].on_land = func():
+  current_player.location = tiles[7]
+```
+
+The snippets are therefore shorter and more consistent, since one assignment rule now covers both configuration and game logic. 
+
+*Any changes to your project timeline/plan that you need to make?*
+
+In the meantime, we don't need to make any changes in timeline, but we are lagging behind the supposed implementation schedule by around half a week worth of work, therefore there are some mandatory features we have yet to implement. 
+
+*Are there new tests you can write now, based on your current project status?*
+
+The tests that we can currently write are unit tests and partial integration tests. 
+How can your snippets be made into unit tests, and for which component(s)?
+For now, the unit tests are only available for the tokenizer and parser.
+What about planned error handling in your components? Tests for these?
+
+
+
