@@ -1,5 +1,5 @@
 #include "Tester.hpp"
-#include "tokenizer/tokenizer.h"
+#include "core/tokenizer/tokenizer.h"
 
 #include <initializer_list>
 #include <ostream>
