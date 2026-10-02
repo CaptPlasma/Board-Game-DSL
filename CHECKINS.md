@@ -445,39 +445,48 @@ See [internal spec document](https://docs.google.com/document/d/1K6O0VVc-3g2EG2V
 
 ### Example snippet: roll_doubles (./build/cli.exe "examples/roll_doubles")
 
-### User study subject 1: took coding class in high school
-Easy:
+### User study: 
+#### Subject 1: a user with basic coding experience in high school
+
+What the subject found easy:
 
 * Following the example to create the desired game (effectively a copy of snakes_and_ladders_s)
 
-Difficult:
+What the subject found difficult:
 
-* Understanding documentation
+* Understanding early documentation
 
   * what comparison operators do (specifically == and the difference between it and =)
 
   * understanding function definitions and calls
 
-Learned:
+What we learned:
 
-* need more in-depth detailed documentation
+* Documentation is vital for helping users understand the language, so we wrote more detailed documentation shortly after this user study session.
 
-* current audience given current grammar would be closer to that of ren'py than that of scratch
+* Based on the current grammar, our target audience is closer to that of Ren'Py (a Python-based visual novel engine) than to that of Scratch.
 
-Different:
+What we could have done differently:
 
-* provide a version with much fewer bugs and much clearer documentation
+* Provide a build with far fewer bugs
 
-* add more functionality to allow the creation of more advanced games
+* Provide clearer documentation
 
-* create sugar to make language easier to read and write for inexperienced programmers
+* Add more functionality to allow the creation of more advanced games
+
+* Add syntactic sugar to make language easier to read and write for inexperienced programmers
+
+These are all things that can be done for our next user study.
 
 ## Progress Check-in
 *What changes to your language design have you made so far, or are considering?*
 
-So far, we have made the DSL more code-y, its style closer to Python than to Scratch. Blocks are now defined by indentation, values are assigned with =, game objects are accessed with dot notation (for example, current_player.location), and behavior is attached to tiles through functions (tiles[2].on_land = func(): ...). We are also considering reducing our workload by cutting some of the planned features. Elements such as cards, dice types, a fancy graphical interface, and unique character abilities are now treated as stretch goals, which we will implement only if time permits. 
-How does this affect the example snippets you include here?
-The example snippets have been rewritten to follow the new syntax. Earlier drafts:
+* So far, we have made the DSL closer to a general-purpose programming language, i.e., its style closer to Python than to Scratch. Blocks are now defined by indentation, values are assigned with =, game objects are accessed with dot notation.
+* We are also considering reducing our workload by cutting some of the planned features. Elements such as cards, dice types, a fancy graphical interface, and unique character abilities are now treated as stretch goals, which we will implement only if time permits. 
+
+*How does this affect the example snippets you include here?*
+
+- The example snippets have been rewritten to follow the new syntax. Earlier drafts used the following syntax:
 
 ```
 board:
@@ -487,25 +496,40 @@ tiles[2]:
     set current_player.location to tiles[7]
 ```
 
-The same logic is now written as ordinary assignments and functions:
+- The same logic is now written as ordinary assignments and functions:
 ```
 board.num_tiles = 16
 tiles[2].on_land = func():
   current_player.location = tiles[7]
 ```
 
-The snippets are therefore shorter and more consistent, since one assignment rule now covers both configuration and game logic. 
+- The snippets are therefore shorter and more consistent, since one assignment rule now covers both configuration and game logic. 
 
 *Any changes to your project timeline/plan that you need to make?*
 
-In the meantime, we don't need to make any changes in timeline, but we are lagging behind the supposed implementation schedule by around half a week worth of work, therefore there are some mandatory features we have yet to implement. 
+- At this time, we do not need to make any changes to our timeline.
 
 *Are there new tests you can write now, based on your current project status?*
 
-The tests that we can currently write are unit tests and partial integration tests. 
-How can your snippets be made into unit tests, and for which component(s)?
-For now, the unit tests are only available for the tokenizer and parser.
-What about planned error handling in your components? Tests for these?
+- Yes. Every component now has an initial implementation such that we can run the snakes and ladders example program. Therefore we can write both unit tests and integration tests. We currently have unit tests for the tokenizer, parser, AST, static checker, and evaluator, as well as integration tests that run complete example programs through the whole pipeline. 
+
+- However, the tests we have made are not yet exhaustive due to limited time, so our next step is to extend them with more edge cases and with tests for each new language feature as it is added.
+
+*How can your snippets be made into unit tests, and for which component(s)?*
+
+- Each snippet becomes a test by running it through one component and comparing the result with the expected output:
+
+- Tokenizer: the snippet is converted into a list of token types, which is compared with the expected list.
+
+- Parser and AST: the token list is parsed, and the resulting abstract syntax tree is compared with the expected structure (?).
+
+- Static checker: (?)
+
+(?)
+
+*What about planned error handling in your components? Tests for these?*
+
+- Each component reports errors with the line and column where they occur. The tokenizer does not stop at the first error. Instead, it emits an error token, which is passed to the parser, and continues so that all errors in the file can be reported. ... (?)
 
 
 
