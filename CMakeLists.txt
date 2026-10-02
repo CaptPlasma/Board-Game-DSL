@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-option(ENABLE_TESTS "Compile the custom test suite files" OFF)
+option(ENABLE_TESTS "Compile the custom test suite files" ON)
 
 file(GLOB_RECURSE ALL_PRODUCTION_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
 
