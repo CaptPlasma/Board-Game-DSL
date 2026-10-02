@@ -8,13 +8,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(ENABLE_TESTS "Compile the custom test suite files" ON)
 
-file(GLOB_RECURSE ALL_PRODUCTION_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
+file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS "src/core/*.cpp")
 
-set(CORE_LOGIC_SOURCES ${ALL_PRODUCTION_SOURCES})
-list(FILTER CORE_LOGIC_SOURCES EXCLUDE REGEX "src/main.cpp$")
+add_library(core_lib STATIC ${CORE_SOURCES})
+target_include_directories(core_lib PUBLIC include)
 
-add_executable(my_executable ${ALL_PRODUCTION_SOURCES})
-target_include_directories(my_executable PUBLIC include)
+add_executable(cli src/cli/cli_main.cpp)
+target_link_libraries(cli PRIVATE core_lib)
 
 
 if(ENABLE_TESTS)
@@ -22,7 +22,7 @@ if(ENABLE_TESTS)
 
     file(GLOB_RECURSE TEST_FILES CONFIGURE_DEPENDS "tests/*.cpp")
 
-    add_executable(run_tests ${TEST_FILES} ${CORE_LOGIC_SOURCES})
+    add_executable(run_tests ${TEST_FILES} ${CORE_SOURCES})
     
     target_include_directories(run_tests PRIVATE include tests/include src)
 

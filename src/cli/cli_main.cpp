@@ -1,28 +1,46 @@
-// #include "core/tokenizer/tokenizer.h"
-// #include "core/parser/Parser.h"
-// #include "core/static_checker/staticChecker.h"
-// #include "core/evaluator/Game.h"
-// #include "util/fileUtil.hpp"
+#include "core/tokenizer/tokenizer.h"
+#include "core/parser/Parser.h"
+#include "core/static_checker/staticChecker.h"
+#include "core/evaluator/Game.h"
 
-// int main (int argc, char* argv[]) {
-//     std::string raw_code;
+#include <iostream>
+#include <fstream>
+#include <sstream>
+std::string pathToString(std::string filepath) {
+    std::ifstream file(filepath);
 
-//     if (argc > 1) {
-//         raw_code = pathToString(argv[1]);
-//     } else {
-//         raw_code = std::string((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
-//     }
+    if (!file.is_open()) {
+        std::cerr << "Could not open file at path: " << filepath << std::endl;
+        return "";
+    }
 
-//     try {
-//         std::unique_ptr<ProgramASTNode> program = Parser().parse(Tokenizer().tokenize(raw_code));
+    std::stringstream buffer;
+    buffer << file.rdbuf();
 
-//         Console console(std::cin, std::cout);
-//         Evaluator evaluator(console);
-//         Game game(evaluator, console, rand());
+    file.close();
 
-//         game.run(*program);
-//     } catch (const std::exception& e) {
-//         std::cerr << "DSL Error: " << e.what() << "\n";
-//         return 1;
-//     }
-// }
+    return buffer.str();
+}
+
+int main (int argc, char* argv[]) {
+    std::string raw_code;
+
+    if (argc > 1) {
+        raw_code = pathToString(argv[1]);
+    } else {
+        raw_code = std::string((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
+    }
+
+    try {
+        std::unique_ptr<ProgramASTNode> program = Parser().parse(Tokenizer().tokenize(raw_code));
+
+        Console console(std::cin, std::cout);
+        Evaluator evaluator(console);
+        Game game(evaluator, console, rand());
+
+        game.run(*program);
+    } catch (const std::exception& e) {
+        std::cerr << "DSL Error: " << e.what() << "\n";
+        return 1;
+    }
+}
