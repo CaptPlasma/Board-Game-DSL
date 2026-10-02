@@ -34,6 +34,14 @@ int main (int argc, char* argv[]) {
     try {
         std::unique_ptr<ProgramASTNode> program = Parser().parse(Tokenizer().tokenize(raw_code));
 
+        StaticChecker checker = StaticChecker();
+        checker.check(*program);
+        std::vector<SemanticError> errors = checker.getErrors();
+        for (SemanticError e : errors) {
+            std::cout << e;
+        }
+
+
         Console console(std::cin, std::cout);
         Evaluator evaluator(console);
         Game game(evaluator, console, rand());
