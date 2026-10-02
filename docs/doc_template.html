@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board Game DSL Reference</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --sidebar: #f6f8fa;
+    --code-bg: #f6f8fa;
+    --accent: #0969da;
+    --warn-bg: #fff8c5;
+    --warn-border: #d4a72c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #9198a1;
+      --border: #3d444d;
+      --sidebar: #151b23;
+      --code-bg: #151b23;
+      --accent: #4493f8;
+      --warn-bg: #2e2a15;
+      --warn-border: #9e6a03;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex;
+  }
+
+  /* ---------- sidebar ---------- */
+  nav {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 240px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    padding: 24px 16px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+  }
+  nav h2 { font-size: 15px; margin: 0 0 16px; }
+  nav h3 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--muted); margin: 20px 0 6px;
+  }
+  nav a {
+    display: block; padding: 3px 8px; border-radius: 6px;
+    color: var(--text); text-decoration: none; font-size: 14px;
+  }
+  nav a:hover { background: var(--border); }
+
+  /* ---------- content ---------- */
+  main { flex: 1; min-width: 0; max-width: 860px; padding: 32px 48px 120px; }
+  h1 { font-size: 30px; margin-top: 0; }
+  h2 { font-size: 23px; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 48px; }
+  h3 { font-size: 18px; margin-top: 32px; }
+  h2, h3 { scroll-margin-top: 16px; }
+  a { color: var(--accent); }
+
+  code {
+    font: 14px/1.5 ui-monospace, Consolas, "Cascadia Mono", monospace;
+    background: var(--code-bg); padding: 2px 5px; border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto;
+  }
+  pre code { background: none; padding: 0; }
+
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--sidebar); }
+
+  /* one cppreference-style entry */
+  .entry { border-left: 3px solid var(--border); padding-left: 16px; margin: 24px 0; }
+  .label { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 4px; }
+
+  .provisional {
+    background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 6px;
+    padding: 8px 12px; font-size: 14px;
+  }
+  .badge {
+    font-size: 11px; font-weight: 600; vertical-align: middle;
+    background: var(--warn-bg); border: 1px solid var(--warn-border);
+    border-radius: 10px; padding: 1px 8px; margin-left: 6px;
+  }
+
+  @media (max-width: 760px) {
+    body { display: block; }
+    nav { position: static; width: auto; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    main { padding: 24px 16px 80px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <h2>Board Game DSL</h2>
+
+  <h3>Getting started</h3>
+  <a href="#overview">Overview</a>
+  <a href="#example">Example program</a>
+
+  <h3>Lexical rules</h3>
+  <a href="#comments">Comments</a>
+  <a href="#identifiers">Identifiers</a>
+  <a href="#keywords">Keywords</a>
+  <a href="#numbers">Numbers</a>
+  <a href="#strings">Strings</a>
+  <a href="#booleans">Booleans</a>
+  <a href="#indentation">Indentation</a>
+
+  <h3>Language</h3>
+  <a href="#operators">Operators</a>
+  <a href="#assignment">Assignment</a>
+  <a href="#if">if / else</a>
+  <a href="#loops">while / foreach</a>
+  <a href="#functions">Functions</a>
+
+  <h3>Game objects</h3>
+  <a href="#settings">settings</a>
+  <a href="#board">board</a>
+  <a href="#tiles">tiles</a>
+  <a href="#current-player">current_player</a>
+  <a href="#gameloop">gameloop</a>
+
+  <h3>Built-in functions</h3>
+  <a href="#advance">advance</a>
+  <a href="#random">random</a>
+  <a href="#win">win</a>
+
+  <h3>Appendix</h3>
+  <a href="#errors">Errors</a>
+</nav>
+
+<main>
+
+<h1>Board Game DSL Reference</h1>
+
+<p class="provisional">
+  Sections marked <span class="badge">provisional</span> describe features the parser and
+  interpreter have not finalized. They may change.
+</p>
+
+<!-- ====================================================== -->
+<h2 id="overview">Overview</h2>
+<p>
+  The Board Game DSL is a small language for describing turn-based board games such as
+  Snakes and Ladders or Monopoly. A program configures the game (players, board, tiles)
+  and defines what happens each turn. The syntax is modelled on Python: blocks are
+  defined by indentation, and game objects are accessed with dot notation.
+</p>
+
+<h2 id="example">Example program</h2>
+<p>A complete 4×4 Snakes and Ladders game:</p>
+<pre><code>settings.title = "4x4 Snakes and Ladders"
+settings.min_players = 1
+settings.max_players = 4
+
+board.num_tiles = 16
+
+// ladder: tile 2 to tile 7
+tiles[2].on_land = func():
+  current_player.location = tiles[7]
+
+// snake: tile 6 to tile 3
+tiles[6].on_land = func():
+  current_player.location = tiles[3]
+
+tiles[16].next_tile = 1
+
+gameloop = func():
+  advance(random(6))
+  if current_player.location == tiles[16]:
+    win()</code></pre>
+
+<!-- ====================================================== -->
+<h2>Lexical rules</h2>
+
+<div class="entry" id="comments">
+  <h3>Comments</h3>
+  <div class="label">Syntax</div>
+  <pre><code>// comment text</code></pre>
+  <div class="label">Explanation</div>
+  <p>
+    A comment starts with <code>//</code> and runs to the end of the line. It can appear
+    on its own line or after code. Comments are ignored entirely, including for
+    indentation: a comment line may be indented differently from the code around it.
+  </p>
+  <div class="label">Example</div>
+  <pre><code>x = 10 / 2   // half of ten</code></pre>
+</div>
+
+<div class="entry" id="identifiers">
+  <h3>Identifiers</h3>
+  <div class="label">Explanation</div>
+  <p>
+    An identifier is a name for a variable, property, or function. It is any run of
+    characters that does not start with a digit and contains none of the following:
+  </p>
+  <ul>
+    <li>whitespace (space, tab, line break)</li>
+    <li>quotes: <code>"</code> <code>'</code></li>
+    <li>punctuation: <code>( ) { } [ ] : . ,</code></li>
+    <li>operators: <code>+ - * / % = ! &lt; &gt; &amp; |</code></li>
+  </ul>
+  <p>Identifiers are case-sensitive, and a keyword cannot be used as an identifier.</p>
+  <div class="label">Example</div>
+  <pre><code>current_player     // valid
+num_tiles          // valid
+player2            // valid
+2player            // error: starts with a digit</code></pre>
+</div>
+
+<div class="entry" id="keywords">
+  <h3>Keywords</h3>
+  <p>The following words are reserved and cannot be used as identifiers:</p>
+  <table>
+    <tr><th>Category</th><th>Keywords</th></tr>
+    <tr><td>Control flow</td><td><code>if</code> <code>else</code> <code>while</code> <code>foreach</code> <code>in</code> <code>break</code> <code>continue</code> <code>return</code></td></tr>
+    <tr><td>Functions</td><td><code>func</code></td></tr>
+    <tr><td>Logic</td><td><code>and</code> <code>or</code> <code>not</code></td></tr>
+    <tr><td>Literals</td><td><code>True</code> <code>False</code></td></tr>
+    <tr><td>Reserved for future use</td><td><code>set</code> <code>to</code></td></tr>
+  </table>
+</div>
+
+<div class="entry" id="numbers">
+  <h3>Numbers</h3>
+  <div class="label">Explanation</div>
+  <p>
+    A number is a sequence of digits, optionally followed by a decimal point and more
+    digits. There are no separate integer and decimal types. Negative numbers are written
+    with the minus operator (<code>-5</code>).
+  </p>
+  <div class="label">Example</div>
+  <pre><code>16
+3.14</code></pre>
+  <div class="label">Notes</div>
+  <p>
+    A number must be followed by a space, operator, or punctuation. <code>12abc</code> is
+    an error. A trailing dot is not part of the number: <code>3.</code> is the number
+    <code>3</code> followed by a dot.
+  </p>
+</div>
+
+<div class="entry" id="strings">
+  <h3>Strings</h3>
+  <div class="label">Explanation</div>
+  <p>
+    A string is text enclosed in double quotes. It must open and close on the same line.
+    There are no escape sequences.
+  </p>
+  <div class="label">Example</div>
+  <pre><code>settings.title = "4x4 Snakes and Ladders"</code></pre>
+  <div class="label">Notes</div>
+  <p>
+    Only straight quotes (<code>"</code>) are valid. Curly quotes (<code>“ ”</code>),
+    which word processors insert automatically, are not recognized.
+  </p>
+</div>
+
+<div class="entry" id="booleans">
+  <h3>Booleans</h3>
+  <p>
+    The boolean values are <code>True</code> and <code>False</code>, capitalized.
+    Lowercase <code>true</code> and <code>false</code> are ordinary identifiers.
+  </p>
+</div>
+
+<div class="entry" id="indentation">
+  <h3>Indentation</h3>
+  <div class="label">Explanation</div>
+  <p>
+    Blocks are defined by indentation. A line ending in <code>:</code> starts a block,
+    and the following lines must be indented further than it. The block ends at the
+    first line indented back to an earlier level.
+  </p>
+  <ul>
+    <li>Any consistent number of spaces works. A tab counts as 4 spaces.</li>
+    <li>When a block ends, the new line must return exactly to an earlier indentation level.</li>
+    <li>Blank lines and comment-only lines are ignored.</li>
+  </ul>
+  <div class="label">Example</div>
+  <pre><code>gameloop = func():
+  advance(random(6))                       // inside gameloop
+  if current_player.location == tiles[16]:
+    win()                                  // inside the if
+board.num_tiles = 16                       // back at top level</code></pre>
+</div>
+
+<!-- ====================================================== -->
+<h2>Language</h2>
+
+<div class="entry" id="operators">
+  <h3>Operators</h3>
+  <table>
+    <tr><th>Category</th><th>Operators</th></tr>
+    <tr><td>Arithmetic</td><td><code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code></td></tr>
+    <tr><td>Comparison</td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td></tr>
+    <tr><td>Logical</td><td><code>and</code> / <code>&amp;&amp;</code>, <code>or</code> / <code>||</code>, <code>not</code> / <code>!</code></td></tr>
+    <tr><td>Assignment</td><td><code>=</code></td></tr>
+    <tr><td>Access</td><td><code>.</code> (property), <code>[ ]</code> (index), <code>( )</code> (call)</td></tr>
+  </table>
+  <p>
+    The word and symbol forms of the logical operators are interchangeable.
+    Compound assignment (<code>+=</code>, <code>-=</code>, ...) is not supported.
+  </p>
+  <p class="provisional">TODO: operator precedence table, once the parser defines it.</p>
+</div>
+
+<div class="entry" id="assignment">
+  <h3>Assignment</h3>
+  <div class="label">Syntax</div>
+  <pre><code>target = expression</code></pre>
+  <div class="label">Explanation</div>
+  <p>Stores the value of <em>expression</em> in <em>target</em>, which can be a variable, a property, or an indexed element.</p>
+  <div class="label">Example</div>
+  <pre><code>board.num_tiles = 16
+current_player.location = tiles[7]</code></pre>
+</div>
+
+<div class="entry" id="if">
+  <h3>if / else <span class="badge">provisional</span></h3>
+  <div class="label">Syntax</div>
+  <pre><code>if condition:
+  statements
+else:
+  statements</code></pre>
+  <p class="provisional">TODO: confirm with the parser whether <code>else if</code> is supported.</p>
+</div>
+
+<div class="entry" id="loops">
+  <h3>while / foreach <span class="badge">provisional</span></h3>
+  <div class="label">Syntax</div>
+  <pre><code>while condition:
+  statements
+
+foreach name in collection:
+  statements</code></pre>
+  <p><code>break</code> exits the loop; <code>continue</code> skips to the next iteration.</p>
+  <p class="provisional">TODO: list which collections <code>foreach</code> accepts (e.g. <code>players</code>, <code>tiles</code>).</p>
+</div>
+
+<div class="entry" id="functions">
+  <h3>Functions <span class="badge">provisional</span></h3>
+  <div class="label">Syntax</div>
+  <pre><code>func(parameters):
+  statements</code></pre>
+  <div class="label">Explanation</div>
+  <p>
+    <code>func</code> creates a function value, which is usually assigned to an event
+    property such as <code>on_land</code> or to <code>gameloop</code>.
+  </p>
+  <div class="label">Example</div>
+  <pre><code>tiles[2].on_land = func():
+  current_player.location = tiles[7]</code></pre>
+  <p class="provisional">TODO: parameters and <code>return</code> values.</p>
+</div>
+
+<!-- ====================================================== -->
+<h2>Game objects</h2>
+
+<div class="entry" id="settings">
+  <h3>settings</h3>
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>title</code></td><td>string</td><td>Name of the game.</td></tr>
+    <tr><td><code>min_players</code></td><td>number</td><td>Minimum number of players.</td></tr>
+    <tr><td><code>max_players</code></td><td>number</td><td>Maximum number of players.</td></tr>
+  </table>
+</div>
+
+<div class="entry" id="board">
+  <h3>board</h3>
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>num_tiles</code></td><td>number</td><td>Number of tiles on the board.</td></tr>
+  </table>
+</div>
+
+<div class="entry" id="tiles">
+  <h3>tiles</h3>
+  <p>
+    The tiles on the board, numbered from <code>tiles[1]</code> to
+    <code>tiles[board.num_tiles]</code>. Indexing starts at 1.
+  </p>
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>on_land</code></td><td>function</td><td>Runs when a player lands on this tile.</td></tr>
+    <tr><td><code>next_tile</code></td><td>number</td><td>Number of the tile that follows this one. Defaults to the next tile in order.</td></tr>
+  </table>
+</div>
+
+<div class="entry" id="current-player">
+  <h3>current_player</h3>
+  <p>The player whose turn it is.</p>
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>location</code></td><td>tile</td><td>The tile the player is on.</td></tr>
+  </table>
+</div>
+
+<div class="entry" id="gameloop">
+  <h3>gameloop</h3>
+  <p>
+    A function that runs once per turn, for the current player. The game continues until
+    <code>win()</code> is called.
+  </p>
+</div>
+
+<!-- ====================================================== -->
+<h2>Built-in functions</h2>
+
+<div class="entry" id="advance">
+  <h3>advance(n) <span class="badge">provisional</span></h3>
+  <p>Moves <code>current_player</code> forward <code>n</code> tiles, following each tile's <code>next_tile</code>.</p>
+  <p class="provisional">TODO: confirm that <code>on_land</code> runs only on the final tile.</p>
+</div>
+
+<div class="entry" id="random">
+  <h3>random(n)</h3>
+  <p>Returns a whole number from 1 to <code>n</code>, inclusive.</p>
+  <pre><code>advance(random(6))   // roll a six-sided die</code></pre>
+</div>
+
+<div class="entry" id="win">
+  <h3>win()</h3>
+  <p>Ends the game, with <code>current_player</code> as the winner.</p>
+</div>
+
+<!-- ====================================================== -->
+<h2 id="errors">Appendix: Errors</h2>
+<table>
+  <tr><th>Error</th><th>Cause</th><th>Example</th></tr>
+  <tr><td>Invalid number</td><td>A name starts with a digit.</td><td><code>12abc</code></td></tr>
+  <tr><td>Unterminated string</td><td>A string has no closing quote on the same line.</td><td><code>"hello</code></td></tr>
+  <tr><td>Unexpected character</td><td>A single <code>&amp;</code> or <code>|</code>.</td><td><code>a &amp; b</code></td></tr>
+  <tr><td>Inconsistent indentation</td><td>A line dedents to a level that was never opened.</td><td>4 spaces, then 2</td></tr>
+</table>
+
+</main>
+</body>
+</html>
