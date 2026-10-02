@@ -3,8 +3,6 @@
 #include <unordered_map>
 #include <cctype>
 
-#include <iostream>
-
 // helpers
 char peek(Tokenizer::Buffer& buffer);
 char newbiePeek(Tokenizer::Buffer& buffer);
@@ -18,6 +16,7 @@ std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
 
     // dict
     static const std::unordered_map<std::string_view, TokenType> keywords = {
+        {"func", TokenType::TOKEN_FUNC},
         {"if", TokenType::TOKEN_IF},       
         {"else", TokenType::TOKEN_ELSE},
         {"while", TokenType::TOKEN_WHILE}, 
@@ -32,8 +31,7 @@ std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
         {"or", TokenType::OP_OR},
         {"not", TokenType::OP_NOT},
         {"in", TokenType::TOKEN_IN},
-        {"continue", TokenType::TOKEN_CONTINUE},
-        {"func", TokenType::TOKEN_FUNC}
+        {"continue", TokenType::TOKEN_CONTINUE}
     };
 
     while (buffer.pos < rawtext.size()) {
@@ -115,11 +113,11 @@ std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
                     addToken(buffer, TokenType::NEWLINE);
 
                 // measure the next line's indentation
-                int width = 0;
+                int width = 0;  
                 while (peek(buffer) == ' ' || peek(buffer) == '\t') { width += (peek(buffer) == '\t') ? 4 : 1; advance(buffer); }
 
                 if (peek(buffer) == '\n' || peek(buffer) == '\r' || peek(buffer) == '\0') break;    // blank line: ignore
-                if (peek(buffer) == '/' && newbiePeek(buffer) == '/') break;                          // comment-only line: ignore
+                if (peek(buffer) == '/' && newbiePeek(buffer) == '/') break;                        // comment-only line: ignore
 
                 Location here{buffer.line, buffer.col};
 
@@ -181,8 +179,7 @@ std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
 
     // List ends with TOKEN_EOF.
     buffer.tokens.push_back(Token{TokenType::TOKEN_EOF, {}, Location{buffer.line, buffer.col}});
-
-    // for(Token t : buffer.tokens)std::cout<<static_cast<int>(t.type)<<std::endl;
+ 
     return buffer.tokens;
 }
 
