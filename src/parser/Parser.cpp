@@ -1,4 +1,4 @@
-#include "parser/parser.h"
+#include "parser/Parser.h"
 #include "ast/ASTNode.h"
 #include "TokenStream.h"
 #include <queue>
@@ -101,8 +101,13 @@ std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
 
     while (!stream.isAtEnd() && stream.peek().type != TokenType::DEDENT) {
 
+        //std::unique_ptr<ASTNode> line = parseStatement(stream);
+        //if (!stream.isAtEnd() && stream.consume().type != TokenType::NEWLINE) return nullptr; // TODO: Exception handling
+
+        const Token* lineStart = &stream.peek();
         std::unique_ptr<ASTNode> line = parseStatement(stream);
-        if (!stream.isAtEnd() && stream.consume().type != TokenType::NEWLINE) return nullptr; // TODO: Exception handling
+        if (!stream.isAtEnd() && stream.peek().type == TokenType::NEWLINE) stream.consume();
+        if (&stream.peek() == lineStart) return nullptr;
 
         if (line) body.push_back(std::move(line));
 
