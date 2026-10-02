@@ -443,7 +443,8 @@ See [internal spec document](https://docs.google.com/document/d/1K6O0VVc-3g2EG2V
 
 *Is there anything you would have done differently? Can this be done for your final user study?*
 
-### Example snippet: roll_doubles (./build/cli.exe "examples/roll_doubles")
+### Example snippet: roll_doubles ("examples/roll_doubles")
+To run the program in the terminal, do <code> cmake --build build</code> and then<code>./build/cli.exe</code>. Insert the code snippet.
 
 ### User study: 
 #### Subject 1: a user with basic coding experience in high school

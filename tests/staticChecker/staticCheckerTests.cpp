@@ -1,7 +1,7 @@
 #include "core/static_checker/staticChecker.h"
 #include "Tester.hpp"
-#include "tokenizer/tokenizer.h"
-#include "parser/Parser.h"
+#include "core/tokenizer/tokenizer.h"
+#include "core/parser/Parser.h"
 #include <iostream>
 #include <string>
 #include <utility>
