@@ -6,9 +6,9 @@
 #include <string>
 #include <vector>
 
-#include "ast/ASTVisitor.h"
-#include "evaluator/Console.h"
-#include "evaluator/Value.h"
+#include "core/ast/ASTVisitor.h"
+#include "core/evaluator/Console.h"
+#include "core/evaluator/Value.h"
 
 // Stops the program with an error message. If a source location is given
 // (line 0 means "none"), the message starts with "line L, column C: ".

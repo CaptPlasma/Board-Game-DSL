@@ -1,4 +1,4 @@
-#include "ast/DumpASTVisitor.h"
+#include "core/ast/DumpASTVisitor.h"
 #include <iostream>
 
 void DumpASTVisitor::printIndent() {

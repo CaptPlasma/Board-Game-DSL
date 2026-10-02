@@ -1,5 +1,5 @@
-#include "ast/ASTNode.h"
-#include "ast/ASTVisitor.h"
+#include "core/ast/ASTNode.h"
+#include "core/ast/ASTVisitor.h"
 
 void LiteralExprASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);

@@ -8,7 +8,7 @@
 #include <variant>
 #include <vector>
 
-#include "ast/ASTNode.h"
+#include "core/ast/ASTNode.h"
 
 using SourceLocation = ASTNode::SourceLocation;
 

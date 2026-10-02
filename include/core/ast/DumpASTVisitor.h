@@ -1,12 +1,12 @@
-#ifndef EQUALITYVISITOR_H
-#define EQUALITYVISITOR_H
+#ifndef DUMPASTVISITOR_H
+#define DUMPASTVISITOR_H
 
-#include "ast/ASTVisitor.h"
+#include "core/ast/ASTVisitor.h"
+#include <iostream>
 
-class EqualityASTVisitor : public ASTVisitor {
+class DumpASTVisitor : public ASTVisitor {
 public:
-    explicit EqualityASTVisitor(const ASTNode& target)
-        : target(target) {}
+    explicit DumpASTVisitor(std::ostream& os = std::cout) : out(os) {}
 
     void visit(const LiteralExprASTNode& node) override;
     void visit(const BinaryExprASTNode& node) override;
@@ -22,11 +22,10 @@ public:
     void visit(const ReturnASTNode& node) override;
     void visit(const BreakASTNode& node) override;
 
-    bool result() const {return is_equal;}
-
 private:
-    const ASTNode& target;
-    bool is_equal = false;
+    unsigned indentLevel = 0;
+    std::ostream& out;
+    void printIndent();
 };
 
 #endif

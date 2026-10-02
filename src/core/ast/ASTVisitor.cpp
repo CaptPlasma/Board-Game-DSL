@@ -1,4 +1,4 @@
-#include "ast/ASTVisitor.h"
+#include "core/ast/ASTVisitor.h"
 
 void ASTVisitor::visit(const LiteralExprASTNode& node) {
 

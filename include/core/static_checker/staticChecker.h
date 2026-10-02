@@ -6,7 +6,7 @@
 #include <string_view>
 #include <unordered_map>
 #include <vector>
-#include "ASTNode.h"
+#include "core/ast/ASTNode.h"
 
 // initial stack checker headers, subject to change depending on other components
 

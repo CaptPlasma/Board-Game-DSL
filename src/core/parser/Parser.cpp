@@ -1,5 +1,5 @@
-#include "parser/Parser.h"
-#include "ast/ASTNode.h"
+#include "core/parser/Parser.h"
+#include "core/ast/ASTNode.h"
 #include "TokenStream.h"
 #include <queue>
 
@@ -23,7 +23,7 @@ std::unique_ptr<FunctionExprASTNode> parseFuncExpr(TokenStream& stream);
 ASTNode::SourceLocation::SourceLocation(Location loc)
     : line(loc.line), column(loc.column) {}
 
-std::unique_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
+std::unique_ptr<ProgramASTNode> Parser::parse(const std::vector<Token>& tokens) {
     
     if (tokens.empty()) return nullptr;
 

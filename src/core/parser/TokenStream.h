@@ -1,7 +1,7 @@
 #ifndef TOKENSTREAM_H
 #define TOKENSTREAM_H
 
-#include "tokenizer/tokenizer.h"
+#include "core/tokenizer/tokenizer.h"
 
 class TokenStream {
 public:

@@ -1,7 +1,7 @@
-#include "ast/ASTNode.h"
-#include "ast/ASTVisitor.h"
-#include "ast/DumpASTVisitor.h"
-#include "ast/EqualityASTVisitor.h"
+#include "core/ast/ASTNode.h"
+#include "core/ast/ASTVisitor.h"
+#include "core/ast/DumpASTVisitor.h"
+#include "core/ast/EqualityASTVisitor.h"
 
 std::ostream& operator<<(std::ostream& os, const ASTNode& node) {
     DumpASTVisitor visitor(os);

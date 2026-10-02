@@ -1,4 +1,4 @@
-#include "ast/ASTNode.h"
+#include "core/ast/ASTNode.h"
 
 void BinaryExprASTNode::setRight(std::unique_ptr<ExprASTNode> right) {
     this->right = std::move(right);

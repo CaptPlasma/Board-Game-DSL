@@ -1,6 +1,6 @@
 #include "Tester.hpp"
-#include "tokenizer/tokenizer.h"
-#include "parser/Parser.h"
+#include "core/tokenizer/tokenizer.h"
+#include "core/parser/Parser.h"
 
 const std::string TEST_CATEGORY = "Integration - Tokenizer & Parser";
 
@@ -13,7 +13,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "empty code file"
         );
     }
@@ -25,7 +25,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("1")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "single number literal"
         );
         vec.clear();
@@ -34,7 +34,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("\"a\"")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "single string literal"
         );
         vec.clear();
@@ -43,7 +43,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("True")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "single boolean literal"
         );
         vec.clear();
@@ -52,7 +52,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("i")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "single identifier"
         );
         vec.clear();
@@ -68,7 +68,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("+a")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "+a"
         );
         vec.clear();
@@ -80,7 +80,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("-a")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "-a"
         );
         vec.clear();
@@ -92,7 +92,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("!a")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "!a"
         );
         vec.clear();
@@ -109,7 +109,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a + b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a + b"
         );
         vec.clear();
@@ -122,7 +122,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a - b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a - b"
         );
         vec.clear();
@@ -135,7 +135,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a * b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a * b"
         );
         vec.clear();
@@ -148,7 +148,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a / b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a / b"
         );
         vec.clear();
@@ -161,7 +161,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a % b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a % b"
         );
 
@@ -173,7 +173,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a = b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a = b"
         );
         vec.clear();
@@ -186,7 +186,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a == b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a == b"
         );
 
@@ -198,7 +198,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a != b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a != b"
         );
 
@@ -210,7 +210,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a > b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a > b"
         );
 
@@ -222,7 +222,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a < b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a < b"
         );
 
@@ -234,7 +234,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a >= b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a >= b"
         );
 
@@ -246,7 +246,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a <= b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a <= b"
         );
 
@@ -258,7 +258,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a && b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a && b"
         );
 
@@ -270,7 +270,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a || b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a || b"
         );
 
@@ -282,7 +282,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a[b]")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a[b]"
         );
 
@@ -294,7 +294,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a.b")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a.b"
         );
     }
@@ -310,7 +310,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a()")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a()"
         );
         vec.clear();
@@ -324,7 +324,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a(b)")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a(b)"
         );
         vec.clear();
@@ -339,7 +339,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a(b, c)")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a(b, c)"
         );
         vec.clear();
@@ -356,7 +356,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("func():\n\ta")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "empty function"
         );
         params.clear();
@@ -372,7 +372,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("1\n\"a\"")),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "multi-line: 2 literals"
         );
         vec.clear();
@@ -558,7 +558,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize(tester.pathToString("examples/snakes_and_ladders_s"))),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "4x4 Snakes and Ladders"
         );
         vec.clear();

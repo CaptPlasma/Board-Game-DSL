@@ -1,4 +1,4 @@
-#include "ast/EqualityASTVisitor.h"
+#include "core/ast/EqualityASTVisitor.h"
 
 #include <iostream>
 

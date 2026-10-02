@@ -5,10 +5,10 @@
 #include <string>
 #include <vector>
 
-#include "ast/ASTNode.h"
-#include "evaluator/Console.h"
-#include "evaluator/Evaluator.h"
-#include "evaluator/Value.h"
+#include "core/ast/ASTNode.h"
+#include "core/evaluator/Console.h"
+#include "core/evaluator/Evaluator.h"
+#include "core/evaluator/Value.h"
 
 
 // Turns a DSL program into a playable text game.
