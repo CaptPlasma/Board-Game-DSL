@@ -1,4 +1,4 @@
-#include "static_checker/staticChecker.h"
+#include "core/static_checker/staticChecker.h"
 #include "Tester.hpp"
 #include <iostream>
 #include <string>

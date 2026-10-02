@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <vector>
 #include "core/ast/ASTNode.h"
+#include "core/ast/ASTVisitor.h"
 
 // initial static checker headers, subject to change depending on other components
 

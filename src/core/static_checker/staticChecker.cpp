@@ -1,4 +1,4 @@
-#include "static_checker/staticChecker.h"
+#include "core/static_checker/staticChecker.h"
 #include <utility>
 #include <string>
 #include <array>
