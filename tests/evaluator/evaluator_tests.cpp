@@ -5,11 +5,11 @@
 #include <vector>
 
 #include "Tester.hpp"
-#include "evaluator/Console.h"
-#include "evaluator/Evaluator.h"
-#include "evaluator/Game.h"
-#include "parser/Parser.h"
-#include "tokenizer/tokenizer.h"
+#include "core/evaluator/Console.h"
+#include "core/evaluator/Evaluator.h"
+#include "core/evaluator/Game.h"
+#include "core/parser/Parser.h"
+#include "core/tokenizer/tokenizer.h"
 
 // AST building Helpers Example:
 //     x = 2 + 3          assign(var("x"), bin(Op::Add, num("2"), num("3")))

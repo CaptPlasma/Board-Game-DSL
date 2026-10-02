@@ -1,5 +1,5 @@
 #include "Tester.hpp"
-#include "tokenizer/tokenizer.h"
+#include "core/tokenizer/tokenizer.h"
 
 #include <initializer_list>
 #include <ostream>
@@ -270,13 +270,13 @@ void run_tokenizer_tests() {
     tester.expect_equal(TEST_CATEGORY, loc(locSrc, 5), std::string("2:3"), "location: indented identifier");
     tester.expect_equal(TEST_CATEGORY, loc(locSrc, 6), std::string("2:4"), "location: EOF right after last character");
 
-    // ---------- full example program ----------
+    // ---------- full example program with comments ----------
     tester.expect_equal(TEST_CATEGORY,
         types("settings.title = \"4x4 Snakes and Ladders\"\n"
               "board.num_tiles = 16\n"
               "\n"
-              "// test comment\n"
-              "tiles[2].on_land = func():\n"
+              "// test comment1\n"
+              "tiles[2].on_land = func():       // test comment2\n"
               "  current_player.location = tiles[7]\n"
               "tiles[16].next_tile = 1\n"
               "\n"

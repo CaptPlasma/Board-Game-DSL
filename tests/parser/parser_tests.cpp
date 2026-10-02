@@ -1,5 +1,5 @@
 #include "Tester.hpp"
-#include "parser/Parser.h"
+#include "core/parser/Parser.h"
 
 const std::string TEST_CATEGORY = "Parser";
 
@@ -11,7 +11,7 @@ void run_parser_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse({Token(TokenType::TOKEN_EOF, "", {1, 1})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "empty code file"
         );
     }
@@ -23,7 +23,7 @@ void run_parser_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse({Token(TokenType::TOKEN_NUMBER, "1", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "single number literal"
         );
         vec.clear();
@@ -32,7 +32,7 @@ void run_parser_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse({Token(TokenType::TOKEN_STRING, "\"a\"", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "single string literal"
         );
         vec.clear();
@@ -41,7 +41,7 @@ void run_parser_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse({Token(TokenType::TOKEN_BOOL, "True", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "single boolean literal"
         );
         vec.clear();
@@ -50,7 +50,7 @@ void run_parser_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse({Token(TokenType::IDENTIFIER, "i", {1, 1}), Token(TokenType::TOKEN_EOF, "", {1, 2})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "single identifier"
         );
         vec.clear();
@@ -66,7 +66,7 @@ void run_parser_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse({Token(TokenType::OP_PLUS, "+", {1, 1}), Token(TokenType::IDENTIFIER, "a", {1, 2}), Token(TokenType::TOKEN_EOF, "", {1, 3})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "+a"
         );
         vec.clear();
@@ -78,7 +78,7 @@ void run_parser_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse({Token(TokenType::OP_MINUS, "-", {1, 1}), Token(TokenType::IDENTIFIER, "a", {1, 2}), Token(TokenType::TOKEN_EOF, "", {1, 3})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "-a"
         );
         vec.clear();
@@ -90,7 +90,7 @@ void run_parser_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse({Token(TokenType::OP_NOT, "!", {1, 1}), Token(TokenType::IDENTIFIER, "a", {1, 2}), Token(TokenType::TOKEN_EOF, "", {1, 3})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "!a"
         );
         vec.clear();
@@ -111,7 +111,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_PLUS, "+", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 5}),
                 Token(TokenType::TOKEN_EOF, "", {1, 6})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a + b"
         );
         vec.clear();
@@ -128,7 +128,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_MINUS, "-", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 5}),
                 Token(TokenType::TOKEN_EOF, "", {1, 6})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a - b"
         );
         vec.clear();
@@ -145,7 +145,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_MUL, "*", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 5}),
                 Token(TokenType::TOKEN_EOF, "", {1, 6})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a * b"
         );
         vec.clear();
@@ -162,7 +162,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_DIV, "/", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 5}),
                 Token(TokenType::TOKEN_EOF, "", {1, 6})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a / b"
         );
         vec.clear();
@@ -179,7 +179,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_MOD, "%", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 5}),
                 Token(TokenType::TOKEN_EOF, "", {1, 6})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a % b"
         );
 
@@ -195,7 +195,7 @@ void run_parser_tests() {
                 Token(TokenType::KW_ASSIGN, "=", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 5}),
                 Token(TokenType::TOKEN_EOF, "", {1, 6})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a = b"
         );
         vec.clear();
@@ -212,7 +212,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_EQUALS, "==", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 6}),
                 Token(TokenType::TOKEN_EOF, "", {1, 7})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a == b"
         );
 
@@ -228,7 +228,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_NOT_EQUALS, "!=", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 6}),
                 Token(TokenType::TOKEN_EOF, "", {1, 7})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a != b"
         );
 
@@ -244,7 +244,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_GREATER, ">", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 5}),
                 Token(TokenType::TOKEN_EOF, "", {1, 6})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a > b"
         );
 
@@ -260,7 +260,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_LESS, "<", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 5}),
                 Token(TokenType::TOKEN_EOF, "", {1, 6})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a < b"
         );
 
@@ -276,7 +276,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_GREATER_EQUALS, ">=", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 6}),
                 Token(TokenType::TOKEN_EOF, "", {1, 7})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a >= b"
         );
 
@@ -292,7 +292,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_LESS_EQUALS, "<=", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 6}),
                 Token(TokenType::TOKEN_EOF, "", {1, 7})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a <= b"
         );
 
@@ -308,7 +308,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_AND, "&&", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 6}),
                 Token(TokenType::TOKEN_EOF, "", {1, 7})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a && b"
         );
 
@@ -324,7 +324,7 @@ void run_parser_tests() {
                 Token(TokenType::OP_OR, "||", {1, 3}),
                 Token(TokenType::IDENTIFIER, "b", {1, 6}),
                 Token(TokenType::TOKEN_EOF, "", {1, 7})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a || b"
         );
 
@@ -341,7 +341,7 @@ void run_parser_tests() {
                 Token(TokenType::IDENTIFIER, "b", {1, 3}),
                 Token(TokenType::RBRACK, "]", {1, 4}),
                 Token(TokenType::TOKEN_EOF, "", {1, 5})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a[b]"
         );
 
@@ -357,7 +357,7 @@ void run_parser_tests() {
                 Token(TokenType::DOT, ".", {1, 2}),
                 Token(TokenType::IDENTIFIER, "b", {1, 3}),
                 Token(TokenType::TOKEN_EOF, "", {1, 4})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a.b"
         );
     }
@@ -377,7 +377,7 @@ void run_parser_tests() {
                 Token(TokenType::LPAREN, "(", {1, 2}),
                 Token(TokenType::RPAREN, ")", {1, 3}),
                 Token(TokenType::TOKEN_EOF, "", {1, 4})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a()"
         );
         vec.clear();
@@ -396,7 +396,7 @@ void run_parser_tests() {
                 Token(TokenType::IDENTIFIER, "b", {1, 3}),
                 Token(TokenType::RPAREN, ")", {1, 4}),
                 Token(TokenType::TOKEN_EOF, "", {1, 5})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a(b)"
         );
         vec.clear();
@@ -418,7 +418,7 @@ void run_parser_tests() {
                 Token(TokenType::IDENTIFIER, "c", {1, 6}),
                 Token(TokenType::RPAREN, ")", {1, 7}),
                 Token(TokenType::TOKEN_EOF, "", {1, 8})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "a(b, c)"
         );
         vec.clear();
@@ -443,7 +443,7 @@ void run_parser_tests() {
                 Token(TokenType::INDENT, "\t", {2, 1}),
                 Token(TokenType::IDENTIFIER, "a", {2, 2}),
                 Token(TokenType::TOKEN_EOF, "", {2, 3})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "empty function"
         );
         params.clear();
@@ -463,7 +463,7 @@ void run_parser_tests() {
                 Token(TokenType::NEWLINE, "\n", {1, 2}),
                 Token(TokenType::TOKEN_STRING, "\"a\"", {2, 1}),
                 Token(TokenType::TOKEN_EOF, "", {2, 2})}),
-            *(ASTNode*)(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(vec, Location(1,1))),
             "multi-line: 2 literals"
         );
         vec.clear();

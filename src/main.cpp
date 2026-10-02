@@ -6,12 +6,12 @@
 #include <string>
 #include <vector>
 
-#include "ast/ASTNode.h"
-#include "evaluator/Console.h"
-#include "evaluator/Evaluator.h"
-#include "evaluator/Game.h"
-#include "parser/Parser.h"
-#include "tokenizer/tokenizer.h"
+#include "core/ast/ASTNode.h"
+#include "core/evaluator/Console.h"
+#include "core/evaluator/Evaluator.h"
+#include "core/evaluator/Game.h"
+#include "core/parser/Parser.h"
+#include "core/tokenizer/tokenizer.h"
 
 
 // Plays a board game written in the DSL.
