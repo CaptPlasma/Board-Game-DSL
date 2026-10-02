@@ -40,6 +40,7 @@ ValueType StaticChecker::getValueTypeFromLiteral(LiteralExprASTNode::Type type) 
         case LiteralExprASTNode::Type::Boolean: return ValueType::Bool;
         case LiteralExprASTNode::Type::String: return ValueType::String;
     }
+    return ValueType::Unknown;
 }
 
 namespace {
@@ -59,6 +60,8 @@ namespace {
             case ValueType::Function: return "function";
             case ValueType::Void: return "void";
             case ValueType::Unknown: return "unknown";
+            case ValueType::Array: return "array";
+            case ValueType::Object: return "object";
         }
         return "";
     }
@@ -81,12 +84,14 @@ bool StaticChecker::check(const ProgramASTNode& programNode) {
 }
 
 void StaticChecker::declareBuiltins() {
-    for (auto fn: {"move", "advance", "roll"})
+    // must match the globals and builtins that Game defines (see Game.h)
+    for (auto fn: {"advance", "random", "win", "endturn", "print"})
         symbols.declare(fn, ValueType::Function);
+    symbols.declare("settings", ValueType::Object);
+    symbols.declare("board", ValueType::Object);
     symbols.declare("current_player", ValueType::Player);
-    symbols.declare("player", ValueType::Player);
     symbols.declare("tiles", ValueType::Array);
-    //TODO: fill in the rest of the built in functions
+    symbols.declare("players", ValueType::Array);
 }
 
 void StaticChecker::visit(const ProgramASTNode& node) {
@@ -253,9 +258,12 @@ void StaticChecker::visit(const BinaryExprASTNode& node) {
 }
 
 void StaticChecker::visit(const CallExprASTNode& node) {
-    if (auto* func = dynamic_cast<const VariableExprASTNode*>(node.getFn())) {
-        ValueType* found = symbols.lookup(func->getName());
+    ValueType fn = typeOf(*node.getFn());
+    if (!isA(fn, ValueType::Function)) {
+        report(std::string("Can't call a ") + typeName(fn), node);
     }
+    for (const auto& arg : node.getParams()) typeOf(*arg);
+    result = ValueType::Unknown;
 }
 
 void StaticChecker::visit(const FunctionExprASTNode& node) {
@@ -334,6 +342,7 @@ void StaticChecker::visit(const ReturnASTNode& node) {
     if (functionDepth == 0) {
         report("'return' can only  be used inside a function", node);
     }
+    if (node.getValue()) typeOf(*node.getValue());
     result = ValueType::Void;
 }
 

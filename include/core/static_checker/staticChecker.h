@@ -21,7 +21,8 @@ enum class ValueType {
     Function,
     Void,
     Unknown,
-    Array
+    Array,
+    Object
 };
 
 struct SemanticError {

@@ -1,5 +1,7 @@
 #include "core/static_checker/staticChecker.h"
 #include "Tester.hpp"
+#include "tokenizer/tokenizer.h"
+#include "parser/Parser.h"
 #include <iostream>
 #include <string>
 #include <utility>
@@ -11,6 +13,7 @@ using Nodes = std::vector<std::unique_ptr<ASTNode>>;
 using Lit = LiteralExprASTNode::Type;
 using BinOp = BinaryExprASTNode::Operation;
 using UnOp = UnaryExprASTNode::Operation;
+using Exprs = std::vector<std::unique_ptr<ExprASTNode>>;
 
 
 namespace {
@@ -55,6 +58,12 @@ namespace {
         return bin(BinOp::Assign, std::move(target), std::move(value));
     }
 
+    template <typename T, typename... Ts>
+    std::vector<std::unique_ptr<T>> listOf(Ts... items) {
+        std::vector<std::unique_ptr<T>> v;
+        (v.push_back(std::move(items)), ...);
+        return v;
+    }
 
 
     template <typename... Ts>
@@ -62,6 +71,32 @@ namespace {
         Nodes v;
         (v.push_back(std::move(items)), ...);
         return v;
+    }
+
+    template <typename... Ts>
+    std::unique_ptr<ExprASTNode> call(std::unique_ptr<ExprASTNode> fn, Ts... args) {
+        Exprs params = listOf<ExprASTNode>(std::move(args)...);
+        return std::make_unique<CallExprASTNode>(std::move(fn), params);
+    }
+
+    std::unique_ptr<ExprASTNode> func(Exprs params, Nodes body) {
+        return std::make_unique<FunctionExprASTNode>(params, block(std::move(body)));
+    }
+
+    std::unique_ptr<ASTNode> ifElse(std::unique_ptr<ExprASTNode> condition, Nodes body, Nodes alternative = {}) {
+        return std::make_unique<ConditionalASTNode>(std::move(condition), block(std::move(body)), block(std::move(alternative)));
+    }
+
+    std::unique_ptr<ASTNode> loop(std::unique_ptr<ExprASTNode> condition, Nodes body) {
+        return std::make_unique<LoopASTNode>(std::move(condition), block(std::move(body)));
+    }
+    
+    std::unique_ptr<ASTNode> ret(std::unique_ptr<ExprASTNode> value = nullptr) {
+        return std::make_unique<ReturnASTNode>(std::move(value));
+    }
+
+    std::unique_ptr<ASTNode> brk() {
+        return std::make_unique<BreakASTNode>();
     }
 
     void expect(bool condition, const std::string& name) {
@@ -103,8 +138,8 @@ void testChecker() {
     expectErrors("boolean literal", list(boolean("True")), 0);
     expectErrors("undeclered variable", list(var("x")), 1);
     expectErrors("two undeclered variables", list(var("x"), var("y")), 2);
-    expectErrors("built-in variable player", list(var("player")), 0);
-    expectErrors("built-in function move", list(var("move")), 0);
+    expectErrors("built-in variable current_player", list(var("current_player")), 0);
+    expectErrors("built-in function advance", list(var("advance")), 0);
     expectErrors("built-in seen from a nested block", list(block(list(var("current_player")))), 0);
     expectErrors("undeclared variable in a nested block", list(block(list(var("x")))), 1);
 }
@@ -116,10 +151,10 @@ void testUnary() {
     expectErrors("!False == True", list(un(UnOp::Not, boolean("False"))),0);
     expectErrors("!number is an error", list(un(UnOp::Not, num("1"))),1);
     expectErrors("!string is an error", list(un(UnOp::Not, str("\"a\""))),1);
-    expectErrors("!player is an error", list(un(UnOp::Not, var("player"))),1);
+    expectErrors("!player is an error", list(un(UnOp::Not, var("current_player"))),1);
     expectErrors("-10", list(un(UnOp::Neg, num("10"))),0);
     expectErrors("!string is an error", list(un(UnOp::Neg, str("\"a\""))),1);
-    expectErrors("-player is an error", list(un(UnOp::Neg, var("player"))),1);
+    expectErrors("-player is an error", list(un(UnOp::Neg, var("current_player"))),1);
     expectErrors("--number", list(un(UnOp::Neg, un(UnOp::Neg, num("10")))),0);
     expectErrors("!!True", list(un(UnOp::Not, un(UnOp::Not, boolean("True")))),0);
 }
@@ -175,9 +210,9 @@ void testBinary() {
     expectErrors("'string' > 1", list(bin(BinOp::GT, str("\"a\""), num("1"))),1);
     expectErrors("'string' <= 1", list(bin(BinOp::LTE, str("\"a\""), num("1"))),1);
     expectErrors("'string' >= 1", list(bin(BinOp::GTE, str("\"a\""), num("1"))),1);
-    expectErrors("player > player", list(bin(BinOp::GT, var("player"), var("player"))),1);
-    expectErrors("current_player.location > 10", list(bin(BinOp::GT, field(var("player"), "location"), num("10"))),0);
-    expectErrors("10 <= current_player.location", list(bin(BinOp::LTE, num("10"), field(var("player"), "location"))),0);
+    expectErrors("player > player", list(bin(BinOp::GT, var("current_player"), var("current_player"))),1);
+    expectErrors("current_player.location > 10", list(bin(BinOp::GT, field(var("current_player"), "location"), num("10"))),0);
+    expectErrors("10 <= current_player.location", list(bin(BinOp::LTE, num("10"), field(var("current_player"), "location"))),0);
 
     // equality
     expectErrors("1 == 1", list(bin(BinOp::EQ, num("1"), num("1"))),0);
@@ -190,9 +225,10 @@ void testBinary() {
     expectErrors("True != 1", list(bin(BinOp::DNE, boolean("True"), num("1"))),1);
     expectErrors("'string' != 1", list(bin(BinOp::DNE, str("\"a\""), num("1"))),1);
     expectErrors("1 != 'string'", list(bin(BinOp::DNE, num("1"), str("\"a\""))),1);
-    expectErrors("1 != player", list(bin(BinOp::DNE, num("1"), var("player"))),1);
-    expectErrors("current_player.location != 10", list(bin(BinOp::DNE, field(var("player"), "location"), num("10"))),0);
-    expectErrors("current_playter.location == 10", list(bin(BinOp::EQ, field(var("player"), "location"), num("10"))),0);
+    expectErrors("1 != player", list(bin(BinOp::DNE, num("1"), var("current_player"))),1);
+    expectErrors("'player' == player'", list(bin(BinOp::EQ, str("\"player\""), var("current_player"))),0);
+    expectErrors("current_player.location != 10", list(bin(BinOp::DNE, field(var("current_player"), "location"), num("10"))),0);
+    expectErrors("current_player.location == 10", list(bin(BinOp::EQ, field(var("current_player"), "location"), num("10"))),0);
 
     // logic gates
     expectErrors("True and False", list(bin(BinOp::And, boolean("True"), boolean("False"))),0);
@@ -206,7 +242,7 @@ void testBinary() {
     expectErrors("18[9]", list(index(num("18"), num("9"))),1);
 
     // field access
-    expectErrors("player.location", list(field(var("player"), "location")),0);
+    expectErrors("player.location", list(field(var("current_player"), "location")),0);
     expectErrors("number has no fields", list(field(num("1"), "location")),1);
     expectErrors("string has no fields", list(field(str("\"a\""), "location")),1);
     expectErrors("boolean has no fields", list(field(boolean("True"), "location")),1);
@@ -221,9 +257,75 @@ void testBinary() {
 
 }
 
+void testBuiltins() {
+    expectErrors("settings.title = string", list(set(field(var("settings"), "title"), str("\"a\""))), 0);
+    expectErrors("settings.min_players = number", list(set(field(var("settings"), "min_players"), num("1"))), 0);
+    expectErrors("board.num_tiles = number", list(set(field(var("board"), "num_tiles"), num("16"))), 0);
+    expectErrors("players[1]", list(index(var("players"), num("1"))), 0);
+    expectErrors("built-in function random", list(var("random")), 0);
+    expectErrors("built-in function win", list(var("win")), 0);
+    expectErrors("built-in function endturn", list(var("endturn")), 0);
+    expectErrors("built-in function print", list(var("print")), 0);
+}
+
+void testCalls() {
+    expectErrors("win()", list(call(var("win"))), 0);
+    expectErrors("advance(random(6))", list(call(var("advance"), call(var("random"), num("6")))), 0);
+    expectErrors("calling an undeclared function", list(call(var("foo"))), 1);
+    expectErrors("undeclared argument", list(call(var("advance"), var("x"))), 1);
+    expectErrors("calling variable", list(set(var("x"), num("1")), call(var("x"))), 1);
+    expectErrors("calling literal", list(call(num("1"))), 1);
+    expectErrors("random(6) + 1", list(bin(BinOp::Add, call(var("random"), num("6")), num("1"))), 0);
+    expectErrors("calling a user function", list(set(var("f"), func({}, list())), call(var("f"))), 0);
+}
+
+void testFunctions() {
+    expectErrors("duplicate parameters", list(set(var("f"), func(listOf<ExprASTNode>(var("n"), var("n")), list()))), 1);
+    expectErrors("tile event handler",
+        list(set(field(index(var("tiles"), num("2")), "on_land"),
+                 func({}, list(set(field(var("current_player"), "location"), index(var("tiles"), num("7"))))))), 0);
+    expectErrors("tiles[16].next_tile = 1", list(set(field(index(var("tiles"), num("16")), "next_tile"), num("1"))), 0);
+}
+
+void testControlFlow() {
+    expectErrors("if with empty else",
+        list(ifElse(bin(BinOp::EQ, field(var("current_player"), "location"), index(var("tiles"), num("16"))),
+                    list(call(var("win"))))), 0);
+    expectErrors("if with else",
+        list(ifElse(bin(BinOp::LT, num("1"), num("2")), list(call(var("win"))), list(call(var("endturn"))))), 0);
+    expectErrors("if condition must be a boolean", list(ifElse(num("1"), list())), 1);
+    expectErrors("return inside a function", list(set(var("f"), func({}, list(ret(num("1")))))), 0);
+    expectErrors("return outside a function", list(ret()), 1);
+    expectErrors("return value is checked", list(set(var("f"), func({}, list(ret(var("x")))))), 1);
+}
+
+// Code generated by Claude on 10/01
+void testSnakesAndLadders() {
+    Tester& tester = Tester::instance();
+    std::string source = tester.pathToString("examples/snakes_and_ladders_s");
+    std::unique_ptr<ASTNode> ast = Parser().parse(Tokenizer::instance().tokenize(source));
+    const auto* program = dynamic_cast<const ProgramASTNode*>(ast.get());
+    tester.expect_equal(TEST_CATEGORY, program != nullptr, true, "snakes and ladders parses");
+    if (!program) return;
+
+    StaticChecker checker;
+    bool ok = checker.check(*program);
+    for (const auto& error : checker.getErrors()) {
+        std::cerr << "       " << error.location.line << ":" << error.location.column << " " << error.message << "\n";
+    }
+    tester.expect_equal(TEST_CATEGORY, ok, true, "snakes and ladders passes the static checker");
+}
+// Code generated by Claude on 10/01
+
+
 void run_static_checker_tests() {
     testSymbolTable();
     testChecker();
     testUnary();
     testBinary();
+    testBuiltins();
+    testCalls();
+    testFunctions();
+    testControlFlow();
+    testSnakesAndLadders();
 }
