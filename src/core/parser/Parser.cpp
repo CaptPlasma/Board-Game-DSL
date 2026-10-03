@@ -96,14 +96,13 @@ DEDENT
 std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
     if (stream.isAtEnd()) throw std::runtime_error("Parser.cpp parseCodeBlock() called on empty stream");
 
-    Location loc = stream.peek().location;
-
     std::vector<std::unique_ptr<ASTNode>> body;
     
     if (stream.consume().type != TokenType::INDENT) {
-        body.push_back(std::make_unique<ErrorASTNode>("expected indent", stream.consume().location));
-        return std::make_unique<CodeBlockASTNode>(std::move(body), loc);
+        body.push_back(std::make_unique<ErrorASTNode>("expected indent", stream.peek().location));
     }
+
+    Location loc = stream.peek().location;
 
     while (!stream.isAtEnd() && stream.peek().type != TokenType::DEDENT) {
 
@@ -250,10 +249,12 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             case TokenType::TOKEN_NUMBER:
             case TokenType::TOKEN_STRING:
             case TokenType::TOKEN_BOOL:
-            case TokenType::TOKEN_FUNC: {
-                unsigned precedence = binaryTokenTypeToPrecedence(stream.peek().type);
-                placeLtRNodeByPrecedence(root, createIdLiteralNode(stream), precedence, true);
+                placeLtRNodeByPrecedence(root, createIdLiteralNode(stream), 0, true);
                 break;
+
+            case TokenType::TOKEN_FUNC: {
+                placeLtRNodeByPrecedence(root, parseFuncExpr(stream), 1, true);
+                return root;
             }
             
             case TokenType::LPAREN:{
