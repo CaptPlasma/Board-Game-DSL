@@ -253,7 +253,7 @@ public:
 
 class ErrorASTNode : public ASTNode {
 public:
-    ErrorASTNode(std::string message = "Error", SourceLocation loc = {})
+    ErrorASTNode(std::string message = "error", SourceLocation loc = {})
         : ASTNode(loc), message(message) {}
 
     const std::string getMessage() const {return message;}
@@ -262,6 +262,18 @@ public:
 
 private:
     std::string message;
+};
+
+class ExprErrorASTNode : public ErrorASTNode, public ExprASTNode {
+public:
+    ExprErrorASTNode(std::string message = "error", SourceLocation loc = {})
+        : ErrorASTNode(message, loc) {}
+};
+
+class FuncErrorASTNode : public ErrorASTNode, public FunctionExprASTNode {
+public:
+    FuncErrorASTNode(std::string message = "error", SourceLocation loc = {})
+        : ErrorASTNode(message, loc) {}
 };
 
 #endif
