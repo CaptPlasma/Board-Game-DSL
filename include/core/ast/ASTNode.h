@@ -76,6 +76,7 @@ public:
      * precond: right is nullptr
      */
     void setRight(std::unique_ptr<ExprASTNode> right);
+    void setLeft(std::unique_ptr<ExprASTNode> left);
 
     void accept(ASTVisitor& visitor) const override;
 
@@ -96,6 +97,8 @@ public:
     const ExprASTNode* getChild() const {return child.get();}
     
     void setChild(std::unique_ptr<ExprASTNode>);
+    void rotateChild(std::unique_ptr<BinaryExprASTNode> newChild);
+    void rotateChild(std::unique_ptr<CallExprASTNode> newChild);
 
     void accept(ASTVisitor& visitor) const override;
 

@@ -4,13 +4,13 @@
 #include <queue>
 
 #include <iostream>
-#include <expected>
 
 std::unique_ptr<ASTNode> parseStatement(TokenStream& stream);
 std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool insideParentheses = false, bool singleExpr = false);
 int getPrecedence(const ExprASTNode* np);
 int binaryTokenTypeToPrecedence(TokenType tt);
 const ExprASTNode* findLocationByPrecedence(const ExprASTNode* root, unsigned precedence);
+void placeLtRNodeByPrecedence(std::unique_ptr<ExprASTNode>& root, std::unique_ptr<ExprASTNode> node, unsigned precedence, bool is_val_or_rtl);
 std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream);
 std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std::vector<std::unique_ptr<ExprASTNode>>& params);
 TokenType getClosingTokenType(TokenType tt);
@@ -249,42 +249,11 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             case TokenType::IDENTIFIER:
             case TokenType::TOKEN_NUMBER:
             case TokenType::TOKEN_STRING:
-            case TokenType::TOKEN_BOOL: {
-                const ExprASTNode* np = findLocationByPrecedence(root.get(), 0);
-                if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
-                    if (n->getRight() != nullptr) return nullptr; // TODO: throw error
-                    n->setRight(createIdLiteralNode(stream));
-                }
-                else if (UnaryExprASTNode* n = dynamic_cast<UnaryExprASTNode*>(root.get())) {
-                    if (n->getChild() != nullptr) return nullptr; // TODO: throw error
-                    n->setChild(createIdLiteralNode(stream));
-                }
-                else {
-                    return nullptr; // TODO: throw error
-                }
-                break;
-            }
-
+            case TokenType::TOKEN_BOOL:
             case TokenType::TOKEN_FUNC: {
-                const ExprASTNode* np = findLocationByPrecedence(root.get(), 1);
-                if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
-                    if (n->getRight() != nullptr) {
-                        return nullptr; // throw error
-                    }
-                    else {
-                        n->setRight(parseFuncExpr(stream));
-                    }
-                }
-                else if (UnaryExprASTNode* n = dynamic_cast<UnaryExprASTNode*>(root.get())) {
-                    if (n->getChild() != nullptr) return nullptr; // TODO: throw error
-                    else {
-                        n->setChild(parseFuncExpr(stream));
-                    }
-                }
-                else {
-                    return nullptr; // throw error
-                }
-                return root;
+                unsigned precedence = binaryTokenTypeToPrecedence(stream.peek().type);
+                placeLtRNodeByPrecedence(root, createIdLiteralNode(stream), precedence, true);
+                break;
             }
             
             case TokenType::LPAREN:{
@@ -369,21 +338,13 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             case TokenType::OP_OR:
             case TokenType::KW_ASSIGN:
             case TokenType::DOT: {
-                const ExprASTNode* np = findLocationByPrecedence(root.get(), binaryTokenTypeToPrecedence(stream.peek().type));
                 Location loc = stream.peek().location;
-                if (np == nullptr) {
-                    root = std::make_unique<BinaryExprASTNode>(getBinaryOperationFromTokenType(stream.consume().type), std::move(root), nullptr, loc);
-                    break;
-                }
-                if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
-                    n->rotateRight(std::make_unique<BinaryExprASTNode>(getBinaryOperationFromTokenType(stream.consume().type), nullptr, nullptr, loc));
-                }
-                else {
-                    return nullptr; // TODO: throw error
-                }
+                int precedence = binaryTokenTypeToPrecedence(stream.peek().type);
+                placeLtRNodeByPrecedence(root, std::make_unique<BinaryExprASTNode>(getBinaryOperationFromTokenType(stream.consume().type), nullptr, nullptr, loc), precedence, false);
                 break;
             }
 
+            // expression terminators
             case TokenType::NEWLINE:
             case TokenType::COMMA:
             case TokenType::COLON: {
@@ -391,7 +352,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             }
 
             default:
-                return nullptr; // TODO: add error
+                throw std::runtime_error("Parser.cpp parseExprStatement encountered an unsupported token");
         }
     }
     return root;
@@ -404,7 +365,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
  */
 int getPrecedence(const ExprASTNode* np) {
     if (np == nullptr) {
-        return -1;
+        return 0;
     }
     else if (const LiteralExprASTNode* _ = dynamic_cast<const LiteralExprASTNode*>(np)) {
         return 0;
@@ -506,6 +467,75 @@ const ExprASTNode* findLocationByPrecedence(const ExprASTNode* root, unsigned pr
         else break;
     }
     return parent;
+}
+
+void placeLtRNodeByPrecedence(std::unique_ptr<ExprASTNode>& root, std::unique_ptr<ExprASTNode> node, unsigned precedence, bool is_val_or_rtl) {
+    if (root == nullptr) {
+        if (is_val_or_rtl) root = std::move(node);
+        else if (const UnaryExprASTNode* _ = dynamic_cast<const UnaryExprASTNode*>(node.get())) root = std::move(node);
+        else if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(node.get())) {
+            n->setLeft(std::make_unique<ExprErrorASTNode>("Expression started with invalid token", node->getLocation()));
+            root = std::move(node);
+        }
+        else root = std::make_unique<ExprErrorASTNode>("Expression started with invalid token", node->getLocation());
+        return;
+    }
+
+    ExprASTNode* np = const_cast<ExprASTNode*>(findLocationByPrecedence(root.get(), precedence));
+    
+    if (np == nullptr && !is_val_or_rtl) {
+        if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(node.get())) {
+            n->setLeft(std::move(root));
+            root = std::move(node);
+            return;
+        }
+        throw std::runtime_error("Parser.cpp placeLtRNodeByPrecedence attempting to rotate root node when processing non-binary node");
+    }
+    
+    if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(np)) {
+        if (is_val_or_rtl) {
+            if (n->getRight() != nullptr); // TODO: throw error
+            n->setRight(std::move(node));
+        }
+        else {
+            if (n->getRight() == nullptr); // TODO: throw error
+            else if (BinaryExprASTNode* raw_bp = dynamic_cast<BinaryExprASTNode*>(node.get())) {
+                node.release();
+                std::unique_ptr<BinaryExprASTNode> bp(raw_bp);
+                n->rotateRight(std::move(bp));
+            }
+            else if (CallExprASTNode* raw_cp = dynamic_cast<CallExprASTNode*>(node.get())) {
+                node.release();
+                std::unique_ptr<CallExprASTNode> cp(raw_cp);
+                n->rotateRight(std::move(cp));
+            }
+            else; // TODO: throw error
+        }
+    }
+    else if (UnaryExprASTNode* n = dynamic_cast<UnaryExprASTNode*>(np)) {
+        if (is_val_or_rtl) {
+            if (n->getChild() != nullptr); //TODO: throw error
+            n->setChild(std::move(node));
+        }
+        if (!is_val_or_rtl) {
+            if (n->getChild() == nullptr); // TODO: throw error
+            else if (BinaryExprASTNode* raw_bp = dynamic_cast<BinaryExprASTNode*>(node.get())) {
+                node.release();
+                std::unique_ptr<BinaryExprASTNode> bp(raw_bp);
+                n->rotateChild(std::move(bp));
+            }
+            else if (CallExprASTNode* raw_cp = dynamic_cast<CallExprASTNode*>(node.get())) {
+                node.release();
+                std::unique_ptr<CallExprASTNode> cp(raw_cp);
+                n->rotateChild(std::move(cp));
+            }
+            else; // TODO: throw error
+        }
+        n->setChild(std::move(node));
+    }
+    else {
+        throw std::runtime_error("Parser.cpp placeLtRNodeByPrecedence found lower precedence expression that is non-binary and non-unary");
+    }
 }
 
 /***
