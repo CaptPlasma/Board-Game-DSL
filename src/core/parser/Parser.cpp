@@ -398,12 +398,15 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
 }
 
 /***
- * precond: np is not nullptr
  * Get operator precedence based on ExprASTNode np
  * see documentation for precedence table
+ * returns -1 if given nullptr
  */
 int getPrecedence(const ExprASTNode* np) {
-    if (const LiteralExprASTNode* _ = dynamic_cast<const LiteralExprASTNode*>(np)) {
+    if (np == nullptr) {
+        return -1;
+    }
+    else if (const LiteralExprASTNode* _ = dynamic_cast<const LiteralExprASTNode*>(np)) {
         return 0;
     }
     else if (const VariableExprASTNode* _ = dynamic_cast<const VariableExprASTNode*>(np)) {
@@ -452,6 +455,8 @@ int getPrecedence(const ExprASTNode* np) {
  */
 int binaryTokenTypeToPrecedence(TokenType tt) {
     switch (tt) {
+        case TokenType::DOT:
+            return 1;
         case TokenType::OP_MUL:
         case TokenType::OP_DIV:
         case TokenType::OP_MOD:
