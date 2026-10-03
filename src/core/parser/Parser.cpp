@@ -36,7 +36,7 @@ std::unique_ptr<ProgramASTNode> Parser::parse(const std::vector<Token>& tokens) 
         }
     }
 
-    std::unique_ptr<ProgramASTNode> root = std::make_unique<ProgramASTNode>(topLevelStatements, Location(1, 1));
+    std::unique_ptr<ProgramASTNode> root = std::make_unique<ProgramASTNode>(std::move(topLevelStatements), Location(1, 1));
 
     return root;
 }
@@ -102,7 +102,7 @@ std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
     
     if (stream.consume().type != TokenType::INDENT) {
         body.push_back(std::make_unique<ErrorASTNode>("expected indent", stream.consume().location));
-        return std::make_unique<CodeBlockASTNode>(body, loc);
+        return std::make_unique<CodeBlockASTNode>(std::move(body), loc);
     }
 
     while (!stream.isAtEnd() && stream.peek().type != TokenType::DEDENT) {
@@ -115,7 +115,7 @@ std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
         if (!stream.isAtEnd() && stream.peek().type == TokenType::NEWLINE) stream.consume();
         if (&stream.peek() == lineStart) {
             body.push_back(std::make_unique<ErrorASTNode>("error @ Parser.cpp line 116", stream.consume().location)); // todo
-            return std::make_unique<CodeBlockASTNode>(body, loc);
+            return std::make_unique<CodeBlockASTNode>(std::move(body), loc);
         }
 
         if (line) body.push_back(std::move(line));
@@ -124,7 +124,7 @@ std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
 
     if (stream.peek().type == TokenType::DEDENT) stream.consume();
 
-    return std::make_unique<CodeBlockASTNode>(body, loc);
+    return std::make_unique<CodeBlockASTNode>(std::move(body), loc);
 }
 
 /*
@@ -154,7 +154,7 @@ std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& strea
 
     if (stream.isAtEnd() || stream.peek().type != TokenType::TOKEN_ELSE) {
         std::vector<std::unique_ptr<ASTNode>> vec;
-        root->setAlternative(std::make_unique<CodeBlockASTNode>(vec, loc));
+        root->setAlternative(std::make_unique<CodeBlockASTNode>(std::move(vec), loc));
         return root;
     };
     stream.consume();
@@ -295,7 +295,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 Location loc = stream.peek().location;
                 if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
                     if (n->getRight() != nullptr) { // is fn call
-                        n->rotateRight(std::make_unique<CallExprASTNode>(nullptr, parseParams(stream, params), loc));
+                        n->rotateRight(std::make_unique<CallExprASTNode>(nullptr, std::move(parseParams(stream, params)), loc));
                     }
                     else {
                         n->setRight(parseParenthesesExprStatement(stream));
@@ -308,7 +308,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                     }
                 }
                 else {
-                    root = std::make_unique<CallExprASTNode>(std::move(root), parseParams(stream, params), loc);
+                    root = std::make_unique<CallExprASTNode>(std::move(root), std::move(parseParams(stream, params)), loc);
                 }
                 break;
             }
@@ -554,6 +554,8 @@ std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std:
         "parameter ended with non-supported character - use ',' to seperate parameters and ')' to finish the list of parameters",
         loc
     ));
+
+    return params;
 }
 
 TokenType getClosingTokenType(TokenType tt) {
@@ -642,5 +644,5 @@ std::unique_ptr<FunctionExprASTNode> parseFuncExpr(TokenStream& stream) {
     parseParams(stream, params);
     if (stream.consume().type != TokenType::COLON) return std::make_unique<FuncErrorASTNode>("function definition must have ':' immediately following parameters list", loc);
     if (stream.consume().type != TokenType::NEWLINE) return std::make_unique<FuncErrorASTNode>("function definition must begin on a newline after ':'", loc);
-    return std::make_unique<FunctionExprASTNode>(params, parseCodeBlock(stream), loc);
+    return std::make_unique<FunctionExprASTNode>(std::move(params), parseCodeBlock(stream), loc);
 }
