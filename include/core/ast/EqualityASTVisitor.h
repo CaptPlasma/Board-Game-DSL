@@ -21,6 +21,7 @@ public:
     void visit(const ConditionalASTNode& node) override;
     void visit(const ReturnASTNode& node) override;
     void visit(const BreakASTNode& node) override;
+    void visit(const ErrorASTNode& node) override;
 
     bool result() const {return is_equal;}
 

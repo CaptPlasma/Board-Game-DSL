@@ -4,6 +4,7 @@
 #include <queue>
 
 #include <iostream>
+#include <expected>
 
 std::unique_ptr<ASTNode> parseStatement(TokenStream& stream);
 std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool insideParentheses = false, bool singleExpr = false);
@@ -24,9 +25,6 @@ ASTNode::SourceLocation::SourceLocation(Location loc)
     : line(loc.line), column(loc.column) {}
 
 std::unique_ptr<ProgramASTNode> Parser::parse(const std::vector<Token>& tokens) {
-    
-    if (tokens.empty()) return nullptr;
-
     TokenStream ts(tokens);
 
     std::vector<std::unique_ptr<ASTNode>> topLevelStatements;
@@ -38,13 +36,13 @@ std::unique_ptr<ProgramASTNode> Parser::parse(const std::vector<Token>& tokens) 
         }
     }
 
-    std::unique_ptr<ProgramASTNode> root = std::make_unique<ProgramASTNode>(topLevelStatements, Location(1, 1));
+    std::unique_ptr<ProgramASTNode> root = std::make_unique<ProgramASTNode>(std::move(topLevelStatements), Location(1, 1));
 
     return root;
 }
 
 std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
-    if (stream.isAtEnd()) return nullptr;
+    if (stream.isAtEnd()) throw std::runtime_error("Parser.cpp parseStatement() called on empty stream");
 
     switch (stream.peek().type) {
         // control flow cases
@@ -64,15 +62,19 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
         //     break;
         case TokenType::TOKEN_WHILE:
             // TODO
+            return std::make_unique<ErrorASTNode>("'while' not implemented", stream.consume().location);
             break;
         case TokenType::TOKEN_FOREACH:
             // TODO
+            return std::make_unique<ErrorASTNode>("'foreach' not implemented", stream.consume().location);
             break;
         case TokenType::TOKEN_RETURN:
             // TODO
+            return std::make_unique<ErrorASTNode>("'return' not implemented", stream.consume().location);
             break;
         case TokenType::TOKEN_BREAK:
             // TODO
+            return std::make_unique<ErrorASTNode>("'break' not implemented", stream.consume().location);
             break;
         case TokenType::NEWLINE:
             stream.consume();
@@ -92,12 +94,16 @@ INDENT
 DEDENT
 */
 std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
-    if (stream.isAtEnd()) return nullptr;
-    if (stream.consume().type != TokenType::INDENT) return nullptr; // TODO: Exception handling
+    if (stream.isAtEnd()) throw std::runtime_error("Parser.cpp parseCodeBlock() called on empty stream");
 
     Location loc = stream.peek().location;
 
     std::vector<std::unique_ptr<ASTNode>> body;
+    
+    if (stream.consume().type != TokenType::INDENT) {
+        body.push_back(std::make_unique<ErrorASTNode>("expected indent", stream.consume().location));
+        return std::make_unique<CodeBlockASTNode>(std::move(body), loc);
+    }
 
     while (!stream.isAtEnd() && stream.peek().type != TokenType::DEDENT) {
 
@@ -107,7 +113,10 @@ std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
         const Token* lineStart = &stream.peek();
         std::unique_ptr<ASTNode> line = parseStatement(stream);
         if (!stream.isAtEnd() && stream.peek().type == TokenType::NEWLINE) stream.consume();
-        if (&stream.peek() == lineStart) return nullptr;
+        if (&stream.peek() == lineStart) {
+            body.push_back(std::make_unique<ErrorASTNode>("error @ Parser.cpp line 116", stream.consume().location)); // todo
+            return std::make_unique<CodeBlockASTNode>(std::move(body), loc);
+        }
 
         if (line) body.push_back(std::move(line));
 
@@ -115,7 +124,7 @@ std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream) {
 
     if (stream.peek().type == TokenType::DEDENT) stream.consume();
 
-    return std::make_unique<CodeBlockASTNode>(body, loc);
+    return std::make_unique<CodeBlockASTNode>(std::move(body), loc);
 }
 
 /*
@@ -129,7 +138,7 @@ TOKEN_ELSE COLON
 CodeBlock
 */
 std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& stream) {
-    if (stream.isAtEnd()) return nullptr;
+    if (stream.isAtEnd()) throw std::runtime_error("Parser.cpp parseConditionalStatement() called on empty stream");
     Location loc = stream.consume().location;
 
     std::unique_ptr<ConditionalASTNode> root = std::make_unique<ConditionalASTNode>(
@@ -145,7 +154,7 @@ std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& strea
 
     if (stream.isAtEnd() || stream.peek().type != TokenType::TOKEN_ELSE) {
         std::vector<std::unique_ptr<ASTNode>> vec;
-        root->setAlternative(std::make_unique<CodeBlockASTNode>(vec, loc));
+        root->setAlternative(std::make_unique<CodeBlockASTNode>(std::move(vec), loc));
         return root;
     };
     stream.consume();
@@ -164,7 +173,7 @@ std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& strea
  * singleExpr toggle only parsing the first identifier, literal, unary operation, or parenthesized expression
  */
 std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool insideParentheses, bool singleExpr) {
-    if (stream.isAtEnd()) return nullptr;
+    if (stream.isAtEnd()) throw std::runtime_error("Parser.cpp parseExprStatement() called on empty stream");
 
     std::unique_ptr<ExprASTNode> root = nullptr;
 
@@ -286,7 +295,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 Location loc = stream.peek().location;
                 if (BinaryExprASTNode* n = dynamic_cast<BinaryExprASTNode*>(root.get())) {
                     if (n->getRight() != nullptr) { // is fn call
-                        n->rotateRight(std::make_unique<CallExprASTNode>(nullptr, parseParams(stream, params), loc));
+                        n->rotateRight(std::make_unique<CallExprASTNode>(nullptr, std::move(parseParams(stream, params)), loc));
                     }
                     else {
                         n->setRight(parseParenthesesExprStatement(stream));
@@ -299,7 +308,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                     }
                 }
                 else {
-                    root = std::make_unique<CallExprASTNode>(std::move(root), parseParams(stream, params), loc);
+                    root = std::make_unique<CallExprASTNode>(std::move(root), std::move(parseParams(stream, params)), loc);
                 }
                 break;
             }
@@ -389,12 +398,15 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
 }
 
 /***
- * precond: np is not nullptr
  * Get operator precedence based on ExprASTNode np
  * see documentation for precedence table
+ * returns -1 if given nullptr
  */
 int getPrecedence(const ExprASTNode* np) {
-    if (const LiteralExprASTNode* _ = dynamic_cast<const LiteralExprASTNode*>(np)) {
+    if (np == nullptr) {
+        return -1;
+    }
+    else if (const LiteralExprASTNode* _ = dynamic_cast<const LiteralExprASTNode*>(np)) {
         return 0;
     }
     else if (const VariableExprASTNode* _ = dynamic_cast<const VariableExprASTNode*>(np)) {
@@ -432,9 +444,9 @@ int getPrecedence(const ExprASTNode* np) {
             case BinaryExprASTNode::Operation::Assign:
                 return 8;
         }
-        return -1; // TODO: throw error
+        throw std::runtime_error("Parser.cpp getPrecedence() called on BinaryExprASTNode with unsupported operation");
     }
-    return -1; // TODO: throw error
+    throw std::runtime_error("Parser.cpp getPrecedence() called on ExprASTNode of unsupported type");
 }
 
 /***
@@ -443,6 +455,8 @@ int getPrecedence(const ExprASTNode* np) {
  */
 int binaryTokenTypeToPrecedence(TokenType tt) {
     switch (tt) {
+        case TokenType::DOT:
+            return 1;
         case TokenType::OP_MUL:
         case TokenType::OP_DIV:
         case TokenType::OP_MOD:
@@ -469,7 +483,7 @@ int binaryTokenTypeToPrecedence(TokenType tt) {
         case TokenType::KW_ASSIGN:
             return 8;
     }
-    return -1; // TODO: throw error
+    throw std::runtime_error("Parser.cpp binaryTokenTypeToPrecedence() called on unsupported token");
 }
 
 /***
@@ -478,7 +492,7 @@ int binaryTokenTypeToPrecedence(TokenType tt) {
  * Returns nullptr if root is of higher precedence
  */
 const ExprASTNode* findLocationByPrecedence(const ExprASTNode* root, unsigned precedence) {
-    if (root == nullptr) return nullptr; // TODO: throw error
+    if (root == nullptr) throw std::runtime_error("Parser.cpp findLocationByPrecedence() called on nullptr");
     const ExprASTNode* parent = nullptr;
     while (precedence < getPrecedence(root)) {
         if (const UnaryExprASTNode* n = dynamic_cast<const UnaryExprASTNode*>(root)) {
@@ -505,17 +519,15 @@ std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream) 
     ignoreSpacing(stream);
     switch (opening) {
         case TokenType::LBRACE:
-            return nullptr; // TODO: either implement or throw error
+            throw std::runtime_error("Parser.cpp parseParenthesesExprStatement() called on unsupported opening parentheses '{'");
         case TokenType::LBRACK:
         case TokenType::LPAREN: {
             std::unique_ptr<ExprASTNode> index = parseExprStatement(stream, true);
             if (stream.consume().type != getClosingTokenType(opening)) return nullptr; // TODO: throw error
             return index;
         }
-        default:
-            return nullptr; // TODO: add error
     }
-    return nullptr; // TODO: add error
+    throw std::runtime_error("Parser.cpp parseParenthesesExprStatement() called on unsupported opening parentheses");
 }
 
 /***
@@ -524,7 +536,7 @@ std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream) 
  * Throws error if incorrect closing parentheses is encountered.
  */
 std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std::vector<std::unique_ptr<ExprASTNode>>& params) {
-    if (stream.consume().type != TokenType::LPAREN) return params; // TODO: throw error
+    if (stream.consume().type != TokenType::LPAREN) throw std::runtime_error("Parser.cpp parseParams() called on unsupported opening parentheses");
     ignoreSpacing(stream);
     if (stream.peek().type == TokenType::RPAREN) {
         stream.consume();
@@ -538,8 +550,17 @@ std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std:
         params.push_back(parseExprStatement(stream, true));
         ignoreSpacing(stream);
     }
+
+    Location loc = stream.peek().location;
+
     if (stream.consume().type == TokenType::RPAREN) return params;
-    return params; // TODO: add error
+
+    params.push_back(std::make_unique<ExprErrorASTNode>(
+        "parameter ended with non-supported character - use ',' to seperate parameters and ')' to finish the list of parameters",
+        loc
+    ));
+
+    return params;
 }
 
 TokenType getClosingTokenType(TokenType tt) {
@@ -551,7 +572,7 @@ TokenType getClosingTokenType(TokenType tt) {
         case TokenType::LPAREN:
             return TokenType::RPAREN;
     }
-    return TokenType::TOKEN_ERROR; // TODO: throw error
+    throw std::runtime_error("Parser.cpp getClosingToken() called on unsupported token type");
 }
 
 void ignoreSpacing(TokenStream& stream) {
@@ -575,12 +596,12 @@ std::unique_ptr<ExprASTNode> createIdLiteralNode(TokenStream& stream) {
                 return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, text, stream.consume().location);
             }
             else {
-                return nullptr; // throw error
+                throw std::runtime_error("Parser.cpp createIdLiteralNode() called on string token without opening and closing dquotes");
             }
         case TokenType::TOKEN_BOOL:
             return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Boolean, text, stream.consume().location);
     }
-    return nullptr; // throw error
+    throw std::runtime_error("Parser.cpp createIdLiteralNode() called on unsupported token type");
 }
 
 BinaryExprASTNode::Operation getBinaryOperationFromTokenType(TokenType tt) {
@@ -616,7 +637,7 @@ BinaryExprASTNode::Operation getBinaryOperationFromTokenType(TokenType tt) {
         case TokenType::DOT:
             return BinaryExprASTNode::Operation::Field;
     }
-    return BinaryExprASTNode::Operation::Add; // TODO: throw error
+    throw std::runtime_error("Parser.cpp getBinaryOperationFromTokenType() called on unsupported token type");
 }
 
 /***
@@ -626,7 +647,7 @@ std::unique_ptr<FunctionExprASTNode> parseFuncExpr(TokenStream& stream) {
     Location loc = stream.consume().location;
     std::vector<std::unique_ptr<ExprASTNode>> params;
     parseParams(stream, params);
-    if (stream.consume().type != TokenType::COLON) return nullptr; // throw error
-    if (stream.consume().type != TokenType::NEWLINE) return nullptr; // throw error
-    return std::make_unique<FunctionExprASTNode>(params, parseCodeBlock(stream), loc);
+    if (stream.consume().type != TokenType::COLON) return std::make_unique<FuncErrorASTNode>("function definition must have ':' immediately following parameters list", loc);
+    if (stream.consume().type != TokenType::NEWLINE) return std::make_unique<FuncErrorASTNode>("function definition must begin on a newline after ':'", loc);
+    return std::make_unique<FunctionExprASTNode>(std::move(params), parseCodeBlock(stream), loc);
 }

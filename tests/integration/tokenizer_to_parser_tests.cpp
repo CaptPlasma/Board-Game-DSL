@@ -13,7 +13,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "empty code file"
         );
     }
@@ -25,7 +25,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("1")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "single number literal"
         );
         vec.clear();
@@ -34,7 +34,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("\"a\"")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "single string literal"
         );
         vec.clear();
@@ -43,7 +43,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("True")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "single boolean literal"
         );
         vec.clear();
@@ -52,7 +52,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("i")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "single identifier"
         );
         vec.clear();
@@ -68,7 +68,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("+a")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "+a"
         );
         vec.clear();
@@ -80,7 +80,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("-a")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "-a"
         );
         vec.clear();
@@ -92,7 +92,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("!a")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "!a"
         );
         vec.clear();
@@ -109,7 +109,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a + b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a + b"
         );
         vec.clear();
@@ -122,7 +122,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a - b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a - b"
         );
         vec.clear();
@@ -135,7 +135,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a * b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a * b"
         );
         vec.clear();
@@ -148,7 +148,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a / b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a / b"
         );
         vec.clear();
@@ -161,7 +161,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a % b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a % b"
         );
 
@@ -173,7 +173,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a = b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a = b"
         );
         vec.clear();
@@ -186,7 +186,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a == b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a == b"
         );
 
@@ -198,7 +198,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a != b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a != b"
         );
 
@@ -210,7 +210,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a > b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a > b"
         );
 
@@ -222,7 +222,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a < b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a < b"
         );
 
@@ -234,7 +234,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a >= b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a >= b"
         );
 
@@ -246,7 +246,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a <= b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a <= b"
         );
 
@@ -258,7 +258,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a && b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a && b"
         );
 
@@ -270,7 +270,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a || b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a || b"
         );
 
@@ -282,7 +282,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a[b]")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a[b]"
         );
 
@@ -294,7 +294,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a.b")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a.b"
         );
     }
@@ -305,12 +305,12 @@ void run_token_parse_integration_tests() {
         
         vec.push_back(std::make_unique<CallExprASTNode>(
                 std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
-                param,
+                std::move(param),
             Location(1, 2)));
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a()")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a()"
         );
         vec.clear();
@@ -319,12 +319,12 @@ void run_token_parse_integration_tests() {
         param.push_back(std::make_unique<VariableExprASTNode>("b", Location(1, 3)));
         vec.push_back(std::make_unique<CallExprASTNode>(
                 std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
-                param,
+                std::move(param),
             Location(1, 2)));
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a(b)")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a(b)"
         );
         vec.clear();
@@ -334,12 +334,12 @@ void run_token_parse_integration_tests() {
         param.push_back(std::make_unique<VariableExprASTNode>("c", Location(1, 6)));
         vec.push_back(std::make_unique<CallExprASTNode>(
                 std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
-                param,
+                std::move(param),
             Location(1, 2)));
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("a(b, c)")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "a(b, c)"
         );
         vec.clear();
@@ -352,11 +352,11 @@ void run_token_parse_integration_tests() {
         std::vector<std::unique_ptr<ASTNode>> body;
 
         body.push_back(std::make_unique<VariableExprASTNode>("a", Location(2, 2)));
-        vec.push_back(std::make_unique<FunctionExprASTNode>(params, std::make_unique<CodeBlockASTNode>(body, Location(2, 2)), Location(1, 1)));
+        vec.push_back(std::make_unique<FunctionExprASTNode>(std::move(params), std::make_unique<CodeBlockASTNode>(std::move(body), Location(2, 2)), Location(1, 1)));
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("func():\n\ta")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "empty function"
         );
         params.clear();
@@ -372,7 +372,7 @@ void run_token_parse_integration_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize("1\n\"a\"")),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "multi-line: 2 literals"
         );
         vec.clear();
@@ -451,9 +451,9 @@ void run_token_parse_integration_tests() {
                 std::make_unique<VariableExprASTNode>("on_land", Location(7, 10)),
                 Location(7, 9)),
             std::make_unique<FunctionExprASTNode>(
-                params,
+                std::move(params),
                 std::make_unique<CodeBlockASTNode>(
-                    body
+                    std::move(body)
                     , Location(8, 5))
                 , Location(7, 20)),
             Location(7, 18)));
@@ -484,9 +484,9 @@ void run_token_parse_integration_tests() {
                 std::make_unique<VariableExprASTNode>("on_land", Location(9, 10)),
                 Location(9, 9)),
             std::make_unique<FunctionExprASTNode>(
-                params,
+                std::move(params),
                 std::make_unique<CodeBlockASTNode>(
-                    body
+                    std::move(body)
                     , Location(10, 5))
                 , Location(9, 20)),
             Location(9, 18)));
@@ -510,19 +510,19 @@ void run_token_parse_integration_tests() {
         params2.push_back(std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, "6", Location(15, 20)));
         params.push_back(std::make_unique<CallExprASTNode>(
             std::make_unique<VariableExprASTNode>("random", Location(15, 13)),
-            params2,
+            std::move(params2),
             Location(15, 19)
         ));
         params2.clear();
         body.push_back(std::make_unique<CallExprASTNode>(
             std::make_unique<VariableExprASTNode>("advance", Location(15, 5)),
-            params,
+            std::move(params),
             Location(15, 12)
         ));
 
         condBody.push_back(std::make_unique<CallExprASTNode>(
             std::make_unique<VariableExprASTNode>("win", Location(17, 9)),
-            params,
+            std::move(params),
             Location(17, 12)
         ));
         params.clear();
@@ -543,22 +543,22 @@ void run_token_parse_integration_tests() {
                 ),
                 Location(16, 32)
             ),
-            std::make_unique<CodeBlockASTNode>(condBody, Location(17, 9)),
-            std::make_unique<CodeBlockASTNode>(empty, Location(16, 5)),
+            std::make_unique<CodeBlockASTNode>(std::move(condBody), Location(17, 9)),
+            std::make_unique<CodeBlockASTNode>(std::move(empty), Location(16, 5)),
             Location(16, 5)
         ));
 
         vec.push_back(std::make_unique<BinaryExprASTNode>(
             BinaryExprASTNode::Operation::Assign,
             std::make_unique<VariableExprASTNode>("gameloop", Location(14, 1)),
-            std::make_unique<FunctionExprASTNode>(params, std::make_unique<CodeBlockASTNode>(body, Location(15, 5)), Location(14, 12)),
+            std::make_unique<FunctionExprASTNode>(std::move(params), std::make_unique<CodeBlockASTNode>(std::move(body), Location(15, 5)), Location(14, 12)),
             Location(14, 10)
         ));
 
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse(Tokenizer().tokenize(tester.pathToString("examples/snakes_and_ladders_s"))),
-            *(new ProgramASTNode(vec, Location(1,1))),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
             "4x4 Snakes and Ladders"
         );
         vec.clear();

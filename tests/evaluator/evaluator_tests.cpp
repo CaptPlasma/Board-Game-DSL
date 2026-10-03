@@ -63,21 +63,21 @@ template <typename... Args>
 Expr call(Expr function, Args... args) {
     std::vector<Expr> params;
     (params.push_back(std::move(args)), ...);
-    return std::make_unique<CallExprASTNode>(std::move(function), params);
+    return std::make_unique<CallExprASTNode>(std::move(function), std::move(params));
 }
 
 template <typename... Args>
 Block block(Args... statements) {
     std::vector<Stmt> body;
     (body.push_back(std::move(statements)), ...);
-    return std::make_unique<CodeBlockASTNode>(body);
+    return std::make_unique<CodeBlockASTNode>(std::move(body));
 }
 
 template <typename... Args>
 std::unique_ptr<ProgramASTNode> program(Args... statements) {
     std::vector<Stmt> body;
     (body.push_back(std::move(statements)), ...);
-    return std::make_unique<ProgramASTNode>(body);
+    return std::make_unique<ProgramASTNode>(std::move(body));
 }
 
 Expr func(std::vector<const char*> paramNames, Block body) {
@@ -85,7 +85,7 @@ Expr func(std::vector<const char*> paramNames, Block body) {
     for (const char* name : paramNames) {
         params.push_back(std::make_unique<VariableExprASTNode>(name));
     }
-    return std::make_unique<FunctionExprASTNode>(params, std::move(body));
+    return std::make_unique<FunctionExprASTNode>(std::move(params), std::move(body));
 }
 
 Stmt ifThen(Expr condition, Block body) {
@@ -115,7 +115,7 @@ Stmt options(const char* prompt, std::vector<const char*> labels, Bodies... bodi
     return std::make_unique<OptionASTNode>(
         nullptr,
         std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, prompt),
-        optionLiterals, optionBodies);
+        std::move(optionLiterals), std::move(optionBodies));
 }
 
 
@@ -428,7 +428,7 @@ void testRuntimeErrors() {
         std::vector<Expr> badParams;
         badParams.push_back(num("5"));   // func(5): ...
         auto code = program(
-            assign(var("f"), std::make_unique<FunctionExprASTNode>(badParams, block(ret(num("1"))))),
+            assign(var("f"), std::make_unique<FunctionExprASTNode>(std::move(badParams), block(ret(num("1"))))),
             call(var("f"), num("1"))
         );
         checkTrue("parameter that is not a name", contains(errorFrom(session, *code), "must be plain names"));
