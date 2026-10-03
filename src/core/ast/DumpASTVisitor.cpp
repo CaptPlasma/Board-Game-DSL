@@ -175,3 +175,13 @@ void DumpASTVisitor::visit(const BreakASTNode& node) {
     ASTVisitor::visit(node);
     indentLevel--;
 }
+
+void DumpASTVisitor::visit(const ErrorASTNode& node) {
+    printIndent();
+
+    out << "Error: " << node.getMessage() << '\n';
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}

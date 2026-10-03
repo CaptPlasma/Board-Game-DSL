@@ -251,4 +251,17 @@ public:
     void accept(ASTVisitor& visitor) const override;
 };
 
+class ErrorASTNode : public ASTNode {
+public:
+    ErrorASTNode(std::string message = "Error", SourceLocation loc = {})
+        : ASTNode(loc), message(message) {}
+
+    const std::string getMessage() const {return message;}
+
+    void accept(ASTVisitor& visitor) const override;
+
+private:
+    std::string message;
+};
+
 #endif

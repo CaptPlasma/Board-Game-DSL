@@ -66,3 +66,7 @@ void ASTVisitor::visit(const ReturnASTNode& node) {
 void ASTVisitor::visit(const BreakASTNode& node) {
     
 }
+
+void ASTVisitor::visit(const ErrorASTNode& node) {
+    
+}

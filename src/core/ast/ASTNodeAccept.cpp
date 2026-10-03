@@ -52,3 +52,7 @@ void ReturnASTNode::accept(ASTVisitor& visitor) const {
 void BreakASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
+
+void ErrorASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
