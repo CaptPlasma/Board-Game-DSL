@@ -24,7 +24,6 @@ ASTNode::SourceLocation::SourceLocation(Location loc)
     : line(loc.line), column(loc.column) {}
 
 std::unique_ptr<ProgramASTNode> Parser::parse(const std::vector<Token>& tokens) {
-
     TokenStream ts(tokens);
 
     std::vector<std::unique_ptr<ASTNode>> topLevelStatements;
