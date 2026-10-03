@@ -311,16 +311,12 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             case TokenType::RPAREN:
             case TokenType::RBRACK:
                 if (insideParentheses) return root;
-                return nullptr; // TODO: throw error
+                return std::make_unique<ExprErrorASTNode>("unexpected closing parentheses", stream.consume().location);
 
             case TokenType::OP_NOT: {
-                Location loc = stream.consume().location;
-                std::unique_ptr<ExprASTNode> child = parseExprStatement(stream, false, true);
-                root = std::make_unique<UnaryExprASTNode>(
-                    UnaryExprASTNode::Operation::Not,
-                    std::move(child),
-                    loc
-                );
+                Location loc = stream.peek().location;
+                int precedence = binaryTokenTypeToPrecedence(stream.peek().type);
+                placeLtRNodeByPrecedence(root, std::make_unique<UnaryExprASTNode>(UnaryExprASTNode::Operation::Not, nullptr, loc), precedence, true);
                 break;
             }
 
