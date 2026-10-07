@@ -29,3 +29,13 @@ void BinaryExprASTNode::rotateRight(std::unique_ptr<CallExprASTNode> newRight) {
     newRight->setFn(std::move(this->right));
     this->right = std::move(newRight);
 }
+
+void UnaryExprASTNode::rotateChild(std::unique_ptr<BinaryExprASTNode> newChild) {
+    newChild->setLeft(std::move(this->child));
+    this->child = std::move(newChild);
+}
+
+void UnaryExprASTNode::rotateChild(std::unique_ptr<CallExprASTNode> newChild) {
+    newChild->setFn(std::move(this->child));
+    this->child = std::move(newChild);
+}

@@ -1,13 +1,22 @@
 #include "core/ast/DumpASTVisitor.h"
 #include <iostream>
+#include <cmath>
 
-void DumpASTVisitor::printIndent() {
+void DumpASTVisitor::printPrefix(ASTNode::SourceLocation loc) {
+    out << "[Ln ";
+    for (int i = 0; i < 3 - log10(loc.line); i++)
+        out << ' ';
+    out << loc.line;
+    out << ", Col ";
+    for (int i = 0; i < 3 - log10(loc.column); i++)
+        out << ' ';
+    out << loc.column << "] ";
     for (int i = 0; i < indentLevel; i++)
         out << "\t";
 }
 
 void DumpASTVisitor::visit(const LiteralExprASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
     out << "LiteralExpr: ";
 
     if (node.getLiteralType() == LiteralExprASTNode::Type::String) {
@@ -45,7 +54,7 @@ std::string binaryOpToString(BinaryExprASTNode::Operation op) {
 }
 
 void DumpASTVisitor::visit(const BinaryExprASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "BinaryExpr [" << binaryOpToString(node.getOperation()) << "]\n";
 
@@ -67,7 +76,7 @@ std::string unaryOpToString(UnaryExprASTNode::Operation op) {
 }
 
 void DumpASTVisitor::visit(const UnaryExprASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "UnaryExpr [" << unaryOpToString(node.getOperation()) << "]\n";
 
@@ -77,7 +86,7 @@ void DumpASTVisitor::visit(const UnaryExprASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const VariableExprASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "VariableExpr: " << node.getName() << '\n';
 
@@ -87,7 +96,7 @@ void DumpASTVisitor::visit(const VariableExprASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const CodeBlockASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "CodeBlock:\n";
 
@@ -97,7 +106,9 @@ void DumpASTVisitor::visit(const CodeBlockASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const ProgramASTNode& node) {
-    printIndent();
+    out << '\n';
+
+    printPrefix(node.getLocation());
 
     out << "Program:\n";
 
@@ -107,7 +118,7 @@ void DumpASTVisitor::visit(const ProgramASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const FunctionExprASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "Function:\n";
 
@@ -117,7 +128,7 @@ void DumpASTVisitor::visit(const FunctionExprASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const CallExprASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "Call:\n";
 
@@ -127,7 +138,7 @@ void DumpASTVisitor::visit(const CallExprASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const OptionASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "Options:\n";
 
@@ -137,7 +148,7 @@ void DumpASTVisitor::visit(const OptionASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const LoopASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "Loop:\n";
 
@@ -147,7 +158,7 @@ void DumpASTVisitor::visit(const LoopASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const ConditionalASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "If/Else:\n";
 
@@ -157,7 +168,7 @@ void DumpASTVisitor::visit(const ConditionalASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const ReturnASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "Return:\n";
 
@@ -167,7 +178,7 @@ void DumpASTVisitor::visit(const ReturnASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const BreakASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "Break\n";
 
@@ -177,7 +188,7 @@ void DumpASTVisitor::visit(const BreakASTNode& node) {
 }
 
 void DumpASTVisitor::visit(const ErrorASTNode& node) {
-    printIndent();
+    printPrefix(node.getLocation());
 
     out << "Error: " << node.getMessage() << '\n';
 

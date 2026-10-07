@@ -469,6 +469,61 @@ void run_parser_tests() {
         vec.clear();
     }
 
+    {   // precedence tests
+        std::vector<std::unique_ptr<ASTNode>> vec;
+
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Add, 
+                std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                std::make_unique<BinaryExprASTNode>(
+                    BinaryExprASTNode::Operation::Mul,
+                    std::make_unique<VariableExprASTNode>("b", Location(1, 5)),
+                    std::make_unique<VariableExprASTNode>("c", Location(1, 9)),
+                    Location(1, 7)
+                ),
+            Location(1, 3)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_PLUS, "+", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 5}),
+                Token(TokenType::OP_MUL, "*", {1, 7}),
+                Token(TokenType::IDENTIFIER, "c", {1, 9}),
+                Token(TokenType::TOKEN_EOF, "", {1, 10})}),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
+            "a + b * c"
+        );
+        vec.clear();
+        
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Mul, 
+                std::make_unique<BinaryExprASTNode>(
+                    BinaryExprASTNode::Operation::Add,
+                    std::make_unique<VariableExprASTNode>("a", Location(1, 2)),
+                    std::make_unique<VariableExprASTNode>("b", Location(1, 6)),
+                    Location(1, 4)
+                ),
+                std::make_unique<VariableExprASTNode>("c", Location(1, 11)),
+            Location(1, 9)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::LPAREN, "(", {1, 1}),
+                Token(TokenType::IDENTIFIER, "a", {1, 2}),
+                Token(TokenType::OP_PLUS, "+", {1, 4}),
+                Token(TokenType::IDENTIFIER, "b", {1, 6}),
+                Token(TokenType::RPAREN, ")", {1, 7}),
+                Token(TokenType::OP_MUL, "*", {1, 9}),
+                Token(TokenType::IDENTIFIER, "c", {1, 11}),
+                Token(TokenType::TOKEN_EOF, "", {1, 12})}),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
+            "(a + b) * c"
+        );
+        vec.clear();
+
+    }
+
     {   // 1-layer conditional tests
         // std::vector<std::unique_ptr<ASTNode>> vec;
         // std::vector<std::unique_ptr<ASTNode>> body;

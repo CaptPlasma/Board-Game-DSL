@@ -26,7 +26,7 @@ public:
 private:
     unsigned indentLevel = 0;
     std::ostream& out;
-    void printIndent();
+    void printPrefix(ASTNode::SourceLocation loc);
 };
 
 #endif
