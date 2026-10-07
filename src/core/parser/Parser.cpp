@@ -536,10 +536,10 @@ std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream) 
             throw std::runtime_error("Parser.cpp parseParenthesesExprStatement() called on unsupported opening parentheses '{'");
         case TokenType::LBRACK:
         case TokenType::LPAREN: {
-            std::unique_ptr<ExprASTNode> index = parseExprStatement(stream, true);
-            index->setAsParenClauseRoot();
+            std::unique_ptr<ExprASTNode> root = parseExprStatement(stream, true);
+            root->setAsParenClauseRoot();
             if (stream.consume().type != getClosingTokenType(opening)) throw std::runtime_error("Parser.cpp parseParenthesesStatement encountered non-matching closing parentheses");
-            return index;
+            return root;
         }
     }
     throw std::runtime_error("Parser.cpp parseParenthesesExprStatement() called on unsupported opening parentheses");
