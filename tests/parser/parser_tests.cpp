@@ -501,7 +501,7 @@ void run_parser_tests() {
                 std::make_unique<BinaryExprASTNode>(
                     BinaryExprASTNode::Operation::Add,
                     std::make_unique<VariableExprASTNode>("a", Location(1, 2)),
-                    std::make_unique<VariableExprASTNode>("b", Location(1, 4)),
+                    std::make_unique<VariableExprASTNode>("b", Location(1, 6)),
                     Location(1, 4)
                 ),
                 std::make_unique<VariableExprASTNode>("c", Location(1, 11)),
