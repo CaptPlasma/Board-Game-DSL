@@ -1,5 +1,4 @@
 #include "core/ast/DumpASTVisitor.h"
-#include <iostream>
 #include <cmath>
 
 void DumpASTVisitor::printPrefix(ASTNode::SourceLocation loc) {
