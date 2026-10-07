@@ -35,7 +35,7 @@ private:
 class ExprASTNode : public ASTNode {
 public:
     ExprASTNode(SourceLocation loc = {})
-        : ASTNode(loc) {}
+        : ASTNode(loc), parenClauseRoot(false) {}
 
     const bool isParenClauseRoot() const {return parenClauseRoot;}
     void setAsParenClauseRoot() {parenClauseRoot = true;}
