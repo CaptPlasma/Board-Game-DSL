@@ -170,5 +170,50 @@ void EqualityASTVisitor::visit(const ConditionalASTNode& node) {
     }
 }
 
-void EqualityASTVisitor::visit(const ReturnASTNode& node) {}
-void EqualityASTVisitor::visit(const BreakASTNode& node) {}
+void EqualityASTVisitor::visit(const ReturnASTNode& node) {
+    if (const ReturnASTNode* rhs = dynamic_cast<const ReturnASTNode*>(&target)) {
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+            is_equal = true;
+        }
+        else {
+            is_equal = false;
+        }
+    }
+    else {
+        is_equal = false;
+    }
+}
+
+void EqualityASTVisitor::visit(const BreakASTNode& node) {
+    if (const BreakASTNode* rhs = dynamic_cast<const BreakASTNode*>(&target)) {
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+            is_equal = true;
+        }
+        else {
+            is_equal = false;
+        }
+    }
+    else {
+        is_equal = false;
+    }
+}
+
+void EqualityASTVisitor::visit(const ErrorASTNode& node) {
+    if (const ErrorASTNode* rhs = dynamic_cast<const ErrorASTNode*>(&target)) {
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+            is_equal = node.getMessage() == rhs->getMessage();
+        }
+        else {
+            is_equal = false;
+        }
+    }
+    else {
+        is_equal = false;
+    }
+}

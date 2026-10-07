@@ -21,11 +21,12 @@ public:
     void visit(const ConditionalASTNode& node) override;
     void visit(const ReturnASTNode& node) override;
     void visit(const BreakASTNode& node) override;
+    void visit(const ErrorASTNode& node) override;
 
 private:
     unsigned indentLevel = 0;
     std::ostream& out;
-    void printIndent();
+    void printPrefix(ASTNode::SourceLocation loc);
 };
 
 #endif

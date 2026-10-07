@@ -35,7 +35,7 @@ namespace {
     }
 
     std::unique_ptr<CodeBlockASTNode> block(Nodes body) {
-        return std::make_unique<CodeBlockASTNode>(body);
+        return std::make_unique<CodeBlockASTNode>(std::move(body));
     }
 
     std::unique_ptr<ExprASTNode> bin(BinOp op, std::unique_ptr<ExprASTNode> left, std::unique_ptr<ExprASTNode> right) {
@@ -76,11 +76,11 @@ namespace {
     template <typename... Ts>
     std::unique_ptr<ExprASTNode> call(std::unique_ptr<ExprASTNode> fn, Ts... args) {
         Exprs params = listOf<ExprASTNode>(std::move(args)...);
-        return std::make_unique<CallExprASTNode>(std::move(fn), params);
+        return std::make_unique<CallExprASTNode>(std::move(fn), std::move(params));
     }
 
     std::unique_ptr<ExprASTNode> func(Exprs params, Nodes body) {
-        return std::make_unique<FunctionExprASTNode>(params, block(std::move(body)));
+        return std::make_unique<FunctionExprASTNode>(std::move(params), block(std::move(body)));
     }
 
     std::unique_ptr<ASTNode> ifElse(std::unique_ptr<ExprASTNode> condition, Nodes body, Nodes alternative = {}) {
@@ -104,7 +104,7 @@ namespace {
     }
 
     void expectErrors(const std::string& name, Nodes body, size_t expected) {
-        ProgramASTNode program(body);
+        ProgramASTNode program(std::move(body));
         StaticChecker checker;
         checker.check(program);
         Tester::instance().expect_equal(TEST_CATEGORY, checker.getErrors().size(), expected, name);
@@ -269,7 +269,7 @@ void testBuiltins() {
 }
 
 void testCalls() {
-    expectErrors("win()", list(call(var("win"))), 0);
+    expectErrors("win()", list(call(std::move(var("win")))), 0);
     expectErrors("advance(random(6))", list(call(var("advance"), call(var("random"), num("6")))), 0);
     expectErrors("calling an undeclared function", list(call(var("foo"))), 1);
     expectErrors("undeclared argument", list(call(var("advance"), var("x"))), 1);

@@ -20,6 +20,7 @@ public:
     virtual void visit(const ConditionalASTNode& node);
     virtual void visit(const ReturnASTNode& node);
     virtual void visit(const BreakASTNode& node);
+    virtual void visit(const ErrorASTNode& node);
 };
 
 #endif

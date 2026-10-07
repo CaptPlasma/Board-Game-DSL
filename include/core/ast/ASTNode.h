@@ -33,7 +33,15 @@ private:
 };
 
 class ExprASTNode : public ASTNode {
-    using ASTNode::ASTNode;
+public:
+    ExprASTNode(SourceLocation loc = {})
+        : ASTNode(loc), parenClauseRoot(false) {}
+
+    const bool isParenClauseRoot() const {return parenClauseRoot;}
+    void setAsParenClauseRoot() {parenClauseRoot = true;}
+
+private:
+    bool parenClauseRoot;
 };
 
 class LiteralExprASTNode : public ExprASTNode {
@@ -76,6 +84,7 @@ public:
      * precond: right is nullptr
      */
     void setRight(std::unique_ptr<ExprASTNode> right);
+    void setLeft(std::unique_ptr<ExprASTNode> left);
 
     void accept(ASTVisitor& visitor) const override;
 
@@ -96,6 +105,8 @@ public:
     const ExprASTNode* getChild() const {return child.get();}
     
     void setChild(std::unique_ptr<ExprASTNode>);
+    void rotateChild(std::unique_ptr<BinaryExprASTNode> newChild);
+    void rotateChild(std::unique_ptr<CallExprASTNode> newChild);
 
     void accept(ASTVisitor& visitor) const override;
 
@@ -119,7 +130,7 @@ private:
 
 class CodeBlockASTNode : public ASTNode {
 public:
-    CodeBlockASTNode(std::vector<std::unique_ptr<ASTNode>>& body, SourceLocation loc = {})
+    CodeBlockASTNode(std::vector<std::unique_ptr<ASTNode>> body, SourceLocation loc = {})
         : ASTNode(loc), body(std::move(body)) {}
     
     const std::vector<std::unique_ptr<ASTNode>>& getBody() const {return body;};
@@ -132,7 +143,7 @@ private:
 
 class ProgramASTNode : public ASTNode {
 public:
-    ProgramASTNode(std::vector<std::unique_ptr<ASTNode>>& body, SourceLocation loc = {})
+    ProgramASTNode(std::vector<std::unique_ptr<ASTNode>> body, SourceLocation loc = {})
         : ASTNode(loc), body(std::move(body)) {}
     
     const std::vector<std::unique_ptr<ASTNode>>& getBody() const {return body;};
@@ -145,7 +156,7 @@ private:
 
 class FunctionExprASTNode : public ExprASTNode {
 public:
-    FunctionExprASTNode(std::vector<std::unique_ptr<ExprASTNode>>& params, std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {})
+    FunctionExprASTNode(std::vector<std::unique_ptr<ExprASTNode>> params, std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {})
         : ExprASTNode(loc), params(std::move(params)), body(std::move(body)) {}
     
     const std::vector<std::unique_ptr<ExprASTNode>>& getParams() const {return params;};
@@ -160,7 +171,7 @@ private:
 
 class CallExprASTNode : public ExprASTNode {
 public:
-    CallExprASTNode(std::unique_ptr<ExprASTNode> fn, std::vector<std::unique_ptr<ExprASTNode>>& params, SourceLocation loc = {})
+    CallExprASTNode(std::unique_ptr<ExprASTNode> fn, std::vector<std::unique_ptr<ExprASTNode>> params, SourceLocation loc = {})
         : ExprASTNode(loc), fn(std::move(fn)), params(std::move(params)) {}
     
     const ExprASTNode* getFn() const {return fn.get();}
@@ -177,7 +188,7 @@ private:
 
 class OptionASTNode : public ASTNode {
 public:
-    OptionASTNode(std::unique_ptr<ExprASTNode> target, std::unique_ptr<LiteralExprASTNode> prompt, std::vector<std::unique_ptr<LiteralExprASTNode>>& options, std::vector<std::unique_ptr<CodeBlockASTNode>>& bodies, SourceLocation loc = {})
+    OptionASTNode(std::unique_ptr<ExprASTNode> target, std::unique_ptr<LiteralExprASTNode> prompt, std::vector<std::unique_ptr<LiteralExprASTNode>> options, std::vector<std::unique_ptr<CodeBlockASTNode>> bodies, SourceLocation loc = {})
         : ASTNode(loc), target(std::move(target)), prompt(std::move(prompt)), options(std::move(options)), bodies(std::move(bodies)) {}
     
     const ExprASTNode* getTarget() const {return target.get();}
@@ -249,6 +260,35 @@ public:
         : ASTNode(loc) {}
 
     void accept(ASTVisitor& visitor) const override;
+};
+
+class ErrorASTNode : public ASTNode {
+public:
+    ErrorASTNode(std::string message = "error", SourceLocation loc = {})
+        : ASTNode(loc), message(message) {}
+
+    const std::string getMessage() const {return message;}
+
+    void accept(ASTVisitor& visitor) const override;
+
+private:
+    std::string message;
+};
+
+class ExprErrorASTNode : public ErrorASTNode, public ExprASTNode {
+public:
+    ExprErrorASTNode(std::string message = "error", SourceLocation loc = {})
+        : ErrorASTNode(message, loc), ExprASTNode(loc) {}
+        
+    void accept(ASTVisitor& visitor) const override {ErrorASTNode::accept(visitor);};
+};
+
+class FuncErrorASTNode : public ErrorASTNode, public FunctionExprASTNode {
+public:
+    FuncErrorASTNode(std::string message = "error", SourceLocation loc = {})
+        : ErrorASTNode(message, loc), FunctionExprASTNode({}, nullptr, loc) {}
+    
+    void accept(ASTVisitor& visitor) const override {ErrorASTNode::accept(visitor);};
 };
 
 #endif
