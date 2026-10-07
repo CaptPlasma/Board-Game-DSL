@@ -33,7 +33,15 @@ private:
 };
 
 class ExprASTNode : public ASTNode {
-    using ASTNode::ASTNode;
+public:
+    ExprASTNode(SourceLocation loc = {})
+        : ASTNode(loc) {}
+
+    const bool isParenClauseRoot() const {return parenClauseRoot;}
+    void setAsParenClauseRoot() {parenClauseRoot = true;}
+
+private:
+    bool parenClauseRoot;
 };
 
 class LiteralExprASTNode : public ExprASTNode {
@@ -270,7 +278,7 @@ private:
 class ExprErrorASTNode : public ErrorASTNode, public ExprASTNode {
 public:
     ExprErrorASTNode(std::string message = "error", SourceLocation loc = {})
-        : ErrorASTNode(message, loc) {}
+        : ErrorASTNode(message, loc), ExprASTNode(loc) {}
         
     void accept(ASTVisitor& visitor) const override {ErrorASTNode::accept(visitor);};
 };
