@@ -210,7 +210,8 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
         }
 
         case TokenType::LPAREN:
-            return parseParenthesesExprStatement(stream);
+            root = parseParenthesesExprStatement(stream);
+            break;
 
         case TokenType::INDENT:
         case TokenType::DEDENT:
@@ -240,8 +241,6 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             }
             
             case TokenType::LPAREN:{
-                // TODO: find way to save node precedence to prevent rotations inside parenstmts once outside
-                // i.e. (1+2)*3 should not become 1+(2*3)
                 const ExprASTNode* np = findLocationByPrecedence(root.get(), 1);
                 std::vector<std::unique_ptr<ExprASTNode>> params;
                 Location loc = stream.peek().location;
