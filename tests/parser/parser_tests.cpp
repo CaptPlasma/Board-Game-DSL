@@ -509,9 +509,11 @@ void run_parser_tests() {
         tester.expect_equal(
             TEST_CATEGORY,
             *Parser().parse({
+                Token(TokenType::LPAREN, "(", {1, 1}),
                 Token(TokenType::IDENTIFIER, "a", {1, 2}),
                 Token(TokenType::OP_PLUS, "+", {1, 4}),
                 Token(TokenType::IDENTIFIER, "b", {1, 6}),
+                Token(TokenType::RPAREN, ")", {1, 7}),
                 Token(TokenType::OP_MUL, "*", {1, 9}),
                 Token(TokenType::IDENTIFIER, "c", {1, 11}),
                 Token(TokenType::TOKEN_EOF, "", {1, 12})}),
