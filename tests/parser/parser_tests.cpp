@@ -522,6 +522,29 @@ void run_parser_tests() {
         );
         vec.clear();
 
+        vec.push_back(std::make_unique<BinaryExprASTNode>(
+            BinaryExprASTNode::Operation::Add, 
+                std::make_unique<BinaryExprASTNode>(
+                    BinaryExprASTNode::Operation::Add,
+                    std::make_unique<VariableExprASTNode>("a", Location(1, 1)),
+                    std::make_unique<VariableExprASTNode>("b", Location(1, 5)),
+                    Location(1, 3)
+                ),
+                std::make_unique<VariableExprASTNode>("c", Location(1, 9)),
+            Location(1, 7)));
+        tester.expect_equal(
+            TEST_CATEGORY,
+            *Parser().parse({
+                Token(TokenType::IDENTIFIER, "a", {1, 1}),
+                Token(TokenType::OP_PLUS, "+", {1, 3}),
+                Token(TokenType::IDENTIFIER, "b", {1, 5}),
+                Token(TokenType::OP_PLUS, "+", {1, 7}),
+                Token(TokenType::IDENTIFIER, "c", {1, 9}),
+                Token(TokenType::TOKEN_EOF, "", {1, 10})}),
+            *(new ProgramASTNode(std::move(vec), Location(1,1))),
+            "a + b + c"
+        );
+        vec.clear();
     }
 
     {   // 1-layer conditional tests
