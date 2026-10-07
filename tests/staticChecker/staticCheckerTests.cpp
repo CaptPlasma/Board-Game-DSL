@@ -226,7 +226,7 @@ void testBinary() {
     expectErrors("'string' != 1", list(bin(BinOp::DNE, str("\"a\""), num("1"))),1);
     expectErrors("1 != 'string'", list(bin(BinOp::DNE, num("1"), str("\"a\""))),1);
     expectErrors("1 != player", list(bin(BinOp::DNE, num("1"), var("current_player"))),1);
-    expectErrors("'player' == player'", list(bin(BinOp::EQ, str("\"player\""), var("current_player"))),0);
+    expectErrors("'player' == player", list(bin(BinOp::EQ, str("\"player\""), var("current_player"))),1);
     expectErrors("current_player.location != 10", list(bin(BinOp::DNE, field(var("current_player"), "location"), num("10"))),0);
     expectErrors("current_player.location == 10", list(bin(BinOp::EQ, field(var("current_player"), "location"), num("10"))),0);
 

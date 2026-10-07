@@ -524,7 +524,7 @@ tiles[2].on_land = func():
 
 - Parser and AST: the token list is parsed, and the resulting abstract syntax tree is compared with the expected structure (?).
 
-- Static checker: (?)
+- Static checker: each snippet can be checked for errors, the errors given can give us feadback on the current static checker implementations and see if any errors are not flagged, or if incorrect errors are flagged.
 
 (?)
 
