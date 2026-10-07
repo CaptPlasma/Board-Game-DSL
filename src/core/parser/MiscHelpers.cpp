@@ -60,3 +60,24 @@ BinaryExprASTNode::Operation getBinaryOperationFromTokenType(TokenType tt) {
     }
     throw std::runtime_error("Parser.cpp getBinaryOperationFromTokenType() called on unsupported token type");
 }
+
+std::unique_ptr<ExprASTNode> createIdLiteralNode(TokenStream& stream) {
+    std::string_view text = stream.peek().text;
+    switch (stream.peek().type) {
+        case TokenType::IDENTIFIER:
+            return std::make_unique<VariableExprASTNode>(text, stream.consume().location);
+        case TokenType::TOKEN_NUMBER:
+            return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Number, text, stream.consume().location);
+        case TokenType::TOKEN_STRING:
+            if (stream.peek().text.front() == '\"' && stream.peek().text.back() == '\"') {
+                text = std::string_view(text.substr(1, text.length() - 2));
+                return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::String, text, stream.consume().location);
+            }
+            else {
+                throw std::runtime_error("Parser.cpp createIdLiteralNode() called on string token without opening and closing dquotes");
+            }
+        case TokenType::TOKEN_BOOL:
+            return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Boolean, text, stream.consume().location);
+    }
+    throw std::runtime_error("Parser.cpp createIdLiteralNode() called on unsupported token type");
+}
