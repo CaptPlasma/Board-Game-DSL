@@ -532,5 +532,38 @@ tiles[2].on_land = func():
 
 - Each component reports errors with the line and column where they occur. The tokenizer does not stop at the first error. Instead, it emits an error token, which is passed to the parser, and continues so that all errors in the file can be reported. ... (?)
 
+# Check-in 4
+## Status of implementation
 
+*Component-wise progress*
+- Our tokenizer and ast modules currently support all of our intended functionality. The parser, static checker, and evaluator do not currently support options, loops, and breaks.
+- We are planning to have a functioning frontend (with textbox, error output display, and output display) by the end of the long weekend. Work will start on the weekend.
+
+*Which tests are passing, and which not?*
+- All our tests are working. This includes tokenizer/ast integration tests, as well as unit tests for our tokenizer, ast, and evaluator modules.
+
+*Which extra tests still need to be written/made?*
+- Once we implement loop support in the evaluator module, we will need to add unit tests for the additional functionality, as well as integration and end-to-end tests
+- We are still missing edge case tests and more complex unit tests for most modules
+
+
+## Plans for final user study.
+
+*Are there any major differences from the previous one? If so, what are the reasons?*
+- We will have at least 2 subjects for the next user study compared to one.
+- For our final user study, participants will interact with the DSL through a front-end interface instead of the command line. Hopefully the front end will provide more intuitive elements for writing, running, and viewing the results of a program. 
+- We will also provide improved documentation which will allow participants to work more independently and give us clearer feedback on the language design itself.
+- We will have a main task that will be the same for both users and side tasks that may be different for things we want to A/B test
+
+
+*Make sure to find suitable users (different from the first study!)*
+
+## Planned timeline for the remaining days.
+*Plans for integration/end-to-end testing*
+- We currently have integration tests testing the tokenizer and ast modules
+- For end-to-end testing, our current approach is to manually test it as opposed to having to create more testing architecture to support end-to-end testing
+
+*Be sure to test for smooth error-handling (as well as expected results working)*
+*Make sure to schedule some time for bug-fixing!*
+- For bug fixing, so far we are just fixing bugs on the go as soon as we find them.
 
