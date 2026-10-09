@@ -2,6 +2,8 @@
 #include "core/ast/ASTNode.h"
 #include "TokenStream.h"
 
+#include <stdexcept>
+
 /***
  * Get operator precedence based on ExprASTNode np
  * see documentation for precedence table

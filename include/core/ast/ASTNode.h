@@ -213,10 +213,37 @@ public:
     const ExprASTNode* getCondition() const {return condition.get();}
     const CodeBlockASTNode* getBody() const {return body.get();}
 
+    void setCondition(std::unique_ptr<ExprASTNode> condition) {this->condition = std::move(condition);};
+    void setBody(std::unique_ptr<CodeBlockASTNode> body) {this->body = std::move(body);};
+
     void accept(ASTVisitor& visitor) const override;
 
 private:
     std::unique_ptr<ExprASTNode> condition;
+    std::unique_ptr<CodeBlockASTNode> body;
+};
+
+class ForEachASTNode : public ASTNode {
+public:
+    ForEachASTNode(
+        std::unique_ptr<VariableExprASTNode> variable, std::unique_ptr<ExprASTNode> iterable, 
+        std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {}
+    )
+        : ASTNode(loc), variable(std::move(variable)), iterable(std::move(iterable)), body(std::move(body)) {}
+
+    const VariableExprASTNode* getVariable() const {return variable.get();}
+    const ExprASTNode* getIterable() const {return iterable.get();}
+    const CodeBlockASTNode* getBody() const {return body.get();}
+
+    void setVariable(std::unique_ptr<VariableExprASTNode> variable) {this->variable = std::move(variable);};
+    void setIterable(std::unique_ptr<ExprASTNode> iterable) {this->iterable = std::move(iterable);};
+    void setBody(std::unique_ptr<CodeBlockASTNode> body) {this->body = std::move(body);};
+
+    void accept(ASTVisitor& visitor) const override;
+
+private:
+    std::unique_ptr<VariableExprASTNode> variable;
+    std::unique_ptr<ExprASTNode> iterable;
     std::unique_ptr<CodeBlockASTNode> body;
 };
 

@@ -41,6 +41,10 @@ void LoopASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
 
+void ForEachASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
 void ConditionalASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }

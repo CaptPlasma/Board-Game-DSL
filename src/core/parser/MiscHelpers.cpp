@@ -2,6 +2,8 @@
 #include "core/ast/ASTNode.h"
 #include "TokenStream.h"
 
+#include <stdexcept>
+
 ASTNode::SourceLocation::SourceLocation(Location loc)
     : line(loc.line), column(loc.column) {}
 

@@ -17,6 +17,7 @@ public:
     virtual void visit(const CallExprASTNode& node);
     virtual void visit(const OptionASTNode& node);
     virtual void visit(const LoopASTNode& node);
+    virtual void visit(const ForEachASTNode& node);
     virtual void visit(const ConditionalASTNode& node);
     virtual void visit(const ReturnASTNode& node);
     virtual void visit(const BreakASTNode& node);
