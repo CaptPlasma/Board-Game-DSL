@@ -45,3 +45,8 @@ Tests:
 ```bash
 ./build/run_tests.exe
 ```
+
+## Documentation
+
+The language reference is in [`docs/documentation.html`](docs/documentation.html).
+To read it, clone the repository and open the file in a browser.
