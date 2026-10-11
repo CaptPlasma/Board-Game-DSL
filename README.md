@@ -38,10 +38,10 @@ Once the compilation process is finished, your executable binary file will be lo
 
 CLI:
 ```bash
-./build/app/cli.exe
+./build/cli.exe "path/to/file"
 ```
 
 Tests:
 ```bash
-./build/app/run_tests.exe
+./build/run_tests.exe
 ```
