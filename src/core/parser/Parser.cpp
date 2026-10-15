@@ -23,6 +23,7 @@ std::unique_ptr<ReturnASTNode> parseReturn(TokenStream& stream);
 std::unique_ptr<ExprASTNode> createIdLiteralNode(TokenStream& stream);
 BinaryExprASTNode::Operation getBinaryOperationFromTokenType(TokenType tt);
 std::unique_ptr<FunctionExprASTNode> parseFuncExpr(TokenStream& stream);
+std::unique_ptr<ASTNode> parseOptionsStatement(TokenStream& stream);
 
     
 
@@ -60,6 +61,9 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
             return parseBreak(stream);
         case TokenType::NEWLINE:
             stream.consume();
+            break;
+        case TokenType::OPTIONS:
+            return parseOptionsStatement(stream);
             break;
         default:
             // expression case
@@ -476,4 +480,42 @@ std::unique_ptr<FunctionExprASTNode> parseFuncExpr(TokenStream& stream) {
     if (stream.consume().type != TokenType::COLON) return std::make_unique<FuncErrorASTNode>("function definition must have ':' immediately following parameters list", loc);
     if (stream.consume().type != TokenType::NEWLINE) return std::make_unique<FuncErrorASTNode>("function definition must begin on a newline after ':'", loc);
     return std::make_unique<FunctionExprASTNode>(std::move(params), parseCodeBlock(stream), loc);
+}
+
+std::unique_ptr<ASTNode> parseOptionsStatement(TokenStream& stream) {
+    std::vector<std::unique_ptr<LiteralExprASTNode>> options;
+    std::vector<std::unique_ptr<CodeBlockASTNode>> bodies;
+
+    Location loc = stream.peek().location;
+
+    if (stream.consume().type != TokenType::OPTIONS) throw std::runtime_error("parseOptionsStatement called on non-option token");
+
+    std::unique_ptr<ExprASTNode> target = parseExprStatement(stream);
+    if (stream.peek().type != TokenType::COMMA) return std::make_unique<ErrorASTNode>("expected comma", stream.consume().location);
+    stream.consume();
+    if (stream.peek().type != TokenType::TOKEN_STRING) return std::make_unique<ErrorASTNode>("expected prompt", stream.consume().location);
+    std::unique_ptr<LiteralExprASTNode> prompt(dynamic_cast<LiteralExprASTNode*>(createIdLiteralNode(stream).release()));
+
+    if (stream.peek().type != TokenType::COLON) return std::make_unique<ErrorASTNode>("expected colon", stream.consume().location);
+    stream.consume();
+    if (stream.peek().type != TokenType::NEWLINE) return std::make_unique<ErrorASTNode>("expected newline", stream.consume().location);
+    stream.consume();
+    if (stream.peek().type != TokenType::INDENT) return std::make_unique<ErrorASTNode>("expected indent", stream.consume().location);
+    stream.consume();
+
+    while (stream.peek().type != TokenType::DEDENT) {
+        if (stream.peek().type != TokenType::TOKEN_STRING) return std::make_unique<ErrorASTNode>("expected option name", stream.consume().location);
+        options.push_back(std::unique_ptr<LiteralExprASTNode>(dynamic_cast<LiteralExprASTNode*>(createIdLiteralNode(stream).release())));
+
+        if (stream.peek().type != TokenType::COLON) return std::make_unique<ErrorASTNode>("expected colon", stream.consume().location);
+        stream.consume();
+        if (stream.peek().type != TokenType::NEWLINE) return std::make_unique<ErrorASTNode>("expected newline", stream.consume().location);
+        stream.consume();
+
+        bodies.push_back(parseCodeBlock(stream));
+
+        while(stream.peek().type == TokenType::NEWLINE) stream.consume();
+    }
+
+    return std::make_unique<OptionASTNode>(std::move(target), std::move(prompt), std::move(options), std::move(bodies), loc);
 }

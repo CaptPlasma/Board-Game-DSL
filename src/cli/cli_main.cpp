@@ -3,6 +3,8 @@
 #include "core/static_checker/staticChecker.h"
 #include "core/evaluator/Game.h"
 
+#include "core/ast/ErrorDumpASTVisitor.h"
+
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -33,6 +35,9 @@ int main (int argc, char* argv[]) {
 
     try {
         std::unique_ptr<ProgramASTNode> program = Parser().parse(Tokenizer().tokenize(raw_code));
+
+        ErrorDumpASTVisitor visitor(std::cout);
+        const_cast<ProgramASTNode&>(*program).accept(visitor);
 
         StaticChecker checker = StaticChecker();
         checker.check(*program);
