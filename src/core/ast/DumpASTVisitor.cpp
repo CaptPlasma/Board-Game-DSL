@@ -156,6 +156,16 @@ void DumpASTVisitor::visit(const LoopASTNode& node) {
     indentLevel--;
 }
 
+void DumpASTVisitor::visit(const ForEachASTNode& node) {
+    printPrefix(node.getLocation());
+
+    out << "ForEach:\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
 void DumpASTVisitor::visit(const ConditionalASTNode& node) {
     printPrefix(node.getLocation());
 

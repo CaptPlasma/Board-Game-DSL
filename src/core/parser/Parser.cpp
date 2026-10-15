@@ -2,6 +2,8 @@
 #include "core/ast/ASTNode.h"
 #include "TokenStream.h"
 
+#include <stdexcept>
+
 std::unique_ptr<ASTNode> parseStatement(TokenStream& stream);
 std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool insideParentheses = false, bool singleExpr = false);
 int getPrecedence(const ExprASTNode* np);
@@ -14,6 +16,10 @@ TokenType getClosingTokenType(TokenType tt);
 void ignoreSpacing(TokenStream& stream);
 std::unique_ptr<CodeBlockASTNode> parseCodeBlock(TokenStream& stream);
 std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& stream);
+std::unique_ptr<LoopASTNode> parseWhileLoop(TokenStream& stream);
+std::unique_ptr<ForEachASTNode> parseForEach(TokenStream& stream);
+std::unique_ptr<BreakASTNode> parseBreak(TokenStream& stream);
+std::unique_ptr<ReturnASTNode> parseReturn(TokenStream& stream);
 std::unique_ptr<ExprASTNode> createIdLiteralNode(TokenStream& stream);
 BinaryExprASTNode::Operation getBinaryOperationFromTokenType(TokenType tt);
 std::unique_ptr<FunctionExprASTNode> parseFuncExpr(TokenStream& stream);
@@ -45,21 +51,13 @@ std::unique_ptr<ASTNode> parseStatement(TokenStream& stream) {
         case TokenType::TOKEN_IF:
             return parseConditionalStatement(stream);
         case TokenType::TOKEN_WHILE:
-            // TODO
-            return std::make_unique<ErrorASTNode>("'while' not implemented", stream.consume().location);
-            break;
+            return parseWhileLoop(stream);
         case TokenType::TOKEN_FOREACH:
-            // TODO
-            return std::make_unique<ErrorASTNode>("'foreach' not implemented", stream.consume().location);
-            break;
+            return parseForEach(stream);
         case TokenType::TOKEN_RETURN:
-            // TODO
-            return std::make_unique<ErrorASTNode>("'return' not implemented", stream.consume().location);
-            break;
+            return parseReturn(stream);
         case TokenType::TOKEN_BREAK:
-            // TODO
-            return std::make_unique<ErrorASTNode>("'break' not implemented", stream.consume().location);
-            break;
+            return parseBreak(stream);
         case TokenType::NEWLINE:
             stream.consume();
             break;
@@ -144,6 +142,84 @@ std::unique_ptr<ConditionalASTNode> parseConditionalStatement(TokenStream& strea
     root->setAlternative(std::move(parseCodeBlock(stream)));
     
     return root;
+}
+
+/*
+A while loop is in the form:
+TOKEN_WHILE ExprStatement COLON
+CodeBlock
+*/
+std::unique_ptr<LoopASTNode> parseWhileLoop(TokenStream& stream) {
+    if (stream.isAtEnd()) throw std::runtime_error("Parser.cpp parseWhileLoop() called on empty stream");
+    Location loc = stream.consume().location;
+
+    std::unique_ptr<LoopASTNode> root = std::make_unique<LoopASTNode>(
+        nullptr, nullptr, loc
+    );
+
+    root->setCondition(std::move(parseExprStatement(stream)));
+    if (stream.isAtEnd() || stream.consume().type != TokenType::COLON) return nullptr; // TODO: Exception handling
+
+    if (stream.consume().type != TokenType::NEWLINE) return nullptr; // TODO: add error
+
+    root->setBody(std::move(parseCodeBlock(stream)));
+    
+    return root;
+}
+
+/*
+A foreach loop is in the form:
+TOKEN_FOREACH IDENTIFIER TOKEN_IN ExprStatement COLON
+CodeBlock
+*/
+std::unique_ptr<ForEachASTNode> parseForEach(TokenStream& stream) {
+    if (stream.isAtEnd()) throw std::runtime_error("Parser.cpp parseForEach() called on empty stream");
+    Location loc = stream.consume().location;
+
+    std::unique_ptr<ForEachASTNode> root = std::make_unique<ForEachASTNode>(
+        nullptr, nullptr, nullptr, loc
+    );
+
+    if (stream.isAtEnd() || stream.peek().type != TokenType::IDENTIFIER) return nullptr; // TODO: Exception handling
+    const Token& id = stream.consume();
+    root->setVariable(std::make_unique<VariableExprASTNode>(id.text, id.location));
+
+    if (stream.isAtEnd() || stream.consume().type != TokenType::TOKEN_IN) return nullptr; // TODO: Exception handling
+
+    root->setIterable(parseExprStatement(stream));
+    if (stream.isAtEnd() || stream.consume().type != TokenType::COLON) return nullptr; // TODO: Exception handling
+
+    if (stream.consume().type != TokenType::NEWLINE) return nullptr; // TODO: add error
+
+    root->setBody(std::move(parseCodeBlock(stream)));
+    
+    return root;
+}
+
+/*
+A return statement is in the form:
+TOKEN_RETURN (ExprStatement)
+*/
+std::unique_ptr<ReturnASTNode> parseReturn(TokenStream& stream) {
+    if (stream.isAtEnd()) throw std::runtime_error("Parser.cpp parseReturn() called on empty stream");
+    Location loc = stream.consume().location;
+
+    if (stream.isAtEnd() || stream.peek().type == TokenType::NEWLINE) {
+        return std::make_unique<ReturnASTNode>(nullptr, loc);
+    }
+
+    return std::make_unique<ReturnASTNode>(parseExprStatement(stream), loc);
+}
+
+/*
+A break statement is in the form:
+TOKEN_BREAK
+*/
+std::unique_ptr<BreakASTNode> parseBreak(TokenStream& stream) {
+    if (stream.isAtEnd()) throw std::runtime_error("Parser.cpp parseBreak() called on empty stream");
+    Location loc = stream.consume().location;
+
+    return std::make_unique<BreakASTNode>(loc);
 }
 
 /***

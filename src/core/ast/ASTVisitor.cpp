@@ -53,6 +53,12 @@ void ASTVisitor::visit(const LoopASTNode& node) {
     node.getBody()->accept(*this);
 }
 
+void ASTVisitor::visit(const ForEachASTNode& node) {
+    node.getVariable()->accept(*this);
+    node.getIterable()->accept(*this);
+    node.getBody()->accept(*this);
+}
+
 void ASTVisitor::visit(const ConditionalASTNode& node) {
     node.getCondition()->accept(*this);
     node.getBody()->accept(*this);
@@ -60,7 +66,7 @@ void ASTVisitor::visit(const ConditionalASTNode& node) {
 }
 
 void ASTVisitor::visit(const ReturnASTNode& node) {
-    node.getValue()->accept(*this);
+    if (node.getValue()) node.getValue()->accept(*this);
 }
 
 void ASTVisitor::visit(const BreakASTNode& node) {

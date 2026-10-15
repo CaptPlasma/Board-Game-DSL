@@ -150,7 +150,40 @@ void EqualityASTVisitor::visit(const CallExprASTNode& node) {
 }
 
 void EqualityASTVisitor::visit(const OptionASTNode& node) {}
-void EqualityASTVisitor::visit(const LoopASTNode& node) {}
+void EqualityASTVisitor::visit(const LoopASTNode& node) {
+    if (const LoopASTNode* rhs = dynamic_cast<const LoopASTNode*>(&target)) {
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+            is_equal = (*node.getCondition() == *rhs->getCondition())
+                && (*node.getBody() == *rhs->getBody());
+        }
+        else {
+            is_equal = false;
+        }
+    }
+    else {
+        is_equal = false;
+    }
+}
+
+void EqualityASTVisitor::visit(const ForEachASTNode& node) {
+    if (const ForEachASTNode* rhs = dynamic_cast<const ForEachASTNode*>(&target)) {
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+            is_equal = (*node.getVariable() == *rhs->getVariable())
+                && (*node.getIterable() == *rhs->getIterable())
+                && (*node.getBody() == *rhs->getBody());
+        }
+        else {
+            is_equal = false;
+        }
+    }
+    else {
+        is_equal = false;
+    }
+}
 
 void EqualityASTVisitor::visit(const ConditionalASTNode& node) {
     if (const ConditionalASTNode* rhs = dynamic_cast<const ConditionalASTNode*>(&target)) {
@@ -175,7 +208,10 @@ void EqualityASTVisitor::visit(const ReturnASTNode& node) {
         if (node.getLocation().line == rhs->getLocation().line
             && node.getLocation().column == rhs->getLocation().column
         ) {
-            is_equal = true;
+            const ExprASTNode* lhs_value = node.getValue();
+            const ExprASTNode* rhs_value = rhs->getValue();
+            is_equal = (lhs_value == nullptr && rhs_value == nullptr) 
+                || (lhs_value != nullptr && rhs_value != nullptr && *lhs_value == *rhs_value);
         }
         else {
             is_equal = false;
