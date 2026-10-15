@@ -43,7 +43,9 @@ enum class TokenType {
     // sugar
     KW_SET, KW_TO,
     
-    TOKEN_EOF, TOKEN_ERROR
+    TOKEN_EOF, TOKEN_ERROR,
+
+    OPTIONS
 };
 
 struct Location {
