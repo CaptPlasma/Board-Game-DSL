@@ -333,6 +333,21 @@ void StaticChecker::visit(const LoopASTNode& node) {
 
 }
 
+void StaticChecker::visit(const ForEachASTNode& node) {
+    ValueType iterable = typeOf(*node.getIterable());
+    if (!isA(iterable, ValueType::Array)) {
+        report(std::string("foreach can only loop over an array, not a ") + typeName(iterable), *node.getIterable());
+    }
+
+    symbols.pushScope();
+    symbols.declare(node.getVariable()->getName(), ValueType::Unknown);
+    loopDepth++;
+    visit(*node.getBody());
+    loopDepth--;
+    symbols.popScope();
+    result = ValueType::Void;
+}
+
 void StaticChecker::visit(const ConditionalASTNode& node) {
     ValueType cond = typeOf(*node.getCondition());
     if (!isA(cond, ValueType::Bool)) {
