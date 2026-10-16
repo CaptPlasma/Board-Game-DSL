@@ -31,19 +31,35 @@
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
     font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
-    display: flex;
   }
+
+  /* ---------- top tab bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    height: 48px; display: flex; align-items: center; gap: 4px;
+    padding: 0 16px; background: var(--sidebar); border-bottom: 1px solid var(--border);
+  }
+  .topbar .brand { font-weight: 600; margin-right: 20px; }
+  .topbar .tab {
+    padding: 6px 14px; border-radius: 6px; color: var(--text);
+    text-decoration: none; font-size: 15px;
+  }
+  .topbar .tab:hover { background: var(--border); }
+  .topbar .tab.active { background: var(--border); font-weight: 600; }
+
+  .layout { display: flex; }
 
   /* ---------- sidebar ---------- */
   nav {
     position: sticky;
-    top: 0;
-    height: 100vh;
+    top: 48px;
+    height: calc(100vh - 48px);
     width: 240px;
     flex-shrink: 0;
     overflow-y: auto;
@@ -51,11 +67,11 @@
     background: var(--sidebar);
     border-right: 1px solid var(--border);
   }
-  nav h2 { font-size: 15px; margin: 0 0 16px; }
   nav h3 {
     font-size: 12px; text-transform: uppercase; letter-spacing: .05em;
     color: var(--muted); margin: 20px 0 6px;
   }
+  nav h3:first-child { margin-top: 0; }
   nav a {
     display: block; padding: 3px 8px; border-radius: 6px;
     color: var(--text); text-decoration: none; font-size: 14px;
@@ -67,7 +83,7 @@
   h1 { font-size: 30px; margin-top: 0; }
   h2 { font-size: 23px; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 48px; }
   h3 { font-size: 18px; margin-top: 32px; }
-  h2, h3 { scroll-margin-top: 16px; }
+  h2, h3, .entry { scroll-margin-top: 64px; }
   a { color: var(--accent); }
 
   code {
@@ -99,7 +115,7 @@
   }
 
   @media (max-width: 760px) {
-    body { display: block; }
+    .layout { display: block; }
     nav { position: static; width: auto; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
     main { padding: 24px 16px 80px; }
   }
@@ -107,9 +123,18 @@
 </head>
 <body>
 
-<nav>
-  <h2>Board Game DSL</h2>
+<header class="topbar">
+  <span class="brand">Board Game DSL</span>
+  <a class="tab" data-tab="manual" href="#manual">Manual</a>
+  <a class="tab" data-tab="api" href="#api">Scripting API</a>
+</header>
 
+<!-- =========================================================== -->
+<!-- MANUAL                                                      -->
+<!-- =========================================================== -->
+<div class="layout" data-panel="manual">
+
+<nav>
   <h3>Getting started</h3>
   <a href="#overview">Overview</a>
   <a href="#example">Example program</a>
@@ -121,33 +146,22 @@
   <a href="#numbers">Numbers</a>
   <a href="#strings">Strings</a>
   <a href="#booleans">Booleans</a>
+  <a href="#none">None</a>
   <a href="#indentation">Indentation</a>
 
   <h3>Operators</h3>
-  <a href="#precedence">Operator Precedence</a>
-  <a href="#special">Special Operators</a>
-  <a href="#arithmetic">Arithmetic Operators</a>
-  <a href="#comparison">Comparison Operators</a>
-  <a href="#logical">Logical/Boolean Operators</a>
-  <a href="#assignment">Assignment Operator</a>
+  <a href="#precedence">Operator precedence</a>
+  <a href="#special">Special operators</a>
+  <a href="#arithmetic">Arithmetic operators</a>
+  <a href="#comparison">Comparison operators</a>
+  <a href="#logical">Logical/Boolean operators</a>
+  <a href="#assignment">Assignment operator</a>
 
   <h3>Control flow</h3>
-  <a href="#if">Conditional statements</a>
+  <a href="#if">Conditionals</a>
   <a href="#loops">Loops</a>
+  <a href="#options">Player choices</a>
   <a href="#functions">Functions</a>
-
-  <h3>Game objects</h3>
-  <a href="#settings">settings</a>
-  <a href="#board">board</a>
-  <a href="#tile">tile</a>
-  <a href="#tiles">tiles</a>
-  <a href="#current-player">current_player</a>
-  <a href="#gameloop">gameloop</a>
-
-  <h3>Built-in functions</h3>
-  <a href="#advance">advance</a>
-  <a href="#random">random</a>
-  <a href="#win">win</a>
 
   <h3>Appendix</h3>
   <a href="#errors">Errors</a>
@@ -155,21 +169,20 @@
 
 <main>
 
-<h1>Board Game DSL Reference</h1>
+<h1>Manual</h1>
 
-<!--  <p class="provisional">
-  Sections marked <span class="badge">provisional</span> describe features the parser and
+<p class="provisional">
+  Sections marked <span class="badge">To be implemented</span> describe features the parser and
   interpreter have not finalized. They may change.
-</p> -->
+</p>
 
 <!-- ====================================================== -->
 <h2 id="overview">Overview</h2>
-<p>
-  The Board Game DSL is a small language for describing turn-based board games such as
-  Snakes and Ladders or Monopoly. A program configures the game (players, board, tiles)
-  and defines what happens each turn. The syntax is modelled on Python: blocks are
-  defined by indentation, and game objects are accessed with dot notation.
-</p>
+<p>The Board Game DSL is a domain-specific language for creating roll-and-move board games,
+in which players move pieces along a single track, such as Snakes and Ladders and Monopoly.</p>
+<p>Its syntax is modelled on Python: code blocks are defined by line breaks and indentation,
+and game objects are accessed with dot notation.</p>
+<p>The DSL is implemented in C++.</p>
 
 <h2 id="example">Example program</h2>
 <p>A complete 4×4 Snakes and Ladders game:</p>
@@ -203,32 +216,40 @@ gameloop = func():
   <pre><code>// comment text</code></pre>
   <p>
     A comment starts with <code>//</code> and runs to the end of the line. It can appear
-    on its own line or after code. Comments are ignored entirely, including for
-    indentation: a comment line may be indented differently from the code around it.
+    on its own line or after a line of code. Comments are purely cosmetic and will be ignored entirely by the interpreter.
   </p>
   <div class="label">Example</div>
-  <pre><code>x = 10 / 2   // half of ten</code></pre>
+  <pre><code>// below this is an example
+x = 10 / 2   // half of ten</code></pre>
 </div>
 
 <div class="entry" id="identifiers">
-  <h3>Identifiers</h3>
+  <h3>Identifiers (names)</h3>
   <p>
-    An identifier is a name for a variable, property, or function. 
-    <br><br>
-    Identifiers do NOT start with a number digit and contains NONE of the following:
+    An identifier is a name, chosen to be refered to later,
+    such as a variable, a property, or a function. For example, in
+    <code>coins = 5</code>, the name is <code>coins</code>.
   </p>
+  <p>A name can use letters, digits, and underscores (<code>_</code>), with two rules:</p>
   <ul>
-    <li>whitespace (i.e., space, tab, line break)</li>
-    <li>quotes: <code>"</code> <code>'</code></li>
-    <li>punctuation: <code>( ) { } [ ] : . ,</code></li>
-    <li>operators: <code>+ - * / % = ! &lt; &gt; &amp; |</code></li>
+    <li>It cannot start with a digit: <code>player2</code> works, <code>2player</code> does not.</li>
+    <li>It cannot be a <a href="#keywords">reserved keyword</a>, e.g., <code>if</code> or <code>while</code>.</li>
   </ul>
-  <p>Identifiers are case-sensitive, and a keyword CANNOT be used as an identifier.</p>
+  <p>
+    Spaces are not allowed, so use an underscore to join words:
+    <code>num_tiles</code>, not <code>num tiles</code>.
+  </p>
+  <p>
+    Identifiers are case-sensitive, so <code>coins</code> and
+    <code>Coins</code> are two separate names.
+  </p>
   <div class="label">Example</div>
   <pre><code>current_player     // valid
 num_tiles          // valid
 player2            // valid
-2player            // error: starts with a digit</code></pre>
+2player            // error: starts with a digit
+num tiles          // error: contains a space
+if                 // error: if is a keyword</code></pre>
 </div>
 
 <div class="entry" id="keywords">
@@ -237,10 +258,11 @@ player2            // valid
   <table>
     <tr><th>Category</th><th>Keywords</th></tr>
     <tr><td>Control flow</td><td><code>if</code> <code>else</code> <code>while</code> <code>foreach</code> <code>in</code> <code>break</code> <code>continue</code> <code>return</code></td></tr>
+    <tr><td>Player choices</td><td><code>options</code></td></tr>
     <tr><td>Functions</td><td><code>func</code></td></tr>
     <tr><td>Logic</td><td><code>and</code> <code>or</code> <code>not</code></td></tr>
-    <tr><td>Boolean Literals</td><td><code>True</code> <code>False</code></td></tr>
-    <tr><td>Reserved for future use</td><td><code>set</code> <code>to</code></td></tr>
+    <tr><td>Boolean literals</td><td><code>True</code> <code>False</code></td></tr>
+    <tr><td>Syntactic sugar</td><td><code>set</code> <code>to</code></td></tr>
   </table>
 </div>
 
@@ -248,24 +270,42 @@ player2            // valid
   <h3>Numbers</h3>
   <p>
     A number is a sequence of digits, optionally followed by a decimal point and more
-    digits. Negative numbers are written
-    with the minus operator (<code>-5</code>).
+    digits. Negative numbers are written with the minus operator (<code>-5</code>).
   </p>
   <div class="label">Example</div>
-  <pre><code>16 <br >3.14 <br>-5</code></pre>
+  <pre><code>16
+3.14
+-5</code></pre>
+  <div class="label">Notes</div>
+  <p>
+    A minus sign that makes a number negative can currently only appear at the start of an
+    expression or right after an opening parenthesis. Anywhere else, wrap the negative number
+    in parentheses.
+  </p>
+  <pre><code>x = (-5)       // valid
+y = 4 + (-5)   // valid
+x = -5         // error: write (-5) instead</code></pre>
 </div>
 
+<!-- Todo: string interpolation -->
 <div class="entry" id="strings">
   <h3>Strings</h3>
   <p>
     A string is text enclosed in double quotes <code>"</code>. It must open and close on the same line.
-    There are no escape sequences (for now).
+    Escape sequences are not allowed for now.
+  </p>
+  <p>
+    Strings can be joined with <code>+</code>. If either side of <code>+</code> is a string,
+    the other side is turned into text and the two are joined, so <code>"" + value</code>
+    turns any value into a string.
   </p>
   <div class="label">Example</div>
-  <pre><code>settings.title = "4x4 Snakes and Ladders"</code></pre>
+  <pre><code>settings.title = "4x4 Snakes and Ladders"
+message = "Rolled " + 4          // message is "Rolled 4"
+print("Coins: " + coins)         // prints Coins: followed by the value of coins</code></pre>
   <div class="label">Notes</div>
   <p>
-    Only straight quotes (<code>"</code>) are valid. Be aware of curly quotes (<code>“ ”</code>),
+    Only straight quotes (<code>"</code>) are valid. Curly quotes (<code>“ ”</code>),
     which word processors insert automatically, are not recognized.
   </p>
 </div>
@@ -274,48 +314,76 @@ player2            // valid
   <h3>Booleans</h3>
   <p>
     The boolean values are <code>True</code> and <code>False</code>.
-    They are the opposite of each others.
-    <div class="label">Example</div>
-    <pre><code>not False == True // evaluates to True because the opposite of False is True</code></pre>
+    They are the opposite of each other.
   </p>
+  <p>
+    Conditions in <code>if</code> and <code>while</code>, and the operands of
+    <code>and</code>, <code>or</code>, and <code>not</code>, must be exactly
+    <code>True</code> or <code>False</code>. Other values are not treated as true or false:
+    <code>if 5:</code> is an error.
+  </p>
+  <div class="label">Example</div>
+  <pre><code>not False == True   // evaluates to True because the opposite of False is True</code></pre>
+</div>
+
+<div class="entry" id="none">
+  <h3>None</h3>
+  <p>
+    <code>None</code> is a value that means "nothing". <code>none</code> means the same thing.
+    A function that does not <code>return</code> a value gives back <code>none</code>, and
+    setting an event property such as <a href="#tile"><code>on_land</code></a> to <code>none</code>
+    removes the event.
+  </p>
+  <div class="label">Example</div>
+  <pre><code>tiles[6].on_land = none   // landing on tile 6 does nothing again</code></pre>
 </div>
 
 <div class="entry" id="indentation">
   <h3>Indentation</h3>
   <p>
     Blocks are defined by indentation. A line ending in <code>:</code> starts a block,
-    and the following lines must be indented further than it. The block ends at the
-    first line indented back to an earlier level.
+    in which the following lines must be indented further than it. The block ends at the
+    first line where it is indented back to an earlier level.
   </p>
   <ul>
     <li>Any consistent number of spaces works. A tab counts as 4 spaces.</li>
     <li>When a block ends, the new line must return exactly to an earlier indentation level.</li>
-    <li>Blank lines and comment-only lines are ignored.</li>
+    <li>
+      Inside parentheses <code>( )</code> or square brackets <code>[ ]</code>, line breaks and
+      indentation are ignored, so a long expression or argument list can span several lines.
+    </li>
   </ul>
   <div class="label">Example</div>
-  <pre><code>gameloop = func():
-  advance(random(6))                       // inside gameloop
-  if current_player.location == tiles[16]:
-    win()                                  // inside the if
-board.num_tiles = 16                       // back at top level</code></pre>
+  <pre><code>add2numbers = func(a, b):
+  c = a + b                  // inside the function block
+  return c                   // inside the function block
+if coins >= 10:
+    coins = coins - 10       // inside the if (each block can use its own indent)
+score = 0                    // back at top level</code></pre>
 </div>
 
 <!-- ====================================================== -->
 <h2>Operators</h2>
 
-<!-- TODO: separate this, add keywords-->
 <div class="entry" id="precedence">
-  <h3>Operator Precedence</h3>
+  <h3>Operator precedence</h3>
+  <p>Operators higher in the table are evaluated first.</p>
   <table>
     <tr><th>Precedence</th><th>Operators</th><th>Associativity</th></tr>
     <tr><td>Special operators</td><td><code>a()</code> <code>a[]</code> <code>a.b</code></td><td>Left to right</td></tr>
-    <tr><td>Logical not</td><td><code>!a</code></td><td>Right to left</td></tr>
-    <tr><td>Arithmetic operators</td><td><code>*</code>,<code>/</code>,<code>%</code>,<code>+</code>,<code>-</code></td><td>Multiplication, Division, and Modulo first, then Left to Right</td></tr>
-    <tr><td>Comparison operators</td><td><code>==</code>,<code>!=</code>,<code><</code>,<code><=</code>,<code>></code>,<code>>=</code></td><td>Left to Right</td></tr>
-    <tr><td>Logical and operator</td><td><code>and</code></td><td>Left to Right</td></tr>
-    <tr><td>Logical or operator</td><td><code>or</code></td><td>Left to Right</td></tr>
-    <tr><td>Assignment operator</td><td><code>=</code></td><td>Right to Left</td></tr>
+    <tr><td>Unary operators</td><td><code>!a</code> <code>not a</code> <code>-a</code> <code>+a</code></td><td>Right to left</td></tr>
+    <tr><td>Multiplicative operators</td><td><code>*</code> <code>/</code> <code>%</code></td><td>Left to right</td></tr>
+    <tr><td>Additive operators</td><td><code>+</code> <code>-</code></td><td>Left to right</td></tr>
+    <tr><td>Comparison operators</td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td>Left to right</td></tr>
+    <tr><td>Logical and</td><td><code>&amp;&amp;</code> <code>and</code></td><td>Left to right</td></tr>
+    <tr><td>Logical or</td><td><code>||</code> <code>or</code></td><td>Left to right</td></tr>
+    <tr><td>Assignment operator</td><td><code>=</code></td><td>Cannot be chained</td></tr>
   </table>
+  <p>
+    Unary operators can currently only appear at the start of an expression or right after an
+    opening parenthesis. Write <code>a and (not b)</code> instead of <code>a and not b</code>,
+    and <code>x = (-5)</code> instead of <code>x = -5</code>.
+  </p>
 </div>
 
 <div class="entry" id="special">
@@ -328,18 +396,21 @@ board.num_tiles = 16                       // back at top level</code></pre>
   <div class="label">Property access <code>.</code></div>
   <p>
     The dot reads or assigns a named property of an object. The name on the left is the
-    object, and the name on the right is the property.
+    object, and the name on the right is the property. Assigning to a property that does
+    not exist yet creates it; reading a property that does not exist is an error.
   </p>
-  <pre><code>current_player.location = tiles[7]   // set the current player's location to tile 7 
-board.num_tiles = 16                 // set the number of tiles on the board to 16</code></pre>
+  <pre><code>current_player.location = tiles[7]   // set the current player's location to tile 7
+board.num_tiles = 16                 // set the number of tiles on the board to 16
+current_player.coins = 0             // creates a new property called coins</code></pre>
 
-  <div class="label">Index access<code>[ ]</code></div>
+  <div class="label">Index access <code>[ ]</code></div>
   <p>
-    Square brackets select one element of a collection by its position. The number
-    inside the brackets is the position, and indexing starts at 1.
+    Square brackets select one element of a collection by its position. The position
+    must be a whole number, and indexing starts at 1. A position outside the collection
+    is an error.
   </p>
   <pre><code>tiles[1]                             // the first tile on the board
-tiles[16].next_tile = 1              // after tile 16, the next tile is tile 1</code></pre>
+tiles[16].next_tile = 1              // set the next tile after tile 16 to be 1</code></pre>
 
   <div class="label">Call and grouping <code>( )</code></div>
   <p>
@@ -355,47 +426,78 @@ total = (a + b) * 2                // adds a and b first, then doubles the resul
 <div class="entry" id="arithmetic">
   <h3>Arithmetic operators</h3>
   <table>
-    <tr><th>Operators</th><th>Description</th><th>Example</th></tr>
-    <tr><td><code>+</code></td><td>Addition</td><td><code>-5 + 4 // returns -1</code></td></tr>
-    <tr><td><code>-</code></td><td>Subtraction</td><td><code>-5 - 4 // returns -9</code></td></tr>
-    <tr><td><code>*</code></td><td>Multiplication</td><td><code>-5 * 4 // returns -20</code></td></tr>
-    <tr><td><code>/</code></td><td>Division</td><td><code>-5 / 4 // returns -1.25</code></td></tr>
-    <tr><td><code>%</code></td><td>Modulo or Remainder</td><td><code>-5 % 4 // returns 3</code></td></tr>
+    <tr><th>Operator</th><th>Description</th><th>Example</th></tr>
+    <tr><td><code>+</code></td><td>Addition, or joining strings</td><td><code>-5 + 4   // returns -1</code></td></tr>
+    <tr><td><code>-</code></td><td>Subtraction</td><td><code>-5 - 4   // returns -9</code></td></tr>
+    <tr><td><code>*</code></td><td>Multiplication</td><td><code>-5 * 4   // returns -20</code></td></tr>
+    <tr><td><code>/</code></td><td>Division</td><td><code>-5 / 4   // returns -1.25</code></td></tr>
+    <tr><td><code>%</code></td><td>Modulo (remainder)</td><td><code>-5 % 4   // returns -1</code></td></tr>
   </table>
   <p>
-    Arithmetic operators can only be used to compare numbers. <br>
-    Combining arithmetic and assignment operators (<code>+=</code>, <code>-=</code>, ...) are not supported (for now).
+    <code>-</code>, <code>*</code>, <code>/</code>, and <code>%</code> can only be used on numbers.
+    <code>+</code> also works with strings: if either side is a string, the two sides are
+    joined as text (see <a href="#strings">Strings</a>).
+  </p>
+  <p>
+    The result of <code>%</code> has the same sign as the number on the left.
+    Dividing by zero, or taking a remainder by zero, is an error.
+  </p>
+  <p>
+    Compound assignment operators (<code>+=</code>, <code>-=</code>, ...) are not supported (for now).
   </p>
 </div>
 
 <div class="entry" id="comparison">
   <h3>Comparison operators</h3>
   <table>
-    <tr><th>Operators</th><th>Description</th><th>Example</th></tr>
-    <tr><td><code>==</code></td><td>Is equal to</td><td><code>-5 == 4 // returns False</code></td></tr>
-    <tr><td><code>!=</code></td><td>Is not equal to</td><td><code>-5 != 4 // returns True</code></td></tr>
-    <tr><td><code><</code></td><td>Is lesser than</td><td><code>-5 < 4 // returns True</code></td></tr>
-    <tr><td><code><=</code></td><td>Is lesser than or equal to</td><td><code>4 <= 4 // returns True</code></td></tr>
-    <tr><td><code>></code></td><td>Is greater than</td><td><code>-5 > 4 // returns False</code></td></tr>
-    <tr><td><code>>=</code></td><td>Is greater than or equal to</td><td><code>4 >= 4 // returns True</code></td></tr>
+    <tr><th>Operator</th><th>Description</th><th>Example</th></tr>
+    <tr><td><code>==</code></td><td>Is equal to</td><td><code>-5 == 4   // returns False</code></td></tr>
+    <tr><td><code>!=</code></td><td>Is not equal to</td><td><code>-5 != 4   // returns True</code></td></tr>
+    <tr><td><code>&lt;</code></td><td>Is less than</td><td><code>-5 &lt; 4   // returns True</code></td></tr>
+    <tr><td><code>&lt;=</code></td><td>Is less than or equal to</td><td><code>4 &lt;= 4   // returns True</code></td></tr>
+    <tr><td><code>&gt;</code></td><td>Is greater than</td><td><code>-5 &gt; 4   // returns False</code></td></tr>
+    <tr><td><code>&gt;=</code></td><td>Is greater than or equal to</td><td><code>4 &gt;= 4   // returns True</code></td></tr>
   </table>
   <p>
-    Other than numbers, it is also possible to compare string with equal operation. This comparison is case-sensitive
-    <pre><code>"Apple" == "Banana" // returns False <br>"Banana" == "Banana" // returns True</code></pre>
+    <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, and <code>&gt;=</code> can only be used on numbers.
   </p>
+  <p>
+    <code>==</code> and <code>!=</code> work on any two values. Values of different types are
+    never equal, so <code>4 == "4"</code> is <code>False</code>. String comparison is
+    case-sensitive. Game objects, such as tiles, are equal only if they are the same object.
+  </p>
+  <pre><code>"Apple" == "Banana"    // returns False
+"Banana" == "Banana"   // returns True
+"Banana" == "banana"   // returns False
+4 == "4"               // returns False
+tiles[3] == tiles[3]   // returns True</code></pre>
 </div>
 
 <div class="entry" id="logical">
   <h3>Logical/Boolean operators</h3>
   <table>
-    <tr><th>Operators</th><th>Description</th><th>Example</th></tr>
-    <tr><td><code>&&</code> / <code>and</code></td><td>And, conjunction</td><td><code>True and False // returns False</code></td></tr>
-    <tr><td><code>||</code> / <code>or</code></td><td>Or, disjunction</td><td><code>True or False // returns True</code></td></tr>
-    <tr><td><code>!</code> / <code>not</code></td><td>Not, negatiion</td><td><code>not False // returns True</code></td></tr>
+    <tr><th>Operator</th><th>Description</th><th>Example</th></tr>
+    <tr><td><code>&amp;&amp;</code> / <code>and</code></td><td>And, conjunction</td><td><code>True and False   // returns False</code></td></tr>
+    <tr><td><code>||</code> / <code>or</code></td><td>Or, disjunction</td><td><code>True or False   // returns True</code></td></tr>
+    <tr><td><code>!</code> / <code>not</code></td><td>Not, negation</td><td><code>not False   // returns True</code></td></tr>
   </table>
   <p>
     The word and symbol forms of the logical/boolean operators are interchangeable.
+    Both sides must be <code>True</code> or <code>False</code>.
   </p>
+  <p>
+    <code>and</code> and <code>or</code> only evaluate their right side when they need to.
+    If the left side of <code>and</code> is <code>False</code>, or the left side of
+    <code>or</code> is <code>True</code>, the right side is skipped.
+  </p>
+  <p>
+    <code>not</code> (or <code>!</code>) can currently only appear at the start of an expression
+    or right after an opening parenthesis. In the middle of an expression, wrap it in parentheses.
+  </p>
+  <pre><code>True and (!False)       // valid, returns True
+True and (not False)    // valid, returns True
+True and not False      // error: write (not False) instead
+True and !False         // error: write (!False) instead</code></pre>
 </div>
 
 <div class="entry" id="assignment">
@@ -403,12 +505,17 @@ total = (a + b) * 2                // adds a and b first, then doubles the resul
   <div class="label">Syntax</div>
   <pre><code>target = expression</code></pre>
   <p>Stores the value of <em>expression</em> in <em>target</em>, which can be a variable, a property, or an indexed element.</p>
+  <p>
+    Assignments cannot be chained: <code>a = b = 1</code> is not supported. Assign each
+    target on its own line instead.
+  </p>
   <div class="label">Example</div>
-  <pre><code>board.num_tiles = 16
-current_player.location = tiles[7]</code></pre>
+  <pre><code>coins = 16
+total = coins + 2   // total is now 18</code></pre>
 </div>
 
-<h2>Conditionals, Loops, and Functions</h2>
+<!-- ====================================================== -->
+<h2>Control Flow</h2>
 
 <div class="entry" id="if">
   <h3>Conditionals</h3>
@@ -424,15 +531,28 @@ else:
     without it, nothing happens when the condition is <code>False</code>.
   </p>
   <p>
-    The condition is usually a comparison, such as <code>==</code> or <code>&lt;</code>,
-    and several conditions can be combined with <code>and</code>, <code>or</code>, and
-    <code>not</code>. Both statement blocks must be indented further than the <code>if</code> line.
+    The condition must be <code>True</code> or <code>False</code>. It is usually a comparison,
+    such as <code>==</code> or <code>&lt;</code>, and several conditions can be combined with
+    <code>and</code>, <code>or</code>, and <code>not</code>. Both statement blocks must be
+    indented further than the <code>if</code> line.
+  </p>
+  <p>
+    There is no <code>elif</code> or <code>else if</code>. To check another condition,
+    put an <code>if</code> inside the <code>else</code> block.
   </p>
   <div class="label">Example</div>
-  <pre><code>if current_player.location == tiles[16]:   // the player has reached the last tile
-  win()                                     // end the game with this player as the winner
+  <pre><code>if coins >= 10:          // the player can afford it
+  coins = coins - 10     // pay 10 coins
 else:
-  advance(random(6))                        // otherwise, roll and keep moving</code></pre>
+  coins = coins + 1      // otherwise, earn 1 coin</code></pre>
+  <div class="label">Example: checking several conditions</div>
+  <pre><code>if score >= 100:
+  rank = "Gold"
+else:
+  if score >= 50:        // the second check goes inside the else block
+    rank = "Silver"
+  else:
+    rank = "Bronze"</code></pre>
 </div>
 
 <div class="entry" id="loops">
@@ -449,20 +569,59 @@ foreach name in collection:
     <code>False</code> from the start, the block never runs.
   </p>
   <p>
-    A <code>foreach</code> loop runs its block once for every element of a
-<a href="#tiles">collection</a>.
-    On each pass, the name after <code>foreach</code> refers to the current element.
+    <span class="badge">provisional</span> A <code>foreach</code> loop runs its block once
+    for every element of a <a href="#tiles">collection</a>. On each pass, the name after
+    <code>foreach</code> refers to the current element. <code>foreach</code> is not
+    supported by the interpreter yet.
   </p>
-  <p><code>break</code> exits the loop; <code>continue</code> skips to the next iteration.</p>
+  <p>
+    <code>break</code> exits the loop immediately. Using <code>break</code> outside a loop is
+    an error. <code>continue</code> is a reserved keyword but is not supported yet.
+  </p>
   <div class="label">Example</div>
-  <pre><code>while current_player.location != tiles[16]:   // repeat until the player reaches tile 16
-  advance(1)                                   // move forward one tile at a time
+  <pre><code>count = 1
+while count &lt;= 3:                             // repeat while count is 3 or less
+  count = count + 1                            // runs 3 times; count ends at 4
 
 foreach tile in tiles:                         // go through every tile on the board
-  if tile == tiles[6]:                         // skip tile 6
-    continue
   if tile == current_player.location:          // stop once the player's tile is found
     break</code></pre>
+</div>
+
+<div class="entry" id="options">
+  <h3>Player choices</h3>
+  <div class="label">Syntax</div>
+  <pre><code>options player, "prompt":
+  "choice":
+    statements
+  "choice":
+    statements</code></pre>
+  <p>
+    An <code>options</code> statement asks a player to choose between several actions.
+    It shows <em>prompt</em>, followed by a numbered menu with one entry for each choice.
+    When the player picks a choice, the statements under that choice run, and then the
+    program continues after the whole <code>options</code> block.
+  </p>
+  <ul>
+    <li><em>player</em> is the player who makes the choice, usually <a href="#current-player"><code>current_player</code></a>.</li>
+    <li><em>prompt</em> is a string shown above the menu.</li>
+    <li>Each choice is a string, which is the menu entry's label, followed by <code>:</code> and an indented block.</li>
+    <li>There must be at least one choice.</li>
+  </ul>
+  <div class="label">Example</div>
+  <pre><code>gameloop = func():
+  options current_player, "What would you like to do?":
+    "Roll":                               // menu entry 1
+      advance(random(6))
+    "Win":                                // menu entry 2
+      win()
+  if current_player.location == tiles[16]:  // runs after the chosen block
+    win()</code></pre>
+  <div class="label">Notes</div>
+  <p>
+    <span class="badge">provisional</span> The interpreter currently ignores <em>player</em>
+    and shows the menu as numbered text. Whoever is at the keyboard types the number of their choice.
+  </p>
 </div>
 
 <div class="entry" id="functions">
@@ -478,15 +637,35 @@ foreach tile in tiles:                         // go through every tile on the b
   <p>
     The parameters are names, separated by commas, for the values the function receives
     when it is called. A function with no parameters is written with empty parentheses,
-    <code>func()</code>. The statements in the body must be indented further than the
+    <code>func()</code>. A call must pass exactly as many arguments as the function has
+    parameters. The statements in the body must be indented further than the
     <code>func</code> line, and the function ends at the first line indented back out.
   </p>
   <p>
     A function is a value, just like a number or a string, so it can be assigned. It is
-    most often assigned to an event property, such as <code>on_land</code>, or to
-    <code>gameloop</code>, so that the game runs it at the right moment. It can also be
+    most often assigned to an event property, such as <a href="#tile"><code>on_land</code></a>, or to
+    <a href="#gameloop"><code>gameloop</code></a>, so that the game runs it at the right moment. It can also be
     stored in a variable and called by name.
   </p>
+  <p>
+    <code>return</code> ends the function and sends a value back to the caller. Without a
+    value, or without a <code>return</code>, the function gives back <a href="#none"><code>none</code></a>.
+    Using <code>return</code> outside a function is an error.
+  </p>
+
+  <div class="label">Scope</div>
+  <p>
+    Parameters, and variables first assigned inside a function, are <strong>local</strong>:
+    they exist only while that call runs. If a variable with the same name already exists
+    outside every function (a <strong>global</strong>), assigning to it inside a function
+    changes the global instead. <code>if</code> and <code>while</code> blocks do not create
+    their own variables; they use the variables of the code around them.
+  </p>
+  <pre><code>score = 0                  // global
+add_points = func(n):      // n is local
+  bonus = 5                // bonus is local; it is gone after the call
+  score = score + n + bonus  // score already exists globally, so the global changes
+add_points(10)             // score is now 15</code></pre>
 
   <div class="label">Example: reacting to an event</div>
   <pre><code>tiles[2].on_land = func():            // when a player lands on tile 2
@@ -515,46 +694,162 @@ advance(roll_two_dice())                   // move by the total of both dice</co
 </div>
 
 <!-- ====================================================== -->
-<h2>Game objects</h2>
+<h2 id="errors">Appendix: Errors</h2>
+<p>
+  Errors stop the program and show a message. Errors specific to a game object or built-in
+  function are listed on that item's page in the <a href="#api">Scripting API</a>.
+</p>
+
+<h3>Errors in the program text</h3>
+<p>These are found before anything runs, and are shown in one of two forms:</p>
+<pre><code>Syntax error at LINE:COLUMN: unexpected 'TEXT'
+Syntax error at LINE:COLUMN: bad indentation</code></pre>
+<table>
+  <tr><th>Problem</th><th>Cause</th><th>Example</th></tr>
+  <tr><td>Name starting with a digit</td><td>A name starts with a digit.</td><td><code>12abc</code></td></tr>
+  <tr><td>Unclosed string</td><td>A string has no closing quote on the same line.</td><td><code>"hello</code></td></tr>
+  <tr><td>Single <code>&amp;</code> or <code>|</code></td><td>A single <code>&amp;</code> or <code>|</code> instead of <code>&amp;&amp;</code> or <code>||</code>.</td><td><code>a &amp; b</code></td></tr>
+  <tr><td>Inconsistent indentation</td><td>A line dedents to a level that was never opened.</td><td>4 spaces, then 2</td></tr>
+</table>
+
+<h3>Errors while running</h3>
+<p>These stop the game when the problem line runs, and are shown as:</p>
+<pre><code>Error: line LINE, column COLUMN: MESSAGE</code></pre>
+<p>Some errors are not tied to one line, such as a missing <code>gameloop</code>, and are shown without a location.</p>
+<table>
+  <tr><th>Problem</th><th>Cause</th><th>Example</th></tr>
+  <tr><td>Unknown variable</td><td>A variable is read before it is assigned.</td><td><code>total = score + 1</code> with no <code>score</code></td></tr>
+  <tr><td>No field</td><td>A property is read before it is assigned.</td><td><code>current_player.coins</code> before setting it</td></tr>
+  <tr><td>Expected a number</td><td>An arithmetic or ordering operator is used on something that is not a number.</td><td><code>"a" * 2</code></td></tr>
+  <tr><td>Expected True or False</td><td>A condition or logical operator is given something that is not a boolean.</td><td><code>if 5:</code></td></tr>
+  <tr><td>Divide by zero</td><td><code>/</code> or <code>%</code> with zero on the right.</td><td><code>10 / 0</code></td></tr>
+  <tr><td>Index out of range</td><td>A position below 1, above the collection's size, or not a whole number.</td><td><code>tiles[0]</code></td></tr>
+  <tr><td>Wrong number of arguments</td><td>A function is called with more or fewer arguments than it takes.</td><td><code>win(1)</code></td></tr>
+  <tr><td>Cannot call</td><td>Something that is not a function is called.</td><td><code>coins()</code></td></tr>
+  <tr><td>Cannot assign</td><td>The left side of <code>=</code> is not a variable, property, or indexed element.</td><td><code>5 = x</code></td></tr>
+  <tr><td>break outside a loop</td><td><code>break</code> is used where there is no loop.</td><td><code>break</code> at top level</td></tr>
+  <tr><td>return outside a function</td><td><code>return</code> is used at top level.</td><td><code>return 5</code> at top level</td></tr>
+  <tr><td>Too many nested calls</td><td>Functions call each other more than 200 levels deep, usually a function calling itself forever.</td><td><code>f = func(): f()</code></td></tr>
+</table>
+
+</main>
+</div>
+
+<!-- =========================================================== -->
+<!-- SCRIPTING API                                               -->
+<!-- =========================================================== -->
+<div class="layout" data-panel="api" hidden>
+
+<nav>
+  <h3>Game objects</h3>
+  <a href="#settings">settings</a>
+  <a href="#board">board</a>
+  <a href="#tile">tile</a>
+  <a href="#tiles">tiles</a>
+  <a href="#default-tile">default_tile</a>
+  <a href="#player">player</a>
+  <a href="#players">players</a>
+  <a href="#current-player">current_player</a>
+  <a href="#default-player">default_player</a>
+  <a href="#gameloop">gameloop</a>
+
+  <h3>Built-in functions</h3>
+  <a href="#advance">advance</a>
+  <a href="#random">random</a>
+  <a href="#win">win</a>
+  <a href="#endturn">endturn</a>
+  <a href="#print">print</a>
+</nav>
+
+<main>
+
+<h1>Scripting API</h1>
+
+<p class="provisional">
+  Sections marked <span class="badge">To be implemented</span> describe features the parser and
+  interpreter have not finalized. They may change.
+</p>
+
+
+<!-- ====================================================== -->
+<h2 id="game-objects">Game objects</h2>
 
 <p>
   Game objects are built-in values that represent the parts of the game. Game objects never need to be created, only
-  used. Each object has properties, which can be accessed with dot notation.
+  used. Each object has properties, which can be accessed with <a href="#special">dot notation</a>.
+  New properties can be added to any object by assigning to them.
 </p>
 
 <div class="entry" id="settings">
   <h3>settings</h3>
   <table>
     <tr><th>Property</th><th>Type</th><th>Description</th></tr>
-    <tr><td><code>title</code></td><td>string</td><td>Name of the game.</td></tr>
-    <tr><td><code>min_players</code></td><td>number</td><td>Minimum number of players.</td></tr>
-    <tr><td><code>max_players</code></td><td>number</td><td>Maximum number of players.</td></tr>
+    <tr><td><code>title</code></td><td>string</td><td>Name of the game, shown when the game starts. Defaults to <code>"Untitled Game"</code>.</td></tr>
+    <tr><td><code>description</code></td><td>string</td><td><span class="badge">To be implemented</span> Short description of the game.</td></tr>
+    <tr><td><code>min_players</code></td><td>number</td><td>Minimum number of players. A whole number, at least 1. Defaults to 1.</td></tr>
+    <tr><td><code>max_players</code></td><td>number</td><td>Maximum number of players. A whole number, at least <code>min_players</code>. Defaults to 4.</td></tr>
   </table>
+  <p>
+    When the game starts, if <code>max_players</code> is greater than <code>min_players</code>,
+    the game asks how many players are playing. Otherwise it uses <code>min_players</code>.
+  </p>
+  <div class="label">Errors</div>
+  <ul>
+    <li><code>min_players</code> or <code>max_players</code> is not a whole number.</li>
+    <li><code>min_players</code> is less than 1, or <code>max_players</code> is less than <code>min_players</code>.</li>
+  </ul>
 </div>
 
 <div class="entry" id="board">
   <h3>board</h3>
   <table>
     <tr><th>Property</th><th>Type</th><th>Description</th></tr>
-    <tr><td><code>num_tiles</code></td><td>number</td><td>Number of tiles on the board.</td></tr>
+    <tr><td><code>num_tiles</code></td><td>number</td><td>Number of tiles on the board. Setting it creates the tiles <code>tiles[1]</code> to <code>tiles[num_tiles]</code>.</td></tr>
   </table>
+  <div class="label">Notes</div>
+  <p>
+    Setting <code>num_tiles</code> replaces every existing tile with a new, empty one. Set
+    <code>num_tiles</code> first, and change tiles only after it; otherwise those changes are lost.
+  </p>
+  <pre><code>board.num_tiles = 16
+tiles[2].on_land = func():          // correct: comes after num_tiles
+  current_player.location = tiles[7]</code></pre>
+  <div class="label">Errors</div>
+  <ul>
+    <li><code>num_tiles</code> is not a whole number of 1 or more.</li>
+    <li><code>num_tiles</code> is never set, so the board has no tiles when the game starts.</li>
+  </ul>
 </div>
 
 <div class="entry" id="tile">
   <h3>tile</h3>
   <p>
-    A tile is one space on the board. Each element of the <code>tiles</code> collection
+    A tile is one space on the board. Each element of the <a href="#tiles"><code>tiles</code></a> collection
     is a tile, and its properties control what happens when a player moves along or
     lands on it.
   </p>
   <table>
     <tr><th>Property</th><th>Type</th><th>Description</th></tr>
     <tr>
+      <td><code>number</code></td>
+      <td>number</td>
+      <td>The tile's position on the board, from 1 to <code>board.num_tiles</code>. Set automatically.</td>
+    </tr>
+    <tr>
       <td><code>on_land</code></td>
       <td>function</td>
       <td>
         Runs when the player finishes a move on this tile. It does not run for tiles the
-        player only passes over. If it is not set, landing on the tile does nothing.
+        player only passes over. If it is not set, or is <a href="#none"><code>none</code></a>,
+        landing on the tile does nothing.
+      </td>
+    </tr>
+    <tr>
+      <td><code>on_pass</code></td>
+      <td>function</td>
+      <td>
+        Runs when the player moves through this tile without stopping on it. If it is not
+        set, or is <a href="#none"><code>none</code></a>, passing the tile does nothing.
       </td>
     </tr>
     <tr>
@@ -562,61 +857,163 @@ advance(roll_two_dice())                   // move by the total of both dice</co
       <td>number</td>
       <td>
         The number of the tile a player moves to after this one. Defaults to the tile
-        numbered one higher.
+        numbered one higher. The last tile has no next tile unless this is set.
       </td>
     </tr>
   </table>
+  <div class="label">Notes</div>
+  <p>
+    <code>on_land</code> only runs for the tile <a href="#advance"><code>advance</code></a> stops on.
+    If <code>on_land</code> moves the player to another tile, as a ladder does, that tile's
+    <code>on_land</code> does not run.
+  </p>
   <div class="label">Example</div>
   <pre><code>tiles[2].on_land = func():                // when the player lands on tile 2
   current_player.location = tiles[7]      // move them up to tile 7 (a ladder)
 
-tiles[16].next_tile = 1                    // after tile 16, continue from tile 1</code></pre>
-</div>
+tiles[5].on_pass = func():                // when the player moves through tile 5
+  print("Passed tile 5")
 
+tiles[16].next_tile = 1                    // after tile 16, continue from tile 1</code></pre>
+  <div class="label">Errors</div>
+  <ul>
+    <li><code>next_tile</code> is not a whole number, or is not the number of a tile on the board.</li>
+  </ul>
+</div>
 
 <div class="entry" id="tiles">
   <h3>tiles</h3>
   <p>
-    <code>tiles</code> is a <strong>collection</strong> of tile: a single value that holds a group
-    of tile-s in order. A collection can be used in two ways. Square brackets select one
-    item by its position, and <code>foreach</code> goes through every item in turn.
-    <code>tiles</code> is currently the only collection in the language.
+    <code>tiles</code> is a <strong>collection</strong> of tiles: a single value that holds a group
+    of tiles in order. A collection can be used in two ways. Square brackets select one
+    item by its position, and <a href="#loops"><code>foreach</code></a> goes through every item in turn.
+    The other collection is <a href="#players"><code>players</code></a>.
   </p>
   <p>
-    The tiles are numbered from <code>tiles[1]</code> to <code>tiles[board.num_tiles]</code>
+    The tiles are numbered from <code>tiles[1]</code> to <code>tiles[board.num_tiles]</code>.
   </p>
   <div class="label">Example</div>
-  <pre><code>tiles[7]                    // the seventh tile on the board
+  <pre><code>tiles[7]                    // the seventh tile on the board</code></pre>
+  <div class="label">Example: every tile <span class="badge">To be implemented</span></div>
+  <pre><code>// needs foreach, which the interpreter does not support yet
+// give the current player 1 coin whenever they land on any tile
+foreach tile in tiles:
+  tile.on_land = func():
+    current_player.coins = current_player.coins + 1</code></pre>
+  <div class="label">Errors</div>
+  <ul>
+    <li>The position is not a whole number, or is outside 1 to <code>board.num_tiles</code>.</li>
+  </ul>
+</div>
 
-// assume identifier current_player.coins has been declared and assigned before
-// add 1 coin for the current player upon landing in tile
+<div class="entry" id="default-tile">
+  <h3>default_tile <span class="badge">To be implemented</span></h3>
+  <p>
+    Not available yet. Planned: settings that apply to every tile that does not set its own
+    value, with a tile's own properties taking priority over <code>default_tile</code>.
+  </p>
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+    <tr>
+      <td><code>on_land</code></td>
+      <td>function</td>
+      <td>Runs when a player lands on any tile without its own <code>on_land</code>. Optional; by default, nothing happens.</td>
+    </tr>
+  </table>
+  <div class="label">Example</div>
+  <pre><code>default_tile.on_land = func():      // every tile gives 1 coin...
+  current_player.coins = current_player.coins + 1
 
-foreach tile in tiles:              
-  tile.on_land = func():    
-    current_player.coins = current_player.coins + 1     </code></pre>
+tiles[6].on_land = func():          // ...except tile 6, which has its own on_land
+  current_player.location = tiles[3]</code></pre>
+</div>
+
+<div class="entry" id="player">
+  <h3>player</h3>
+  <p>
+    One person playing the game. Players are created when the game starts, one for each
+    person playing, and every player starts on <code>tiles[1]</code>.
+  </p>
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>number</code></td><td>number</td><td>The player's number, from 1 to the number of players. Set automatically.</td></tr>
+    <tr><td><code>location</code></td><td>tile</td><td>The tile the player is on. Set it to a tile, such as <code>tiles[3]</code>, not a number.</td></tr>
+  </table>
+  <div class="label">Errors</div>
+  <ul>
+    <li><code>location</code> is set to something that is not a tile, such as <code>3</code>.</li>
+  </ul>
+</div>
+
+<div class="entry" id="players">
+  <h3>players</h3>
+  <p>
+    A <a href="#tiles">collection</a> of every <a href="#player">player</a> in the game, in turn
+    order, from <code>players[1]</code> to the last player. It is empty until the game starts.
+  </p>
+  <div class="label">Example</div>
+  <pre><code>gameloop = func():
+  if players[1].location == tiles[16]:   // check where player 1 is
+    print("Player 1 is on the last tile")</code></pre>
 </div>
 
 <div class="entry" id="current-player">
   <h3>current_player</h3>
-  <p>The player whose turn it is.</p>
+  <p>
+    The <a href="#player">player</a> whose turn it is. It has the same properties as every
+    player. It only exists while the game is running, so it can be used inside
+    <a href="#gameloop"><code>gameloop</code></a> and tile events, but not in top-level code.
+  </p>
   <table>
     <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>number</code></td><td>number</td><td>The player's number.</td></tr>
     <tr><td><code>location</code></td><td>tile</td><td>The tile the player is on.</td></tr>
   </table>
+</div>
+
+<div class="entry" id="default-player">
+  <h3>default_player <span class="badge">To be implemented</span></h3>
+  <p>
+    Not available yet; every player currently starts on <code>tiles[1]</code>. Planned: the
+    starting values given to every player when the game begins.
+  </p>
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>location</code></td><td>tile</td><td>The tile every player starts on. Defaults to <code>tiles[1]</code>.</td></tr>
+  </table>
+  <div class="label">Example</div>
+  <pre><code>default_player.location = tiles[1]   // every player starts on the first tile</code></pre>
 </div>
 
 <div class="entry" id="gameloop">
   <h3>gameloop</h3>
   <p>
-    A function that runs once per turn, for every player. The game will continue to call gameloop until
-    <code>win()</code> is called.
+    A function that runs once per turn, for every player. The game continues to call
+    <code>gameloop</code> until <a href="#win"><code>win()</code></a> is called. Every
+    program must set <code>gameloop</code>.
   </p>
+  <p>
+    To let the player choose what to do on their turn, use an
+    <a href="#options"><code>options</code></a> statement inside <code>gameloop</code>.
+  </p>
+  <div class="label">How a game runs</div>
+  <ol>
+    <li>All top-level code runs, from the first line to the last.</li>
+    <li>The game checks the settings, the board, and <code>gameloop</code>.</li>
+    <li>The title is shown, and the game asks how many players there are if needed.</li>
+    <li>Players take turns in order: <code>current_player</code> is set and <code>gameloop</code>
+      is called. After the last player, it starts again from player 1.</li>
+    <li>The game ends when <code>win()</code> is called.</li>
+  </ol>
   <div class="label">Example</div>
   <pre><code>gameloop = func():
-  coin = random(2) // every player toss a coin
-  if coin == 2:    // a player win if the coin hits tail
-    win()
-</code></pre>
+  coin = random(2)   // every player tosses a coin
+  if coin == 2:      // a player wins if the coin lands on tails
+    win()</code></pre>
+  <div class="label">Errors</div>
+  <ul>
+    <li><code>gameloop</code> is never set, or is not a function.</li>
+  </ul>
 </div>
 
 <!-- ====================================================== -->
@@ -624,31 +1021,103 @@ foreach tile in tiles:
 
 <div class="entry" id="advance">
   <h3>advance(n)</h3>
-  <p>Moves <code>current_player</code> forward <code>n</code> tiles, following each tile's <code>next_tile</code>.</p>
-  <pre><code>advance(2)   // advances player by 2 tiles</code></pre>
+  <p>
+    Moves <code>current_player</code> forward <code>n</code> tiles, one tile at a time,
+    following each tile's <code>next_tile</code>. Tiles moved through trigger their
+    <code>on_pass</code>, and the tile the player stops on triggers its <code>on_land</code>.
+    A message saying where the player moved is shown.
+  </p>
+  <ul>
+    <li>If the player reaches the last tile and it has no <code>next_tile</code>, they stop there and the remaining steps are lost.</li>
+    <li><code>advance(0)</code> does nothing, and does not trigger <code>on_land</code>.</li>
+  </ul>
+  <pre><code>advance(2)   // moves the player forward 2 tiles</code></pre>
+  <div class="label">Errors</div>
+  <ul>
+    <li><code>n</code> is not a whole number, or is negative.</li>
+    <li>It is not given exactly one argument.</li>
+    <li>It is called outside a turn, such as in top-level code.</li>
+  </ul>
 </div>
 
 <div class="entry" id="random">
-  <h3>random(n)</h3>
-  <p>Returns a whole number from 1 to <code>n</code>, inclusive.</p>
-  <pre><code>random(6)   // roll a six-sided die</code></pre>
+  <h3>random(n), random(low, high)</h3>
+  <p>
+    With one argument, returns a whole number from 1 to <code>n</code>, inclusive.
+    With two arguments, returns a whole number from <code>low</code> to <code>high</code>, inclusive.
+  </p>
+  <pre><code>random(6)       // roll a six-sided die: 1 to 6
+random(0, 9)    // a digit from 0 to 9</code></pre>
+  <div class="label">Errors</div>
+  <ul>
+    <li>An argument is not a whole number.</li>
+    <li>The first number is greater than the second, such as <code>random(0)</code> or <code>random(5, 1)</code>.</li>
+    <li>It is given no arguments or more than two.</li>
+  </ul>
 </div>
 
 <div class="entry" id="win">
   <h3>win()</h3>
   <p>Ends the game, with <code>current_player</code> as the winner.</p>
+  <div class="label">Errors</div>
+  <ul>
+    <li>It is given any arguments.</li>
+    <li>It is called outside a turn, such as in top-level code.</li>
+  </ul>
 </div>
 
-<!-- ====================================================== -->
-<h2 id="errors">Appendix: Errors</h2>
-<table>
-  <tr><th>Error</th><th>Cause</th><th>Example</th></tr>
-  <tr><td>Invalid number</td><td>A name starts with a digit.</td><td><code>12abc</code></td></tr>
-  <tr><td>Unterminated string</td><td>A string has no closing quote on the same line.</td><td><code>"hello</code></td></tr>
-  <tr><td>Unexpected character</td><td>A single <code>&amp;</code> or <code>|</code>.</td><td><code>a &amp; b</code></td></tr>
-  <tr><td>Inconsistent indentation</td><td>A line dedents to a level that was never opened.</td><td>4 spaces, then 2</td></tr>
-</table>
+<div class="entry" id="endturn">
+  <h3>endturn()</h3>
+  <p>
+    Ends the current player's turn immediately. The rest of <code>gameloop</code> is skipped,
+    and the next player's turn begins.
+  </p>
+  <pre><code>gameloop = func():
+  roll = random(6)
+  if roll == 1:
+    endturn()          // rolling a 1 skips the turn
+  advance(roll)</code></pre>
+  <div class="label">Errors</div>
+  <ul>
+    <li>It is given any arguments.</li>
+    <li>It is called outside a turn, such as in top-level code.</li>
+  </ul>
+</div>
+
+<div class="entry" id="print">
+  <h3>print(values...)</h3>
+  <p>
+    Shows its arguments on one line, separated by spaces. Any number of arguments can be given,
+    including none, which prints an empty line.
+  </p>
+  <pre><code>print("Rolled", 4)                 // Rolled 4
+print("Player", current_player.number, "is on tile", current_player.location.number)</code></pre>
+</div>
 
 </main>
+</div>
+
+<script>
+  const panels = document.querySelectorAll('[data-panel]');
+  const tabs = document.querySelectorAll('.tab');
+
+  function show(hash) {
+    const id = decodeURIComponent(hash.slice(1)) || 'manual';
+    let panel = document.querySelector('[data-panel="' + id + '"]');
+    let target = null;
+    if (!panel) {                                   // a section id such as #tiles
+      target = document.getElementById(id);
+      panel = target ? target.closest('[data-panel]') : panels[0];
+    }
+    panels.forEach(p => p.hidden = p !== panel);
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === panel.dataset.panel));
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }
+
+  window.addEventListener('hashchange', () => show(location.hash));
+  show(location.hash);
+</script>
+
 </body>
 </html>
