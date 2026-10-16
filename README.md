@@ -42,7 +42,7 @@ To read it, open the html file in a browser.
 
 ## Creating and Running your Game
 
-Create a game with the language in any text editor, then save it as a file. The file extension does not matter. 
+Write a script for the game with the language in any text editor, then save it as a file. 
 
 Then, in the terminal, pass the file's path to the built executable as follows.
 
@@ -51,6 +51,6 @@ Then, in the terminal, pass the file's path to the built executable as follows.
 ```
 On macOS and Linux, the executable is `./build/cli`, without `.exe`.
 
-The game is played in the terminal. Players can answer questions, such as the number of players or which option to choose, by typing a number and pressing `Enter`.
+The current version of the game is viewed and played in the terminal. Players can answer questions, such as the number of players or which option to choose, by typing a number and pressing `Enter`.
 
 
