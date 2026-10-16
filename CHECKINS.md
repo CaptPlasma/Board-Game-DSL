@@ -567,3 +567,33 @@ tiles[2].on_land = func():
 *Make sure to schedule some time for bug-fixing!*
 - For bug fixing, so far we are just fixing bugs on the go as soon as we find them.
 
+# Check-in 5
+
+## Status of user study (should be completed this week at the latest)
+*If you've done it, what were the findings? Did it go smoothly?*
+- We have not performed this week's user study
+
+*What are the key elements of feedback you've learned from it?*
+- We have not performed this week's user study
+
+## Are there any last changes to your design, implementation or tests?
+- We do not plan any major changes. Remaining changes will be minor and optional, made if time permits.
+- Optional improvements include a GUI output, a release package, online multiplayer
+
+*What will these improvements enable?*
+- A GUI will show the board, player positions, and choices visually instead of as text, making the game state easier to follow.
+- A release package will let people run the DSL without building it from source.
+- Online multiplayer, a stretch goal, will let players play from separate machines instead of sharing one.
+
+## Plans for final video (possible draft version). 
+*Who is responsible for the rest?*
+- We have not planned on who will be making the final video yet.
+
+*Make sure to check it for length, working sound etc.*
+
+## Planned timeline for the remaining days.
+*What is there left to do?*
+- GUI / actual board output
+- Loop and options implementation
+
+*If you want to, you can feel free to submit early (before the break)!*
