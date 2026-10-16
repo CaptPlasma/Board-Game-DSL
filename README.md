@@ -32,21 +32,21 @@ cmake -G "MinGW Makefiles" -B build -S . -DENABLE_TESTS=ON
 cmake --build build
 ```
 
-## Running the Application
-
 Once the compilation process is finished, your executable binary file will be located inside the generated `build` directory:
-
-CLI:
-```bash
-./build/cli.exe "path/to/file"
-```
-
-Tests:
-```bash
-./build/run_tests.exe
-```
 
 ## Documentation
 
 The language reference is in [`docs/documentation.html`](docs/documentation.html).
 To read it, clone the repository and open the file in a browser.
+
+## Creating and Running your Game
+
+Create a game with the DSL in any text editor and save it as a file. The file extension does not matter. Then pass the file's path to the built executable:
+
+CLI:
+```bash
+./build/cli.exe <path-to-file>
+```
+The game is played in the terminal. Players answer questions, such as the number of players or which option to choose, by typing a number and pressing Enter.
+
+
