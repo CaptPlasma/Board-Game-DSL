@@ -517,7 +517,8 @@ std::unique_ptr<ASTNode> parseOptionsStatement(TokenStream& stream) {
         while(stream.peek().type == TokenType::NEWLINE) stream.consume();
     }
 
-    if (stream.peek().type == TokenType::DEDENT) stream.consume();
+    if (stream.peek().type != TokenType::DEDENT) return std::make_unique<ErrorASTNode>("expected dedent", stream.consume().location);
+    stream.consume();
 
     return std::make_unique<OptionASTNode>(std::move(target), std::move(prompt), std::move(options), std::move(bodies), loc);
 }
