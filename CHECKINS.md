@@ -569,16 +569,44 @@ tiles[2].on_land = func():
 
 # Check-in 5
 
+### User study: 
+#### Subject 2: a user with Python and R coding experience in high school
+
+What the subject found easy:
+
+* Following the example to create the task (roll_doubles_2)
+* Reading the documentation and finding functions to do a particular job
+* Recognizing errors and finding their location
+
+What the subject found difficult:
+
+* Some exceptions that is from the source file and not from their code is harder to debug because there is no location. 
+e.g., `DSL Error: Parser.cpp placeLtrNodeByPrecedence found unexpected node`, 
+which turns out to be curly quotes in the codeinstead of straight quotes
+* There are some inconsistencies, where the static checker wwarns a function is not possible even when the evaluator permits it.
+e.g., When we try to add number and string together (String interpolation), the static checker shows warning,
+`Can't do arithmetic operations with string and number [Ln 14, Col 25]`
+
+What we learned:
+
+* Tutorial would be good for helping users to start quickly and more efficiently, especially if their language experience is close to the DSL, i.e., python. Therefore, we wrote a tutorial section for the documentation.
+
+
+What we could have done differently:
+
+* Provide a GUI so user can see the gamestate easier.
+* Provide a release package so user can write code more conveniently without having to deal with compiling the build.
+
 ## Status of user study (should be completed this week at the latest)
 *If you've done it, what were the findings? Did it go smoothly?*
-- We have not performed this week's user study
+- Getting started is a bit tough, but after the user knows what the objective is, it went much smoother compared to our first one. 
 
 *What are the key elements of feedback you've learned from it?*
-- We have not performed this week's user study
+- Not much feedback other than the GUI and release package as written above, quality of life updates.
 
 ## Are there any last changes to your design, implementation or tests?
 - We do not plan any major changes. Remaining changes will be minor and optional, made if time permits.
-- Optional improvements include a GUI output, a release package, online multiplayer
+- Optional (According to the TA) improvements include a GUI output, a release package, online multiplayer
 
 *What will these improvements enable?*
 - A GUI will show the board, player positions, and choices visually instead of as text, making the game state easier to follow.

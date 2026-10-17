@@ -1,0 +1,27 @@
+// Task 1: make a game where you roll 2 dice, and only advance a tile if they are the same rolls
+// Task 2: polishing, add wincon, message
+
+settings.title = "A game where you roll 2 dice, and only advance a tile if they are the same rolls"
+
+board.num_tiles = 100
+double_counter = 0
+dice1 = 0
+dice2 = 0
+
+gameloop = func():
+  options current_player, "What would you like to do?":
+    "Roll":                             
+      dice1 = random(6)
+      dice2 = random(6)
+  if dice1 != dice2:
+    message = "Rolled " + dice1 + "and a " + dice2 + ". No Move"
+    print(message)
+  if dice1 == dice2:
+    double_counter = double_counter+1
+    advance(dice1+dice2)
+    message = "Rolled two " + dice1 + ". Advance accordingly."
+    print(message)
+  if double_counter == 3:
+    message = "You won, now do it again"
+    print(message)
+    win() 
