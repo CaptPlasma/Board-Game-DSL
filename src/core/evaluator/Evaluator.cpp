@@ -478,6 +478,21 @@ void Evaluator::visit(const LoopASTNode& node) {
     }
 }
 
+// foreach item in list: sets item to each element in order and runs the body.
+void Evaluator::visit(const ForEachASTNode& node) {
+    ObjectPtr list = toObject(eval(node.getIterable()), node.getLocation());
+    std::string name(node.getVariable()->getName());
+
+    for (size_t position = 1; position <= list->itemCount(); position++) {
+        setVariable(name, list->getItem(position));
+        try {
+            runBlock(node.getBody());
+        } catch (const BreakSignal&) {
+            break;
+        }
+    }
+}
+
 void Evaluator::visit(const BreakASTNode&) {
     throw BreakSignal{};
 }
