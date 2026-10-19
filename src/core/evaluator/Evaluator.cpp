@@ -353,7 +353,7 @@ Value Evaluator::evalIndex(const BinaryExprASTNode& node) {
 }
 
 void Evaluator::visit(const ArrayExprASTNode& node) {
-    ObjectPtr array = ObjectPtr();
+    ObjectPtr array = std::make_shared<Object>();
     for (const auto& member : node.getMembers()) {
         array->addItem(eval(member.get()));
     }
@@ -467,6 +467,21 @@ void Evaluator::visit(const ConditionalASTNode& node) {
 
 void Evaluator::visit(const LoopASTNode& node) {
     while (toBool(eval(node.getCondition()), node.getLocation())) {
+        try {
+            runBlock(node.getBody());
+        } catch (const BreakSignal&) {
+            break;
+        }
+    }
+}
+
+// foreach item in list: sets item to each element in order and runs the body.
+void Evaluator::visit(const ForEachASTNode& node) {
+    ObjectPtr list = toObject(eval(node.getIterable()), node.getLocation());
+    std::string name(node.getVariable()->getName());
+
+    for (size_t position = 1; position <= list->itemCount(); position++) {
+        setVariable(name, list->getItem(position));
         try {
             runBlock(node.getBody());
         } catch (const BreakSignal&) {

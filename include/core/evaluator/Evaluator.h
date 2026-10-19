@@ -57,6 +57,7 @@ private:
     void visit(const CallExprASTNode& node) override;
     void visit(const OptionASTNode& node) override;
     void visit(const LoopASTNode& node) override;
+    void visit(const ForEachASTNode& node) override;
     void visit(const ConditionalASTNode& node) override;
     void visit(const ReturnASTNode& node) override;
     void visit(const BreakASTNode& node) override;

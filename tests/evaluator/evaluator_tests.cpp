@@ -100,6 +100,18 @@ Stmt whileLoop(Expr condition, Block body) {
     return std::make_unique<LoopASTNode>(std::move(condition), std::move(body));
 }
 
+Stmt forEach(const char* name, Expr list, Block body) {
+    return std::make_unique<ForEachASTNode>(
+        std::make_unique<VariableExprASTNode>(name), std::move(list), std::move(body));
+}
+
+template <typename... Args>
+Expr array(Args... members) {
+    std::vector<Expr> items;
+    (items.push_back(std::move(members)), ...);
+    return std::make_unique<ArrayExprASTNode>(std::move(items));
+}
+
 Stmt ret(Expr value) { return std::make_unique<ReturnASTNode>(std::move(value)); }
 Stmt brk() { return std::make_unique<BreakASTNode>(); }
 
@@ -293,6 +305,51 @@ void testIfElseAndLoops() {
     checkTrue("if without else, false condition", !session.evaluator.hasGlobal("skipped"));
     checkTrue("if with an empty else block", !session.evaluator.hasGlobal("never"));
     checkNumber("while loop with break", globalNumber(session, "i"), 5);
+}
+
+void testForEach() {
+    Session session;
+    auto code = program(
+        assign(var("sum"), num("0")),
+        forEach("n", array(num("1"), num("2"), num("3")), block(
+            assign(var("sum"), bin(Op::Add, var("sum"), var("n"))))),
+        assign(var("seen"), num("0")),
+        forEach("n", array(num("1"), num("2"), num("3")), block(
+            ifThen(bin(Op::EQ, var("n"), num("2")), block(brk())),
+            assign(var("seen"), bin(Op::Add, var("seen"), num("1"))))),
+        assign(var("empty"), num("0")),
+        forEach("n", array(), block(assign(var("empty"), num("1"))))
+    );
+    session.evaluator.execute(*code);
+
+    checkNumber("foreach visits every item", globalNumber(session, "sum"), 6);
+    checkNumber("foreach with break", globalNumber(session, "seen"), 1);
+    checkNumber("foreach over an empty list", globalNumber(session, "empty"), 0);
+
+    Session bad;
+    auto notAList = program(forEach("n", num("5"), block()));
+    checkTrue("foreach over a number", contains(errorFrom(bad, *notAList), "Expected an object"));
+}
+
+// foreach through the real parser: give every player a field, which changes the real players.
+void testForEachSetsPlayerFields() {
+    std::string source =
+        "settings.min_players = 2\n"
+        "settings.max_players = 2\n"
+        "board.num_tiles = 5\n"
+        "gameloop = func():\n"
+        "    foreach player in players:\n"
+        "        player.coins = 3\n"
+        "    print(\"coins\", players[1].coins, players[2].coins)\n"
+        "    win()\n";
+    std::unique_ptr<ASTNode> ast = Parser().parse(Tokenizer::instance().tokenize(source));
+    const auto* code = dynamic_cast<const ProgramASTNode*>(ast.get());
+    checkTrue("foreach program parses", code != nullptr);
+    if (code == nullptr) return;
+
+    GameSession session;
+    checkText("foreach program plays without errors", gameErrorFrom(session, *code), "no error");
+    checkTrue("foreach sets a field on every player", contains(session.output.str(), "coins 3 3"));
 }
 
 void testFunctions() {
@@ -677,6 +734,8 @@ void run_evaluator_tests() {
     testArithmeticAndStrings();
     testComparisonsAndLogic();
     testIfElseAndLoops();
+    testForEach();
+    testForEachSetsPlayerFields();
     testFunctions();
     testObjectsAndLists();
     testRuntimeErrors();
