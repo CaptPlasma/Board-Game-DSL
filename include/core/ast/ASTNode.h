@@ -139,7 +139,7 @@ public:
 
 private:
     std::vector<std::unique_ptr<ExprASTNode>> members;
-}
+};
 
 class CodeBlockASTNode : public ASTNode {
 public:
