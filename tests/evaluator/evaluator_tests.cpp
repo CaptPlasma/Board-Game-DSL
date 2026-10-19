@@ -376,6 +376,35 @@ void testDefaultPlayer() {
     checkTrue("default_player.location sets the starting tile", contains(session.output.str(), "[3 P1 P2]"));
 }
 
+// tile.alias replaces the tile's number in the output; tile.color colours it.
+void testTileAliasAndColor() {
+    auto play = [](const std::string& source) {
+        std::unique_ptr<ASTNode> ast = Parser().parse(Tokenizer::instance().tokenize(source));
+        GameSession session;
+        std::string error = gameErrorFrom(session, *dynamic_cast<const ProgramASTNode*>(ast.get()));
+        return error == "no error" ? session.output.str() : error;
+    };
+    std::string game =
+        "settings.max_players = 1\n"
+        "board.num_tiles = 5\n"
+        "tiles[3].alias = \"Jail\"\n"
+        "tiles[3].color = \"red\"\n"
+        "tiles[4].color = \"blue\"\n"
+        "gameloop = func():\n"
+        "    advance(2)\n"
+        "    win()\n";
+    std::string output = play(game);
+    checkTrue("board shows the alias instead of the number", contains(output, "[Jail]"));
+    checkTrue("move message uses the alias", contains(output, "moves 2 to \033[31mJail\033[0m"));
+    checkTrue("colored tile with alias", contains(output, "\033[31m[Jail]\033[0m"));
+    checkTrue("colored tile without alias", contains(output, "\033[34m[4]\033[0m"));
+    checkTrue("tile without color is plain", contains(output, "[1 P1] [2]"));
+
+    std::string badColor = play("settings.max_players = 1\nboard.num_tiles = 2\ntiles[2].color = \"pink\"\n"
+                                "gameloop = func():\n    win()\n");
+    checkTrue("unknown color is an error", contains(badColor, "unknown color 'pink'"));
+}
+
 void testFunctions() {
     Session session;
     auto code = program(
@@ -761,6 +790,7 @@ void run_evaluator_tests() {
     testForEach();
     testForEachSetsPlayerFields();
     testDefaultPlayer();
+    testTileAliasAndColor();
     testFunctions();
     testObjectsAndLists();
     testRuntimeErrors();

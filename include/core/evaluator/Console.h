@@ -12,7 +12,7 @@
 
 class Console {
 public:
-    Console(std::istream& in, std::ostream& out) : in(in), out(out) {}
+    Console(std::istream& in, std::ostream& out);
 
     // Prints the text followed by a newline.
     void print(const std::string& text);

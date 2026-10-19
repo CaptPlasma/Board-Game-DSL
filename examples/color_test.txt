@@ -1,0 +1,12 @@
+settings.max_players = 1
+board.num_tiles = 12
+tiles[5].alias = "Jail"
+tiles[5].color = "red"
+tiles[8].color = "green"
+tiles[10].alias = "Home"
+tiles[10].color = "blue"
+
+gameloop = func():
+    advance(random(3))
+    if current_player.location == tiles[10]:
+        win()

@@ -3,6 +3,26 @@
 #include <cstdlib>
 #include <stdexcept>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
+
+Console::Console(std::istream& in, std::ostream& out) : in(in), out(out) {
+#ifdef _WIN32
+    // The older Windows console shows colour codes (used for tile colours) as
+    // junk characters unless they are switched on.
+    if (&out == &std::cout) {
+        HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
+        DWORD mode = 0;
+        if (GetConsoleMode(handle, &mode)) {
+            SetConsoleMode(handle, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+        }
+    }
+#endif
+}
+
 namespace {
 
 // Removes spaces, tabs and carriage returns from both ends.

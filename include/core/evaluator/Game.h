@@ -16,7 +16,8 @@
 // Creates the following global variables:
 //   settings        settings.title, settings.min_players, settings.max_players
 //   board           board.num_tiles (setting it creates the tiles)
-//   tiles           tiles[1] ... tiles[n]; each tile may have on_land, on_pass, next_tile
+//   tiles           tiles[1] ... tiles[n]; each tile may have on_land, on_pass, next_tile,
+//                   alias (shown instead of its number) and color (e.g. "red", for the board display)
 //   players         players[1] ... players[n]; each has .number and .location
 //   current_player  whose turn it is
 //   default_player  fields set on it (default_player.money = 100) are copied to

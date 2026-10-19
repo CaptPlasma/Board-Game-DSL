@@ -1,6 +1,7 @@
 #include "core/evaluator/Game.h"
 
 #include <cmath>
+#include <map>
 
 namespace {
 
@@ -25,6 +26,33 @@ int requireWholeNumber(const std::string& function, const Value& value, SourceLo
 
 std::string playerName(const ObjectPtr& player) {
     return "Player " + player->getField("number").toString();
+}
+
+bool hasValue(const ObjectPtr& object, const std::string& field) {
+    return object->hasField(field) && object->getField(field).type() != Value::Type::Null;
+}
+
+// What to call a tile in text: its alias (tiles[12].alias = "Jail") if it has one, else its number.
+std::string tileName(const ObjectPtr& tile) {
+    if (hasValue(tile, "alias")) return tile->getField("alias").toString();
+    return tile->getField("number").toString();
+}
+
+// Wraps text in the terminal colour code for tile.color (tiles[12].color = "red").
+std::string colored(const ObjectPtr& tile, const std::string& text) {
+    static const std::map<std::string, std::string> codes = {
+        {"black", "30"}, {"red", "31"}, {"green", "32"}, {"yellow", "33"}, {"brown", "33"},
+        {"blue", "34"}, {"magenta", "35"}, {"purple", "35"}, {"cyan", "36"}, {"white", "37"},
+    };
+    if (!hasValue(tile, "color")) return text;
+
+    std::string color = tile->getField("color").toString();
+    auto code = codes.find(color);
+    if (code == codes.end()) {
+        fail("Tile " + tile->getField("number").toString() + " has unknown color '" + color +
+             "'. Use black, red, green, yellow, brown, blue, magenta, purple, cyan or white.");
+    }
+    return "\033[" + code->second + "m" + text + "\033[0m";
 }
 
 }
@@ -188,12 +216,12 @@ void Game::showBoard() {
     for (size_t position = 1; position <= tiles->itemCount(); position++) {
         ObjectPtr tile = tiles->getItem(position).asObject();
 
-        std::string cell = "[" + std::to_string(position);
+        std::string cell = "[" + tileName(tile);
         for (size_t i = 1; i <= players->itemCount(); i++) {
             ObjectPtr player = players->getItem(i).asObject();
             if (tileOf(player) == tile) cell += " P" + player->getField("number").toString();
         }
-        row += (row.empty() ? "" : " ") + cell + "]";
+        row += (row.empty() ? "" : " ") + colored(tile, cell + "]");
 
         if (position % TILES_PER_ROW == 0 || position == tiles->itemCount()) {
             console.print(row);
@@ -287,8 +315,9 @@ Value Game::builtinAdvance(const std::vector<Value>& args, SourceLocation locati
     if (steps == 0) return Value::null();
 
     ObjectPtr landed = tileOf(currentPlayer);
-    console.print(playerName(currentPlayer) + " moves " + std::to_string(steps) +
-                  " to tile " + landed->getField("number").toString());
+    std::string where = hasValue(landed, "alias") ? tileName(landed) : "tile " + tileName(landed);
+    console.print(playerName(currentPlayer) + " moves " + std::to_string(steps) + " to " +
+                  colored(landed, where));
     fireTileEvent(landed, "on_land", location);
     return Value::null();
 }
