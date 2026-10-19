@@ -223,6 +223,9 @@ void Evaluator::visit(const LiteralExprASTNode& node) {
         case LiteralExprASTNode::Type::String:
             result = Value::string(text);
             break;
+        case LiteralExprASTNode::Type::None:
+            result = Value::null();
+            break;
     }
 }
 

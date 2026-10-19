@@ -32,7 +32,8 @@ std::vector<Token> Tokenizer::tokenize(const std::string_view& rawtext) {
         {"not", TokenType::OP_NOT},
         {"in", TokenType::TOKEN_IN},
         {"continue", TokenType::TOKEN_CONTINUE},
-        {"options", TokenType::OPTIONS}
+        {"options", TokenType::OPTIONS},
+        {"none", TokenType::TOKEN_NONE}
     };
 
     while (buffer.pos < rawtext.size()) {

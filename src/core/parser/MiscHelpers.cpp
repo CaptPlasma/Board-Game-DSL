@@ -80,6 +80,8 @@ std::unique_ptr<ExprASTNode> createIdLiteralNode(TokenStream& stream) {
             }
         case TokenType::TOKEN_BOOL:
             return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::Boolean, text, stream.consume().location);
+        case TokenType::TOKEN_NONE:
+            return std::make_unique<LiteralExprASTNode>(LiteralExprASTNode::Type::None, text, stream.consume().location);
     }
     throw std::runtime_error("Parser.cpp createIdLiteralNode() called on unsupported token type");
 }

@@ -30,6 +30,7 @@ enum class TokenType {
     TOKEN_NUMBER,
     TOKEN_STRING,
     TOKEN_BOOL,
+    TOKEN_NONE,
 
     // operations
     OP_PLUS, OP_MINUS, 
