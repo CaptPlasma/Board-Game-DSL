@@ -352,7 +352,14 @@ Value Evaluator::evalIndex(const BinaryExprASTNode& node) {
     return list->getItem(checkedIndex(*list, index, node.getLocation()));
 }
 
+void Evaluator::visit(const ArrayExprASTNode& node) {
+    ObjectPtr array = ObjectPtr();
+    for (const auto& member : node.getMembers()) {
+        array->addItem(eval(member.get()));
+    }
 
+    result = Value::object(array);
+}
 
 
 
