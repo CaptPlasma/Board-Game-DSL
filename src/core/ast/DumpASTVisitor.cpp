@@ -94,6 +94,16 @@ void DumpASTVisitor::visit(const VariableExprASTNode& node) {
     indentLevel--;
 }
 
+void DumpASTVisitor::visit(const ArrayExprASTNode& node) {
+    printPrefix(node.getLocation());
+
+    out << "ArrayExpr:\n";
+
+    indentLevel++;
+    ASTVisitor::visit(node);
+    indentLevel--;
+}
+
 void DumpASTVisitor::visit(const CodeBlockASTNode& node) {
     printPrefix(node.getLocation());
 

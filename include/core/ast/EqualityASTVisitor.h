@@ -12,6 +12,7 @@ public:
     void visit(const BinaryExprASTNode& node) override;
     void visit(const UnaryExprASTNode& node) override;
     void visit(const VariableExprASTNode& node) override;
+    void visit(const ArrayExprASTNode& node) override;
     void visit(const CodeBlockASTNode& node) override;
     void visit(const ProgramASTNode& node) override;
     void visit(const FunctionExprASTNode& node) override;

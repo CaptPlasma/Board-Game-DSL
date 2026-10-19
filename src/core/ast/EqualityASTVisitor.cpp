@@ -71,6 +71,25 @@ void EqualityASTVisitor::visit(const VariableExprASTNode& node) {
     }
 }
 
+void EqualityASTVisitor::visit(const ArrayExprASTNode& node) {
+    if (const ArrayExprASTNode* rhs = dynamic_cast<const ArrayExprASTNode*>(&target)) {
+        if (node.getLocation().line == rhs->getLocation().line
+            && node.getLocation().column == rhs->getLocation().column
+        ) {
+            is_equal = (node.getMembers().size() == rhs->getMembers().size())
+                && std::equal(node.getMembers().begin(), node.getMembers().end(), rhs->getMembers().begin(), [](const std::unique_ptr<ExprASTNode>& a, const std::unique_ptr<ExprASTNode>& b) {
+                    return *a.get() == *b.get();
+                });
+        }
+        else {
+            is_equal = false;
+        }
+    }
+    else {
+        is_equal = false;
+    }
+}
+
 void EqualityASTVisitor::visit(const CodeBlockASTNode& node) {
     if (const CodeBlockASTNode* rhs = dynamic_cast<const CodeBlockASTNode*>(&target)) {
         if (node.getLocation().line == rhs->getLocation().line
