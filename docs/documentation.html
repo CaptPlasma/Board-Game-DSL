@@ -138,6 +138,7 @@
   <h3>Getting started</h3>
   <a href="#overview">Overview</a>
   <a href="#example">Example program</a>
+  <a href="#tutorial">Tutorial: your first game</a>
 
   <h3>Lexical rules</h3>
   <a href="#comments">Comments</a>
@@ -149,13 +150,17 @@
   <a href="#none">None</a>
   <a href="#indentation">Indentation</a>
 
+  <h3>Variables and data</h3>
+  <a href="#variables">Variables</a>
+  <a href="#properties">Properties</a>
+  <a href="#arrays">Arrays</a>
+
   <h3>Operators</h3>
   <a href="#precedence">Operator precedence</a>
   <a href="#special">Special operators</a>
   <a href="#arithmetic">Arithmetic operators</a>
   <a href="#comparison">Comparison operators</a>
   <a href="#logical">Logical/Boolean operators</a>
-  <a href="#assignment">Assignment operator</a>
 
   <h3>Control flow</h3>
   <a href="#if">Conditionals</a>
@@ -200,12 +205,154 @@ tiles[2].on_land = func():
 tiles[6].on_land = func():
   current_player.location = tiles[3]
 
-tiles[16].next_tile = 1
+gameloop = func():
+  options current_player, "What would you like to do?":
+    "Roll the die":
+      advance(random(6))
+    "Skip my turn":
+      endturn()
+  if current_player.location == tiles[16]:
+    win()</code></pre>
+<p>The <a href="#tutorial">tutorial</a> below builds this program step by step.</p>
+
+<h2 id="tutorial">Tutorial: your first game</h2>
+<p>
+  This tutorial builds a game one step at a time. Every step is a complete program you can
+  run, so you can see what each part adds. Only two things are required for a game to run:
+  a <a href="#board">board</a> and a <a href="#gameloop"><code>gameloop</code></a>. The rest
+  turns it into a game people can actually play.
+</p>
+<table>
+  <tr><th>Part</th><th>Required?</th><th>Without it</th></tr>
+  <tr><td><code>board.num_tiles</code></td><td>Yes</td><td>Error: the board has no tiles.</td></tr>
+  <tr><td><code>gameloop</code></td><td>Yes</td><td>Error: the game needs a gameloop.</td></tr>
+  <tr><td><code>win()</code></td><td>No</td><td>The game never ends.</td></tr>
+  <tr><td><code>options</code></td><td>No</td><td>Every turn plays itself without waiting for the player.</td></tr>
+  <tr><td><code>settings</code></td><td>No</td><td>The game is called "Untitled Game" and allows 1 to 4 players.</td></tr>
+</table>
+
+<h3>Step 1: The smallest game that runs</h3>
+<pre><code>board.num_tiles = 16
+
+gameloop = func():
+  advance(random(6))</code></pre>
+<p>
+  <code>board.num_tiles = 16</code> creates a board of 16 tiles, and every player starts on
+  tile 1. <code>gameloop</code> is the function the game runs once for each player's turn;
+  here, each turn rolls a die and moves forward.
+</p>
+<p>
+  Run it. The game asks how many players there are, then the turns start and never stop:
+  nothing ends the game, and nobody is asked to do anything. Once a player reaches tile 16
+  they stay there. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop it.
+</p>
+
+<h3>Step 2: Add a way to win</h3>
+<pre><code>board.num_tiles = 16
 
 gameloop = func():
   advance(random(6))
   if current_player.location == tiles[16]:
     win()</code></pre>
+<p>
+  After each move, the <a href="#if"><code>if</code></a> checks whether the player is on the
+  last tile. If so, <a href="#win"><code>win()</code></a> ends the game with that player as
+  the winner.
+</p>
+<p>
+  Run it. The game now ends, but it still plays itself: every turn happens immediately,
+  without waiting for anyone.
+</p>
+
+<h3>Step 3: Let the player choose</h3>
+<pre><code>board.num_tiles = 16
+
+gameloop = func():
+  options current_player, "What would you like to do?":
+    "Roll the die":
+      advance(random(6))
+    "Skip my turn":
+      endturn()
+  if current_player.location == tiles[16]:
+    win()</code></pre>
+<p>
+  An <a href="#options"><code>options</code></a> statement shows a menu and waits until the
+  player picks a choice. This is how a turn waits for input: without <code>options</code>,
+  nothing in the game stops to ask the player anything.
+</p>
+<p>
+  Each choice is a label followed by the statements it runs. <code>"Roll the die"</code>
+  moves the player; <code>"Skip my turn"</code> calls <a href="#endturn"><code>endturn()</code></a>,
+  which ends the turn right away. After the chosen block finishes, the program continues
+  with the <code>if</code> below it.
+</p>
+<p>
+  Run it. Each turn now shows a numbered menu; type <code>1</code> or <code>2</code> and
+  press <kbd>Enter</kbd>.
+</p>
+
+<h3>Step 4: Add ladders and snakes</h3>
+<pre><code>board.num_tiles = 16
+
+// ladder: tile 2 to tile 7
+tiles[2].on_land = func():
+  current_player.location = tiles[7]
+
+// snake: tile 6 to tile 3
+tiles[6].on_land = func():
+  current_player.location = tiles[3]
+
+gameloop = func():
+  options current_player, "What would you like to do?":
+    "Roll the die":
+      advance(random(6))
+    "Skip my turn":
+      endturn()
+  if current_player.location == tiles[16]:
+    win()</code></pre>
+<p>
+  Each <a href="#tile">tile</a> can have an <code>on_land</code> function, which runs when a
+  player finishes a move on it. Here, landing on tile 2 moves the player up to tile 7, and
+  landing on tile 6 moves them back to tile 3.
+</p>
+<p>
+  The tile lines must come <strong>after</strong> <code>board.num_tiles</code>. Setting
+  <code>board.num_tiles</code> creates new, empty tiles, so anything set on a tile before it
+  is lost.
+</p>
+
+<h3>Step 5: Name the game and set the players</h3>
+<pre><code>settings.title = "4x4 Snakes and Ladders"
+settings.min_players = 1
+settings.max_players = 4
+
+board.num_tiles = 16
+
+// ladder: tile 2 to tile 7
+tiles[2].on_land = func():
+  current_player.location = tiles[7]
+
+// snake: tile 6 to tile 3
+tiles[6].on_land = func():
+  current_player.location = tiles[3]
+
+gameloop = func():
+  options current_player, "What would you like to do?":
+    "Roll the die":
+      advance(random(6))
+    "Skip my turn":
+      endturn()
+  if current_player.location == tiles[16]:
+    win()</code></pre>
+<p>
+  <a href="#settings"><code>settings</code></a> sets the title shown when the game starts and
+  how many players are allowed. If <code>max_players</code> is greater than
+  <code>min_players</code>, the game asks how many people are playing.
+</p>
+<p>
+  This is a complete, playable game, and the same program as the
+  <a href="#example">example program</a>.
+</p>
 
 <!-- ====================================================== -->
 <h2>Lexical rules</h2>
@@ -226,9 +373,8 @@ x = 10 / 2   // half of ten</code></pre>
 <div class="entry" id="identifiers">
   <h3>Identifiers (names)</h3>
   <p>
-    An identifier is a name, chosen to be refered to later,
-    such as a variable, a property, or a function. For example, in
-    <code>coins = 5</code>, the name is <code>coins</code>.
+    An identifier is a name, chosen to be refered to later.
+    <a href="#variables">Variables</a>, <a href="#properties">Properties</a>, and <a href="#functions">Functions</a> must adhere to this rule in naming.
   </p>
   <p>A name can use letters, digits, and underscores (<code>_</code>), with two rules:</p>
   <ul>
@@ -363,6 +509,117 @@ score = 0                    // back at top level</code></pre>
 </div>
 
 <!-- ====================================================== -->
+<h2>Variables and data</h2>
+
+<div class="entry" id="variables">
+  <h3>Variables</h3>
+  <div class="label">Syntax</div>
+  <pre><code>name = expression</code></pre>
+  <p>
+    A variable is a name that holds a value. Assigning to a name with <code>=</code> creates the
+    variable if it does not exist yet, or replaces its value if it does. The name must follow the
+    <a href="#identifiers">identifier rules</a>.
+  </p>
+  <p>
+    A variable can hold any kind of value: a <a href="#numbers">number</a>, a
+    <a href="#strings">string</a>, a <a href="#booleans">boolean</a>, <a href="#none"><code>none</code></a>,
+    a <a href="#functions">function</a>, an <a href="#arrays">array</a>, or a game object.
+    A variable can be given a value of a different kind later.
+  </p>
+  <ul>
+    <li>Reading a variable before it has been assigned is an error.</li>
+    <li>Assignments cannot be chained: <code>a = b = 1</code> is not supported. Assign each variable on its own line instead.</li>
+    <li>The same <code>=</code> also assigns to <a href="#properties">properties</a> and <a href="#arrays">array elements</a>.</li>
+  </ul>
+  <div class="label">Example</div>
+  <pre><code>coins = 16
+total = coins + 2   // total is now 18
+coins = "none left" // coins now holds a string</code></pre>
+
+  <div class="label" id="scope">Scope</div>
+  <p>
+    A variable assigned outside every function is <strong>global</strong> and can be used anywhere.
+    Parameters, and variables first assigned inside a function, are <strong>local</strong>:
+    they exist only while that call runs. If a global with the same name already exists,
+    assigning to it inside a function changes the global instead. <code>if</code> and
+    <code>while</code> blocks do not create their own variables; they use the variables of the
+    code around them.
+  </p>
+  <pre><code>score = 0                    // global
+add_points = func(n):        // n is local
+  bonus = 5                  // bonus is local; it is gone after the call
+  score = score + n + bonus  // score already exists globally, so the global changes
+add_points(10)               // score is now 15</code></pre>
+</div>
+
+<div class="entry" id="properties">
+  <h3>Properties</h3>
+  <div class="label">Syntax</div>
+  <pre><code>object.property
+object.property = expression</code></pre>
+  <p>
+    A property is a named value that belongs to a game object, such as a player's
+    <code>location</code> or a tile's <code>on_land</code>. The dot <code>.</code> reads or
+    assigns it: the name on the left is the object, and the name on the right is the property.
+    The built-in properties of each game object are listed in the <a href="#api">Scripting API</a>.
+  </p>
+  <ul>
+    <li>Assigning to a property that does not exist yet creates it, so game objects can hold extra values of your own.</li>
+    <li>Reading a property that does not exist is an error.</li>
+    <li>Property access can be chained when a property holds another object, such as <code>current_player.location.number</code>.</li>
+  </ul>
+  <div class="label">Example</div>
+  <pre><code>current_player.location = tiles[7]     // set a built-in property
+current_player.coins = 0               // create a new property called coins
+current_player.coins = current_player.coins + 5
+print(current_player.location.number)  // chained: the number of the player's tile</code></pre>
+</div>
+
+<div class="entry" id="arrays">
+  <h3>Arrays</h3>
+  <div class="label">Syntax</div>
+  <pre><code>name = {value, value, ...}
+name[position]
+name[position] = expression</code></pre>
+  <p>
+    An array is a single value that holds several values in order. Curly braces
+    <code>{ }</code> create an array, with its values separated by commas; <code>{}</code>
+    creates an empty array. Square brackets <code>[ ]</code> read or assign one element by its
+    position. Positions are whole numbers starting at 1.
+  </p>
+  <p>
+    Arrays do not store their length. Keep track of how many elements an array has yourself,
+    or go through every element with <a href="#loops"><code>foreach</code></a>.
+  </p>
+  <p>
+    The game objects <a href="#tiles"><code>tiles</code></a> and
+    <a href="#players"><code>players</code></a> are arrays.
+  </p>
+  <div class="label">Array functions</div>
+  <table>
+    <tr><th>Function</th><th>Description</th></tr>
+    <tr><td><code>array.push(value)</code></td><td>Adds <em>value</em> to the end of the array.</td></tr>
+    <tr><td><code>array.pop()</code></td><td>Removes the last element and returns it.</td></tr>
+    <tr><td><code>array.pop(position)</code></td><td>Removes the element at <em>position</em> and returns it. Later elements move back by one.</td></tr>
+    <tr><td><code>array.insert(position, value)</code></td><td>Inserts <em>value</em> at <em>position</em>. Elements from that position onward move forward by one.</td></tr>
+  </table>
+  <div class="label">Example</div>
+  <pre><code>scores = {10, 20, 30}
+scores[2]            // 20
+scores[2] = 25       // scores is now {10, 25, 30}
+scores.push(40)      // {10, 25, 30, 40}
+last = scores.pop()  // last is 40; scores is {10, 25, 30}
+scores.insert(1, 5)  // {5, 10, 25, 30}
+scores.pop(2)        // removes 10; scores is {5, 25, 30}
+empty = {}           // an empty array</code></pre>
+  <div class="label">Errors</div>
+  <ul>
+    <li>A position is not a whole number, or is outside the array.</li>
+    <li><code>pop()</code> is used on an empty array.</li>
+  </ul>
+</div>
+
+<!-- ====================================================== -->
 <h2>Operators</h2>
 
 <div class="entry" id="precedence">
@@ -377,7 +634,7 @@ score = 0                    // back at top level</code></pre>
     <tr><td>Comparison operators</td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td>Left to right</td></tr>
     <tr><td>Logical and</td><td><code>&amp;&amp;</code> <code>and</code></td><td>Left to right</td></tr>
     <tr><td>Logical or</td><td><code>||</code> <code>or</code></td><td>Left to right</td></tr>
-    <tr><td>Assignment operator</td><td><code>=</code></td><td>Cannot be chained</td></tr>
+    <tr><td><a href="#variables">Assignment</a></td><td><code>=</code></td><td>Cannot be chained</td></tr>
   </table>
   <p>
     Unary operators can currently only appear at the start of an expression or right after an
@@ -389,28 +646,15 @@ score = 0                    // back at top level</code></pre>
 <div class="entry" id="special">
   <h3>Special operators</h3>
   <p>
-    There are three special operators. They are used to reach the properties, elements,
-    and functions of game objects, and they can be chained together.
+    There are three special operators. They can be chained together, as in
+    <code>tiles[2].on_land</code>.
   </p>
-
-  <div class="label">Property access <code>.</code></div>
-  <p>
-    The dot reads or assigns a named property of an object. The name on the left is the
-    object, and the name on the right is the property. Assigning to a property that does
-    not exist yet creates it; reading a property that does not exist is an error.
-  </p>
-  <pre><code>current_player.location = tiles[7]   // set the current player's location to tile 7
-board.num_tiles = 16                 // set the number of tiles on the board to 16
-current_player.coins = 0             // creates a new property called coins</code></pre>
-
-  <div class="label">Index access <code>[ ]</code></div>
-  <p>
-    Square brackets select one element of a collection by its position. The position
-    must be a whole number, and indexing starts at 1. A position outside the collection
-    is an error.
-  </p>
-  <pre><code>tiles[1]                             // the first tile on the board
-tiles[16].next_tile = 1              // set the next tile after tile 16 to be 1</code></pre>
+  <table>
+    <tr><th>Operator</th><th>Use</th><th>See</th></tr>
+    <tr><td><code>a.b</code></td><td>Read or assign property <code>b</code> of object <code>a</code>.</td><td><a href="#properties">Properties</a></td></tr>
+    <tr><td><code>a[i]</code></td><td>Read or assign the element at position <code>i</code> of array <code>a</code>.</td><td><a href="#arrays">Arrays</a></td></tr>
+    <tr><td><code>a(x, y)</code></td><td>Call function <code>a</code>, or group an expression.</td><td>Below</td></tr>
+  </table>
 
   <div class="label">Call and grouping <code>( )</code></div>
   <p>
@@ -500,20 +744,6 @@ True and not False      // error: write (not False) instead
 True and !False         // error: write (!False) instead</code></pre>
 </div>
 
-<div class="entry" id="assignment">
-  <h3>Assignment operator</h3>
-  <div class="label">Syntax</div>
-  <pre><code>target = expression</code></pre>
-  <p>Stores the value of <em>expression</em> in <em>target</em>, which can be a variable, a property, or an indexed element.</p>
-  <p>
-    Assignments cannot be chained: <code>a = b = 1</code> is not supported. Assign each
-    target on its own line instead.
-  </p>
-  <div class="label">Example</div>
-  <pre><code>coins = 16
-total = coins + 2   // total is now 18</code></pre>
-</div>
-
 <!-- ====================================================== -->
 <h2>Control Flow</h2>
 
@@ -561,7 +791,7 @@ else:
   <pre><code>while condition:
   statements
 
-foreach name in collection:
+foreach name in array:
   statements</code></pre>
   <p>
     A <code>while</code> loop checks its condition before each pass and keeps running its
@@ -569,10 +799,9 @@ foreach name in collection:
     <code>False</code> from the start, the block never runs.
   </p>
   <p>
-    <span class="badge">provisional</span> A <code>foreach</code> loop runs its block once
-    for every element of a <a href="#tiles">collection</a>. On each pass, the name after
-    <code>foreach</code> refers to the current element. <code>foreach</code> is not
-    supported by the interpreter yet.
+    A <code>foreach</code> loop runs its block once
+    for every element of an <a href="#arrays">array</a>. On each pass, the name after
+    <code>foreach</code> refers to the current element.
   </p>
   <p>
     <code>break</code> exits the loop immediately. Using <code>break</code> outside a loop is
@@ -619,7 +848,7 @@ foreach tile in tiles:                         // go through every tile on the b
     win()</code></pre>
   <div class="label">Notes</div>
   <p>
-    <span class="badge">provisional</span> The interpreter currently ignores <em>player</em>
+    <span class="badge">To be implemented</span> The interpreter currently ignores <em>player</em>
     and shows the menu as numbered text. Whoever is at the keyboard types the number of their choice.
   </p>
 </div>
@@ -645,27 +874,14 @@ foreach tile in tiles:                         // go through every tile on the b
     A function is a value, just like a number or a string, so it can be assigned. It is
     most often assigned to an event property, such as <a href="#tile"><code>on_land</code></a>, or to
     <a href="#gameloop"><code>gameloop</code></a>, so that the game runs it at the right moment. It can also be
-    stored in a variable and called by name.
+    stored in a variable and called by name. Parameters and variables created inside a function
+    are local to it; see <a href="#scope">Scope</a>.
   </p>
   <p>
     <code>return</code> ends the function and sends a value back to the caller. Without a
     value, or without a <code>return</code>, the function gives back <a href="#none"><code>none</code></a>.
     Using <code>return</code> outside a function is an error.
   </p>
-
-  <div class="label">Scope</div>
-  <p>
-    Parameters, and variables first assigned inside a function, are <strong>local</strong>:
-    they exist only while that call runs. If a variable with the same name already exists
-    outside every function (a <strong>global</strong>), assigning to it inside a function
-    changes the global instead. <code>if</code> and <code>while</code> blocks do not create
-    their own variables; they use the variables of the code around them.
-  </p>
-  <pre><code>score = 0                  // global
-add_points = func(n):      // n is local
-  bonus = 5                // bonus is local; it is gone after the call
-  score = score + n + bonus  // score already exists globally, so the global changes
-add_points(10)             // score is now 15</code></pre>
 
   <div class="label">Example: reacting to an event</div>
   <pre><code>tiles[2].on_land = func():            // when a player lands on tile 2
@@ -723,10 +939,10 @@ Syntax error at LINE:COLUMN: bad indentation</code></pre>
   <tr><td>Expected a number</td><td>An arithmetic or ordering operator is used on something that is not a number.</td><td><code>"a" * 2</code></td></tr>
   <tr><td>Expected True or False</td><td>A condition or logical operator is given something that is not a boolean.</td><td><code>if 5:</code></td></tr>
   <tr><td>Divide by zero</td><td><code>/</code> or <code>%</code> with zero on the right.</td><td><code>10 / 0</code></td></tr>
-  <tr><td>Index out of range</td><td>A position below 1, above the collection's size, or not a whole number.</td><td><code>tiles[0]</code></td></tr>
+  <tr><td>Index out of range</td><td>An array position below 1, past the last element, or not a whole number.</td><td><code>tiles[0]</code></td></tr>
   <tr><td>Wrong number of arguments</td><td>A function is called with more or fewer arguments than it takes.</td><td><code>win(1)</code></td></tr>
   <tr><td>Cannot call</td><td>Something that is not a function is called.</td><td><code>coins()</code></td></tr>
-  <tr><td>Cannot assign</td><td>The left side of <code>=</code> is not a variable, property, or indexed element.</td><td><code>5 = x</code></td></tr>
+  <tr><td>Cannot assign</td><td>The left side of <code>=</code> is not a variable, property, or array element.</td><td><code>5 = x</code></td></tr>
   <tr><td>break outside a loop</td><td><code>break</code> is used where there is no loop.</td><td><code>break</code> at top level</td></tr>
   <tr><td>return outside a function</td><td><code>return</code> is used at top level.</td><td><code>return 5</code> at top level</td></tr>
   <tr><td>Too many nested calls</td><td>Functions call each other more than 200 levels deep, usually a function calling itself forever.</td><td><code>f = func(): f()</code></td></tr>
@@ -776,8 +992,7 @@ Syntax error at LINE:COLUMN: bad indentation</code></pre>
 
 <p>
   Game objects are built-in values that represent the parts of the game. Game objects never need to be created, only
-  used. Each object has properties, which can be accessed with <a href="#special">dot notation</a>.
-  New properties can be added to any object by assigning to them.
+  used. Each object has <a href="#properties">properties</a>, which are accessed with dot notation.
 </p>
 
 <div class="entry" id="settings">
@@ -824,7 +1039,7 @@ tiles[2].on_land = func():          // correct: comes after num_tiles
 <div class="entry" id="tile">
   <h3>tile</h3>
   <p>
-    A tile is one space on the board. Each element of the <a href="#tiles"><code>tiles</code></a> collection
+    A tile is one space on the board. Each element of the <a href="#tiles"><code>tiles</code></a> array
     is a tile, and its properties control what happens when a player moves along or
     lands on it.
   </p>
@@ -884,19 +1099,14 @@ tiles[16].next_tile = 1                    // after tile 16, continue from tile 
 <div class="entry" id="tiles">
   <h3>tiles</h3>
   <p>
-    <code>tiles</code> is a <strong>collection</strong> of tiles: a single value that holds a group
-    of tiles in order. A collection can be used in two ways. Square brackets select one
-    item by its position, and <a href="#loops"><code>foreach</code></a> goes through every item in turn.
-    The other collection is <a href="#players"><code>players</code></a>.
-  </p>
-  <p>
-    The tiles are numbered from <code>tiles[1]</code> to <code>tiles[board.num_tiles]</code>.
+    An <a href="#arrays">array</a> of every <a href="#tile">tile</a> on the board, numbered from
+    <code>tiles[1]</code> to <code>tiles[board.num_tiles]</code>. It is created when
+    <a href="#board"><code>board.num_tiles</code></a> is set.
   </p>
   <div class="label">Example</div>
   <pre><code>tiles[7]                    // the seventh tile on the board</code></pre>
-  <div class="label">Example: every tile <span class="badge">To be implemented</span></div>
-  <pre><code>// needs foreach, which the interpreter does not support yet
-// give the current player 1 coin whenever they land on any tile
+  <div class="label">Example: every tile</div>
+  <pre><code>// give the current player 1 coin whenever they land on any tile
 foreach tile in tiles:
   tile.on_land = func():
     current_player.coins = current_player.coins + 1</code></pre>
@@ -948,7 +1158,7 @@ tiles[6].on_land = func():          // ...except tile 6, which has its own on_la
 <div class="entry" id="players">
   <h3>players</h3>
   <p>
-    A <a href="#tiles">collection</a> of every <a href="#player">player</a> in the game, in turn
+    An <a href="#arrays">array</a> of every <a href="#player">player</a> in the game, in turn
     order, from <code>players[1]</code> to the last player. It is empty until the game starts.
   </p>
   <div class="label">Example</div>
