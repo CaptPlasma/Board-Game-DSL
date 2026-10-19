@@ -529,7 +529,7 @@ std::unique_ptr<ASTNode> parseOptionsStatement(TokenStream& stream) {
     if (stream.peek().type != TokenType::INDENT) return std::make_unique<ErrorASTNode>("expected indent", stream.consume().location);
     stream.consume();
 
-    while (stream.peek().type != TokenType::DEDENT) {
+     while (!stream.isAtEnd() && stream.peek().type != TokenType::DEDENT) {
         if (stream.peek().type != TokenType::TOKEN_STRING) return std::make_unique<ErrorASTNode>("expected option name", stream.consume().location);
         options.push_back(std::unique_ptr<LiteralExprASTNode>(dynamic_cast<LiteralExprASTNode*>(createIdLiteralNode(stream).release())));
 
@@ -542,6 +542,9 @@ std::unique_ptr<ASTNode> parseOptionsStatement(TokenStream& stream) {
 
         while(stream.peek().type == TokenType::NEWLINE) stream.consume();
     }
+
+    if (stream.peek().type != TokenType::DEDENT) return std::make_unique<ErrorASTNode>("expected dedent", stream.consume().location);
+    stream.consume();
 
     return std::make_unique<OptionASTNode>(std::move(target), std::move(prompt), std::move(options), std::move(bodies), loc);
 }

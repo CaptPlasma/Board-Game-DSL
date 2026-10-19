@@ -443,41 +443,51 @@ See [internal spec document](https://docs.google.com/document/d/1K6O0VVc-3g2EG2V
 
 *Is there anything you would have done differently? Can this be done for your final user study?*
 
-### Example snippet: roll_doubles (./build/cli.exe "examples/roll_doubles")
+### Example snippet: roll_doubles ("examples/roll_doubles")
+To run the program in the terminal, do <code> cmake --build build</code> and then<code>./build/cli.exe</code>. Insert the code snippet.
 
-### User study subject 1: took coding class in high school
-Easy:
+### User study: 
+#### Subject 1: a user with basic coding experience in high school
+
+What the subject found easy:
 
 * Following the example to create the desired game (effectively a copy of snakes_and_ladders_s)
 
-Difficult:
+What the subject found difficult:
 
-* Understanding documentation
+* Understanding early documentation
 
   * what comparison operators do (specifically == and the difference between it and =)
 
   * understanding function definitions and calls
 
-Learned:
+What we learned:
 
-* need more in-depth detailed documentation
+* Documentation is vital for helping users understand the language, so we wrote more detailed documentation shortly after this user study session.
 
-* current audience given current grammar would be closer to that of ren'py than that of scratch
+* Based on the current grammar, our target audience is closer to that of Ren'Py (a Python-based visual novel engine) than to that of Scratch.
 
-Different:
+What we could have done differently:
 
-* provide a version with much fewer bugs and much clearer documentation
+* Provide a build with far fewer bugs
 
-* add more functionality to allow the creation of more advanced games
+* Provide clearer documentation
 
-* create sugar to make language easier to read and write for inexperienced programmers
+* Add more functionality to allow the creation of more advanced games
+
+* Add syntactic sugar to make language easier to read and write for inexperienced programmers
+
+These are all things that can be done for our next user study.
 
 ## Progress Check-in
 *What changes to your language design have you made so far, or are considering?*
 
-So far, we have made the DSL more code-y, its style closer to Python than to Scratch. Blocks are now defined by indentation, values are assigned with =, game objects are accessed with dot notation (for example, current_player.location), and behavior is attached to tiles through functions (tiles[2].on_land = func(): ...). We are also considering reducing our workload by cutting some of the planned features. Elements such as cards, dice types, a fancy graphical interface, and unique character abilities are now treated as stretch goals, which we will implement only if time permits. 
-How does this affect the example snippets you include here?
-The example snippets have been rewritten to follow the new syntax. Earlier drafts:
+* So far, we have made the DSL closer to a general-purpose programming language, i.e., its style closer to Python than to Scratch. Blocks are now defined by indentation, values are assigned with =, game objects are accessed with dot notation.
+* We are also considering reducing our workload by cutting some of the planned features. Elements such as cards, dice types, a fancy graphical interface, and unique character abilities are now treated as stretch goals, which we will implement only if time permits. 
+
+*How does this affect the example snippets you include here?*
+
+- The example snippets have been rewritten to follow the new syntax. Earlier drafts used the following syntax:
 
 ```
 board:
@@ -487,25 +497,131 @@ tiles[2]:
     set current_player.location to tiles[7]
 ```
 
-The same logic is now written as ordinary assignments and functions:
+- The same logic is now written as ordinary assignments and functions:
 ```
 board.num_tiles = 16
 tiles[2].on_land = func():
   current_player.location = tiles[7]
 ```
 
-The snippets are therefore shorter and more consistent, since one assignment rule now covers both configuration and game logic. 
+- The snippets are therefore shorter and more consistent, since one assignment rule now covers both configuration and game logic. 
 
 *Any changes to your project timeline/plan that you need to make?*
 
-In the meantime, we don't need to make any changes in timeline, but we are lagging behind the supposed implementation schedule by around half a week worth of work, therefore there are some mandatory features we have yet to implement. 
+- At this time, we do not need to make any changes to our timeline.
 
 *Are there new tests you can write now, based on your current project status?*
 
-The tests that we can currently write are unit tests and partial integration tests. 
-How can your snippets be made into unit tests, and for which component(s)?
-For now, the unit tests are only available for the tokenizer and parser.
-What about planned error handling in your components? Tests for these?
+- Yes. Every component now has an initial implementation such that we can run the snakes and ladders example program. Therefore we can write both unit tests and integration tests. We currently have unit tests for the tokenizer, parser, AST, static checker, and evaluator, as well as integration tests that run complete example programs through the whole pipeline. 
+
+- However, the tests we have made are not yet exhaustive due to limited time, so our next step is to extend them with more edge cases and with tests for each new language feature as it is added.
+
+*How can your snippets be made into unit tests, and for which component(s)?*
+
+- Each snippet becomes a test by running it through one component and comparing the result with the expected output:
+
+- Tokenizer: the snippet is converted into a list of token types, which is compared with the expected list.
+
+- Parser and AST: the token list is parsed, and the resulting abstract syntax tree is compared with the expected structure (?).
+
+- Static checker: each snippet can be checked for errors, the errors given can give us feadback on the current static checker implementations and see if any errors are not flagged, or if incorrect errors are flagged.
+
+(?)
+
+*What about planned error handling in your components? Tests for these?*
+
+- Each component reports errors with the line and column where they occur. The tokenizer does not stop at the first error. Instead, it emits an error token, which is passed to the parser, and continues so that all errors in the file can be reported. ... (?)
+
+# Check-in 4
+## Status of implementation
+
+*Component-wise progress*
+- Our tokenizer and ast modules currently support all of our intended functionality. The parser, static checker, and evaluator do not currently support options, loops, and breaks.
+- We are planning to have a functioning frontend (with textbox, error output display, and output display) by the end of the long weekend. Work will start on the weekend.
+
+*Which tests are passing, and which not?*
+- All our tests are working. This includes tokenizer/ast integration tests, as well as unit tests for our tokenizer, ast, and evaluator modules.
+
+*Which extra tests still need to be written/made?*
+- Once we implement loop support in the evaluator module, we will need to add unit tests for the additional functionality, as well as integration and end-to-end tests
+- We are still missing edge case tests and more complex unit tests for most modules
 
 
+## Plans for final user study.
 
+*Are there any major differences from the previous one? If so, what are the reasons?*
+- We will have at least 2 subjects for the next user study compared to one.
+- For our final user study, participants will interact with the DSL through a front-end interface instead of the command line. Hopefully the front end will provide more intuitive elements for writing, running, and viewing the results of a program. 
+- We will also provide improved documentation which will allow participants to work more independently and give us clearer feedback on the language design itself.
+- We will have a main task that will be the same for both users and side tasks that may be different for things we want to A/B test
+
+
+*Make sure to find suitable users (different from the first study!)*
+
+## Planned timeline for the remaining days.
+*Plans for integration/end-to-end testing*
+- We currently have integration tests testing the tokenizer and ast modules
+- For end-to-end testing, our current approach is to manually test it as opposed to having to create more testing architecture to support end-to-end testing
+
+*Be sure to test for smooth error-handling (as well as expected results working)*
+*Make sure to schedule some time for bug-fixing!*
+- For bug fixing, so far we are just fixing bugs on the go as soon as we find them.
+
+# Check-in 5
+
+### User study: 
+#### Subject 2: a user with Python and R coding experience in high school
+
+What the subject found easy:
+
+* Following the example to create the task (roll_doubles_2)
+* Reading the documentation and finding functions to do a particular job
+* Recognizing errors and finding their location
+
+What the subject found difficult:
+
+* Some exceptions that is from the source file and not from their code is harder to debug because there is no location. 
+e.g., `DSL Error: Parser.cpp placeLtrNodeByPrecedence found unexpected node`, 
+which turns out to be curly quotes in the codeinstead of straight quotes
+* There are some inconsistencies, where the static checker wwarns a function is not possible even when the evaluator permits it.
+e.g., When we try to add number and string together (String interpolation), the static checker shows warning,
+`Can't do arithmetic operations with string and number [Ln 14, Col 25]`
+
+What we learned:
+
+* Tutorial would be good for helping users to start quickly and more efficiently, especially if their language experience is close to the DSL, i.e., python. Therefore, we wrote a tutorial section for the documentation.
+
+
+What we could have done differently:
+
+* Provide a GUI so user can see the gamestate easier.
+* Provide a release package so user can write code more conveniently without having to deal with compiling the build.
+
+## Status of user study (should be completed this week at the latest)
+*If you've done it, what were the findings? Did it go smoothly?*
+- Getting started is a bit tough, but after the user knows what the objective is, it went much smoother compared to our first one. 
+
+*What are the key elements of feedback you've learned from it?*
+- Not much feedback other than the GUI and release package as written above, quality of life updates.
+
+## Are there any last changes to your design, implementation or tests?
+- We do not plan any major changes. Remaining changes will be minor and optional, made if time permits.
+- Optional (According to the TA) improvements include a GUI output, a release package, online multiplayer
+
+*What will these improvements enable?*
+- A GUI will show the board, player positions, and choices visually instead of as text, making the game state easier to follow.
+- A release package will let people run the DSL without building it from source.
+- Online multiplayer, a stretch goal, will let players play from separate machines instead of sharing one.
+
+## Plans for final video (possible draft version). 
+*Who is responsible for the rest?*
+- We have not planned on who will be making the final video yet.
+
+*Make sure to check it for length, working sound etc.*
+
+## Planned timeline for the remaining days.
+*What is there left to do?*
+- GUI / actual board output
+- Loop and options implementation
+
+*If you want to, you can feel free to submit early (before the break)!*

@@ -32,16 +32,25 @@ cmake -G "MinGW Makefiles" -B build -S . -DENABLE_TESTS=ON
 cmake --build build
 ```
 
-## Running the Application
+Once the compilation process is finished, the DSL program's executable binary file will be located inside the generated `build` directory, and ready for executing your personal board game.
 
-Once the compilation process is finished, your executable binary file will be located inside the generated `build` directory:
+## Documentation
 
-CLI:
+Before starting, please read the documentation of the DSL.
+The language reference is in [`docs/documentation.html`](docs/documentation.html).
+To read it, open the html file in a browser.
+
+## Creating and Running your Game
+
+Write a script for the game with the language in any text editor, then save it as a file. 
+
+Then, in the terminal, pass the file's path to the built executable as follows.
+
 ```bash
-./build/app/cli.exe
+./build/cli.exe <path-to-file>
 ```
+On macOS and Linux, the executable is `./build/cli`, without `.exe`.
 
-Tests:
-```bash
-./build/app/run_tests.exe
-```
+The current version of the game is viewed and played in the terminal. Players can answer questions, such as the number of players or which option to choose, by typing a number and pressing `Enter`.
+
+
