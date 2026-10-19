@@ -353,7 +353,7 @@ Value Evaluator::evalIndex(const BinaryExprASTNode& node) {
 }
 
 void Evaluator::visit(const ArrayExprASTNode& node) {
-    ObjectPtr array = ObjectPtr();
+    ObjectPtr array = std::make_shared<Object>();
     for (const auto& member : node.getMembers()) {
         array->addItem(eval(member.get()));
     }
