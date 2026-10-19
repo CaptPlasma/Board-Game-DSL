@@ -98,6 +98,7 @@ void StaticChecker::declareBuiltins() {
     symbols.declare("current_player", ValueType::Player);
     symbols.declare("tiles", ValueType::Array);
     symbols.declare("players", ValueType::Array);
+    symbols.declare("default_player", ValueType::Object);
 }
 
 void StaticChecker::visit(const ProgramASTNode& node) {
