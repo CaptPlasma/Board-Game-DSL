@@ -17,6 +17,11 @@ void ASTVisitor::visit(const VariableExprASTNode& node) {
 
 }
 
+void ASTVisitor::visit(const ArrayExprASTNode& node) {
+    for (const std::unique_ptr<ExprASTNode>& node : node.getMembers())
+        node->accept(*this);
+}
+
 void ASTVisitor::visit(const CodeBlockASTNode& node) {
     for (const std::unique_ptr<ASTNode>& node : node.getBody())
         node->accept(*this);

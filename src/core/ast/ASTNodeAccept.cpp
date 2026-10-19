@@ -17,6 +17,10 @@ void VariableExprASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }
 
+void ArrayExprASTNode::accept(ASTVisitor& visitor) const {
+    visitor.visit(*this);
+}
+
 void CodeBlockASTNode::accept(ASTVisitor& visitor) const {
     visitor.visit(*this);
 }

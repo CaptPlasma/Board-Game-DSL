@@ -24,6 +24,7 @@ std::unique_ptr<ExprASTNode> createIdLiteralNode(TokenStream& stream);
 BinaryExprASTNode::Operation getBinaryOperationFromTokenType(TokenType tt);
 std::unique_ptr<FunctionExprASTNode> parseFuncExpr(TokenStream& stream);
 std::unique_ptr<ASTNode> parseOptionsStatement(TokenStream& stream);
+std::unique_ptr<ArrayExprASTNode> parseArrayExpr(TokenStream& stream);
 
     
 
@@ -288,6 +289,10 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
         case TokenType::LPAREN:
             root = parseParenthesesExprStatement(stream);
             break;
+        
+        case TokenType::LBRACE:
+            root = parseArrayExpr(stream);
+            break;
 
         case TokenType::INDENT:
         case TokenType::DEDENT:
@@ -367,8 +372,14 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
                 }
                 break;
             }
+
+            case TokenType::LBRACE:
+                placeLtRNodeByPrecedence(root, parseArrayExpr(stream), 0, true);
+                break;
+
             case TokenType::RPAREN:
             case TokenType::RBRACK:
+            case TokenType::RBRACE:
                 if (insideParentheses) return root;
                 return std::make_unique<ExprErrorASTNode>("unexpected closing parentheses", stream.consume().location);
 
@@ -443,9 +454,24 @@ std::unique_ptr<ExprASTNode> parseParenthesesExprStatement(TokenStream& stream) 
  * Throws error if incorrect closing parentheses is encountered.
  */
 std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std::vector<std::unique_ptr<ExprASTNode>>& params) {
-    if (stream.consume().type != TokenType::LPAREN) throw std::runtime_error("Parser.cpp parseParams() called on unsupported opening parentheses");
+    TokenType opening = stream.consume().type;
+    TokenType closing;
+    switch (opening) {
+        case TokenType::LBRACE:
+            closing = TokenType::RBRACE;
+            break;
+        case TokenType::LBRACK:
+            closing = TokenType::RBRACK;
+            break;
+        case TokenType::LPAREN:
+            closing = TokenType::RPAREN;
+            break;
+        default:
+            throw std::runtime_error("parseParams called on non-opening parentheses token");
+    }
+
     ignoreSpacing(stream);
-    if (stream.peek().type == TokenType::RPAREN) {
+    if (stream.peek().type == closing) {
         stream.consume();
         return params;
     }
@@ -460,10 +486,10 @@ std::vector<std::unique_ptr<ExprASTNode>>& parseParams(TokenStream& stream, std:
 
     Location loc = stream.peek().location;
 
-    if (stream.consume().type == TokenType::RPAREN) return params;
+    if (stream.consume().type == closing) return params;
 
     params.push_back(std::make_unique<ExprErrorASTNode>(
-        "parameter ended with non-supported character - use ',' to seperate parameters and ')' to finish the list of parameters",
+        "parameter ended with non-supported character - use ',' to seperate parameters and the matching closing parentheses to finish the list of parameters",
         loc
     ));
 
@@ -521,4 +547,11 @@ std::unique_ptr<ASTNode> parseOptionsStatement(TokenStream& stream) {
     stream.consume();
 
     return std::make_unique<OptionASTNode>(std::move(target), std::move(prompt), std::move(options), std::move(bodies), loc);
+}
+
+std::unique_ptr<ArrayExprASTNode> parseArrayExpr(TokenStream& stream) {
+    Location loc = stream.peek().location;
+    std::vector<std::unique_ptr<ExprASTNode>> members;
+    parseParams(stream, members);
+    return std::make_unique<ArrayExprASTNode>(std::move(members), loc);
 }

@@ -128,12 +128,25 @@ private:
     std::string_view name;
 };
 
+class ArrayExprASTNode : public ExprASTNode {
+public:
+    ArrayExprASTNode(std::vector<std::unique_ptr<ExprASTNode>> members, SourceLocation loc = {})
+        : ExprASTNode(loc), members(std::move(members)) {}
+
+    const std::vector<std::unique_ptr<ExprASTNode>>& getMembers() const {return members;}
+
+    void accept(ASTVisitor& visitor) const override;
+
+private:
+    std::vector<std::unique_ptr<ExprASTNode>> members;
+};
+
 class CodeBlockASTNode : public ASTNode {
 public:
     CodeBlockASTNode(std::vector<std::unique_ptr<ASTNode>> body, SourceLocation loc = {})
         : ASTNode(loc), body(std::move(body)) {}
     
-    const std::vector<std::unique_ptr<ASTNode>>& getBody() const {return body;};
+    const std::vector<std::unique_ptr<ASTNode>>& getBody() const {return body;}
 
     void accept(ASTVisitor& visitor) const override;
 
@@ -146,7 +159,7 @@ public:
     ProgramASTNode(std::vector<std::unique_ptr<ASTNode>> body, SourceLocation loc = {})
         : ASTNode(loc), body(std::move(body)) {}
     
-    const std::vector<std::unique_ptr<ASTNode>>& getBody() const {return body;};
+    const std::vector<std::unique_ptr<ASTNode>>& getBody() const {return body;}
 
     void accept(ASTVisitor& visitor) const override;
 
@@ -159,8 +172,8 @@ public:
     FunctionExprASTNode(std::vector<std::unique_ptr<ExprASTNode>> params, std::unique_ptr<CodeBlockASTNode> body, SourceLocation loc = {})
         : ExprASTNode(loc), params(std::move(params)), body(std::move(body)) {}
     
-    const std::vector<std::unique_ptr<ExprASTNode>>& getParams() const {return params;};
-    const CodeBlockASTNode* getBody() const {return body.get();};
+    const std::vector<std::unique_ptr<ExprASTNode>>& getParams() const {return params;}
+    const CodeBlockASTNode* getBody() const {return body.get();}
 
     void accept(ASTVisitor& visitor) const override;
 
