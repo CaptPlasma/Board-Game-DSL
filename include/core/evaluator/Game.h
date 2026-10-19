@@ -19,6 +19,9 @@
 //   tiles           tiles[1] ... tiles[n]; each tile may have on_land, on_pass, next_tile
 //   players         players[1] ... players[n]; each has .number and .location
 //   current_player  whose turn it is
+//   default_player  fields set on it (default_player.money = 100) are copied to
+//                   every player when the game starts; default_player.location
+//                   replaces the usual starting tile, tiles[1]
 
 // Creates the following builtin functions:
 //   advance(steps)               move current_player forward
@@ -69,7 +72,8 @@ private:
     ObjectPtr board;
     ObjectPtr tiles;
     ObjectPtr players;
-    ObjectPtr currentPlayer;     // nullptr until the game starts
+    ObjectPtr defaultPlayer;
+    ObjectPtr currentPlayer;    // nullptr until the game starts
     size_t currentPosition = 0;  // currentPlayer's position in `players`
 };
 

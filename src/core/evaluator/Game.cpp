@@ -50,11 +50,13 @@ Game::Game(Evaluator& evaluator, Console& console, unsigned randomSeed)
 
     tiles = std::make_shared<Object>();
     players = std::make_shared<Object>();
+    defaultPlayer = std::make_shared<Object>();
 
     evaluator.defineGlobal("settings", Value::object(settings));
     evaluator.defineGlobal("board", Value::object(board));
     evaluator.defineGlobal("tiles", Value::object(tiles));
     evaluator.defineGlobal("players", Value::object(players));
+    evaluator.defineGlobal("default_player", Value::object(defaultPlayer));
 
     defineBuiltin("advance", [this](const std::vector<Value>& args, SourceLocation loc) { return builtinAdvance(args, loc); });
     defineBuiltin("random",  [this](const std::vector<Value>& args, SourceLocation loc) { return builtinRandom(args, loc); });
@@ -95,8 +97,14 @@ void Game::createPlayers(int count) {
     players->clearItems();
     for (int number = 1; number <= count; number++) {
         ObjectPtr player = std::make_shared<Object>();
-        player->setField("number", Value::number(number));
-        player->setField("location", tiles->getItem(1));  // everyone starts on tile 1
+        player->setField("location", tiles->getItem(1));  // everyone starts on tile 1...
+
+        // ...unless default_player says otherwise. Values are copied as they are, so an
+        // array (default_player.cards = {}) would be one array shared by every player.
+        for (const auto& [name, value] : defaultPlayer->getFields()) {
+            player->setField(name, value);
+        }
+        player->setField("number", Value::number(number));  // set last so it can't be overridden
         players->addItem(Value::object(player));
     }
 }

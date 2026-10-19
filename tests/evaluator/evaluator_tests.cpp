@@ -352,6 +352,30 @@ void testForEachSetsPlayerFields() {
     checkTrue("foreach sets a field on every player", contains(session.output.str(), "coins 3 3"));
 }
 
+// default_player through the real parser: every player starts with its fields,
+// but each player gets their own copy.
+void testDefaultPlayer() {
+    std::string source =
+        "settings.min_players = 2\n"
+        "settings.max_players = 2\n"
+        "board.num_tiles = 5\n"
+        "default_player.money = 100\n"
+        "default_player.location = tiles[3]\n"
+        "gameloop = func():\n"
+        "    players[1].money = players[1].money - 30\n"
+        "    print(\"money\", players[1].money, players[2].money)\n"
+        "    win()\n";
+    std::unique_ptr<ASTNode> ast = Parser().parse(Tokenizer::instance().tokenize(source));
+    const auto* code = dynamic_cast<const ProgramASTNode*>(ast.get());
+    checkTrue("default_player program parses", code != nullptr);
+    if (code == nullptr) return;
+
+    GameSession session;
+    checkText("default_player program plays without errors", gameErrorFrom(session, *code), "no error");
+    checkTrue("default_player fields are copied, not shared", contains(session.output.str(), "money 70 100"));
+    checkTrue("default_player.location sets the starting tile", contains(session.output.str(), "[3 P1 P2]"));
+}
+
 void testFunctions() {
     Session session;
     auto code = program(
@@ -736,6 +760,7 @@ void run_evaluator_tests() {
     testIfElseAndLoops();
     testForEach();
     testForEachSetsPlayerFields();
+    testDefaultPlayer();
     testFunctions();
     testObjectsAndLists();
     testRuntimeErrors();

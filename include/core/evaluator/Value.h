@@ -85,6 +85,8 @@ public:
     // precond: hasField(name)
     const Value& getField(const std::string& name) const { return fields.at(name); }
 
+    const std::map<std::string, Value>& getFields() const { return fields; }
+
     void setField(const std::string& name, const Value& value) {
         // The hook runs first so it can reject a bad value (see Game::createTiles).
         if (onFieldSet) onFieldSet(name, value);
