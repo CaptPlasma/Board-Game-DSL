@@ -46,7 +46,7 @@ private:
 
 class LiteralExprASTNode : public ExprASTNode {
 public:
-    enum class Type {Number, Boolean, String};
+    enum class Type {Number, Boolean, String, None};
 
     LiteralExprASTNode(Type t, std::string_view val, SourceLocation loc = {})
         : ExprASTNode(loc), literalType(t), value(std::move(val)) {}
@@ -320,7 +320,7 @@ public:
     ExprErrorASTNode(std::string message = "error", SourceLocation loc = {})
         : ErrorASTNode(message, loc), ExprASTNode(loc) {}
         
-    void accept(ASTVisitor& visitor) const override {ErrorASTNode::accept(visitor);};
+    void accept(ASTVisitor& visitor) const override {ErrorASTNode::accept(visitor);}
 };
 
 class FuncErrorASTNode : public ErrorASTNode, public FunctionExprASTNode {
@@ -328,7 +328,7 @@ public:
     FuncErrorASTNode(std::string message = "error", SourceLocation loc = {})
         : ErrorASTNode(message, loc), FunctionExprASTNode({}, nullptr, loc) {}
     
-    void accept(ASTVisitor& visitor) const override {ErrorASTNode::accept(visitor);};
+    void accept(ASTVisitor& visitor) const override {ErrorASTNode::accept(visitor);}
 };
 
 #endif

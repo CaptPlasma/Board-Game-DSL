@@ -244,6 +244,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
         case TokenType::TOKEN_NUMBER:
         case TokenType::TOKEN_STRING:
         case TokenType::TOKEN_BOOL:
+        case TokenType::TOKEN_NONE:
             root = createIdLiteralNode(stream);
             break;
             
@@ -313,6 +314,7 @@ std::unique_ptr<ExprASTNode> parseExprStatement(TokenStream& stream, bool inside
             case TokenType::TOKEN_NUMBER:
             case TokenType::TOKEN_STRING:
             case TokenType::TOKEN_BOOL:
+            case TokenType::TOKEN_NONE:
                 placeLtRNodeByPrecedence(root, createIdLiteralNode(stream), 0, true);
                 break;
 
