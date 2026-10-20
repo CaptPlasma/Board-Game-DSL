@@ -47,9 +47,11 @@ Write a script for the game with the language in any text editor, then save it a
 Then, in the terminal, pass the file's path to the built executable as follows.
 
 ```bash
-./build/cli.exe <path-to-file>
+./build/cli.exe <path/to/file> <seed>
 ```
 On macOS and Linux, the executable is `./build/cli`, without `.exe`.
+
+<seed> is optional, and if left empty will use a random seed.
 
 The current version of the game is viewed and played in the terminal. Players can answer questions, such as the number of players or which option to choose, by typing a number and pressing `Enter`.
 
