@@ -166,7 +166,7 @@ void placeLtRNodeByPrecedence(std::unique_ptr<ExprASTNode>& root, std::unique_pt
             if (n->getChild() != nullptr) throw std::runtime_error("Parser.cpp placeLtrNodeByPrecedence found unexpected node");
             n->setChild(std::move(node));
         }
-        if (!is_val_or_rtl) {
+        else {
             if (n->getChild() == nullptr) throw std::runtime_error("Parser.cpp placeLtrNodeByPrecedence expected node but no node exists");
             else if (BinaryExprASTNode* raw_bp = dynamic_cast<BinaryExprASTNode*>(node.get())) {
                 node.release();
@@ -180,7 +180,6 @@ void placeLtRNodeByPrecedence(std::unique_ptr<ExprASTNode>& root, std::unique_pt
             }
             else throw std::runtime_error("Parser.cpp placeLtrNodeByPrecedence got non-value and non-rtl node that is neither binary expr nor call expr");
         }
-        n->setChild(std::move(node));
     }
     else {
         throw std::runtime_error("Parser.cpp placeLtRNodeByPrecedence found lower precedence expression that is non-binary and non-unary");
