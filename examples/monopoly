@@ -119,7 +119,7 @@ move_to = func(n, may_collect):
         collect_salary()
     target = tiles[n]
     current_player.location = target
-    print("Player " + current_player.number + " moves to " + target.label + ".")
+    print("Player " + current_player.number + " moves to " + target.alias + ".")
     land = target.on_land
     land()
 
@@ -255,18 +255,18 @@ give_assets = func(payer, creditor):
 
 offer_purchase = func(tile):
     if current_player.money < tile.price:
-        print(tile.label + " costs $" + tile.price + ", but you only have $" + current_player.money + ".")
+        print(tile.alias + " costs $" + tile.price + ", but you only have $" + current_player.money + ".")
         return
-    print(tile.label + " costs $" + tile.price + ". You have $" + current_player.money + ".")
+    print(tile.alias + " costs $" + tile.price + ". You have $" + current_player.money + ".")
     print()
     options current_player, "Do you want to buy it?":
         "Buy it":
             current_player.money = current_player.money - tile.price
             tile.owner = current_player
-            print("You bought " + tile.label + ".")
+            print("You bought " + tile.alias + ".")
             show_money(current_player)
         "Do not buy it":
-            print("You did not buy " + tile.label + ".")
+            print("You did not buy " + tile.alias + ".")
 
 rent_for = func(tile, rule):
     if tile.kind == "railroad":
@@ -305,15 +305,15 @@ rent_for = func(tile, rule):
 deed_landing = func(tile):
     rule = card_rule
     card_rule = "none"
-    print("You landed on " + tile.label + ".")
+    print("You landed on " + tile.alias + ".")
     if tile.owner == none:
         offer_purchase(tile)
         return
     if tile.owner == current_player:
-        print("You own " + tile.label + ".")
+        print("You own " + tile.alias + ".")
         return
     if tile.mortgaged:
-        print(tile.label + " is mortgaged, so no rent is due.")
+        print(tile.alias + " is mortgaged, so no rent is due.")
         return
     amount = rent_for(tile, rule)
     if rule == "double":
@@ -389,13 +389,13 @@ build_in_group = func(who, group):
             return
         hotels_left = hotels_left - 1
         houses_left = houses_left + 4
-        print("You build a hotel on " + best.label + " for $" + cost + ".")
+        print("You build a hotel on " + best.alias + " for $" + cost + ".")
     else:
         if houses_left == 0:
             print("The bank has no houses left.")
             return
         houses_left = houses_left - 1
-        print("You build a house on " + best.label + " for $" + cost + ".")
+        print("You build a house on " + best.alias + " for $" + cost + ".")
     best.houses = best.houses + 1
     who.money = who.money - cost
     refresh_alias(best)
@@ -424,10 +424,10 @@ sell_in_group = func(who, group):
             return
         hotels_left = hotels_left + 1
         houses_left = houses_left - 4
-        print("You sell the hotel on " + best.label + " for $" + refund + ".")
+        print("You sell the hotel on " + best.alias + " for $" + refund + ".")
     else:
         houses_left = houses_left + 1
-        print("You sell a house on " + best.label + " for $" + refund + ".")
+        print("You sell a house on " + best.alias + " for $" + refund + ".")
     best.houses = best.houses - 1
     who.money = who.money + refund
     refresh_alias(best)
@@ -444,17 +444,17 @@ mortgage_in_group = func(who, group):
             if not t.mortgaged:
                 found = True
                 value = t.price / 2
-                print(t.label + " can be mortgaged for $" + value + ".")
+                print(t.alias + " can be mortgaged for $" + value + ".")
                 print()
                 options current_player, "Mortgage this property?":
                     "Mortgage it":
                         t.mortgaged = True
                         who.money = who.money + value
                         refresh_alias(t)
-                        print("You mortgaged " + t.label + ".")
+                        print("You mortgaged " + t.alias + ".")
                         show_money(who)
                     "Skip":
-                        print("You skipped " + t.label + ".")
+                        print("You skipped " + t.alias + ".")
     if not found:
         print("You have nothing to mortgage in this group.")
 
@@ -467,7 +467,7 @@ unmortgage_in_group = func(who, group):
                 value = t.price / 2
                 interest = interest_on(value)
                 cost = value + interest
-                print(t.label + " costs $" + cost + " to unmortgage.")
+                print(t.alias + " costs $" + cost + " to unmortgage.")
                 print()
                 options current_player, "Unmortgage this property?":
                     "Unmortgage it":
@@ -477,10 +477,10 @@ unmortgage_in_group = func(who, group):
                             t.mortgaged = False
                             who.money = who.money - cost
                             refresh_alias(t)
-                            print("You unmortgaged " + t.label + ".")
+                            print("You unmortgaged " + t.alias + ".")
                             show_money(who)
                     "Skip":
-                        print("You skipped " + t.label + ".")
+                        print("You skipped " + t.alias + ".")
     if not found:
         print("You have nothing mortgaged in this group.")
 
@@ -520,7 +520,7 @@ show_assets = func(who):
     print("Player " + who.number + " has $" + who.money + " and " + who.jail_cards + " Get Out of Jail Free card(s).")
     foreach t in tiles:
         if t.owner == who:
-            line = "  " + t.label
+            line = "  " + t.alias
             if t.houses == 5:
                 line = line + " (hotel)"
             else:
@@ -737,7 +737,7 @@ land_on_go = func():
 make_space = func(n, name, handler):
     t = tiles[n]
     t.name = name
-    t.label = name + " (tile " + n + ")"
+    t.alias = name + " (tile " + n + ")"
     t.on_land = handler
 
 // the board can only show these colours, so each group gets the closest one
@@ -762,7 +762,7 @@ make_property = func(n, name, group, price, house_cost, base, r1, r2, r3, r4, ho
     t = tiles[n]
     t.kind = "property"
     t.name = name
-    t.label = name + " (tile " + n + ")"
+    t.alias = name + " (tile " + n + ")"
     t.group = group
     t.color = color_for(group)
     t.price = price
@@ -779,7 +779,7 @@ make_railroad = func(n, name):
     t = tiles[n]
     t.kind = "railroad"
     t.name = name
-    t.label = name + " (tile " + n + ")"
+    t.alias = name + " (tile " + n + ")"
     t.group = "railroad"
     t.price = 200
     t.on_land = land_on_deed
@@ -788,7 +788,7 @@ make_utility = func(n, name):
     t = tiles[n]
     t.kind = "utility"
     t.name = name
-    t.label = name + " (tile " + n + ")"
+    t.alias = name + " (tile " + n + ")"
     t.group = "utility"
     t.price = 150
     t.on_land = land_on_deed
@@ -797,7 +797,7 @@ make_utility = func(n, name):
 foreach init_tile in tiles:
     init_tile.kind = "space"
     init_tile.name = ""
-    init_tile.label = ""
+    init_tile.alias = ""
     init_tile.group = "none"
     init_tile.owner = none
     init_tile.houses = 0
