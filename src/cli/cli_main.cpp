@@ -26,11 +26,19 @@ std::string pathToString(std::string filepath) {
 
 int main (int argc, char* argv[]) {
     std::string raw_code;
+    unsigned seed;
 
-    if (argc > 1) {
+    if (argc >= 2) {
         raw_code = pathToString(argv[1]);
-    } else {
-        raw_code = std::string((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
+        if (argc >= 3) {
+            seed = std::stoi(argv[2]);
+            std::cout << "Using set seed: " << seed << std::endl;
+        }
+        else seed = time(nullptr);
+    }
+    else {
+        std::cout << "Usage: cli.exe \"path/to/file\" seed" << std::endl;
+        return 1;
     }
 
     try {
@@ -49,7 +57,7 @@ int main (int argc, char* argv[]) {
 
         Console console(std::cin, std::cout);
         Evaluator evaluator(console);
-        Game game(evaluator, console, rand());
+        Game game(evaluator, console, seed);
 
         game.run(*program);
     } catch (const std::exception& e) {
