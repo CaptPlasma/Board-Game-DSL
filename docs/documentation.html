@@ -42,7 +42,7 @@
   /* ---------- top tab bar ---------- */
   .topbar {
     position: sticky; top: 0; z-index: 10;
-    height: 48px; display: flex; align-items: center; gap: 4px;
+    min-height: 48px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
     padding: 0 16px; background: var(--sidebar); border-bottom: 1px solid var(--border);
   }
   .topbar .brand { font-weight: 600; margin-right: 20px; }
@@ -114,10 +114,47 @@
     border-radius: 10px; padding: 1px 8px; margin-left: 6px;
   }
 
+  /* ---------- search ---------- */
+  .search { position: relative; margin-left: auto; padding: 6px 0; }
+  .search input {
+    width: 260px; max-width: 60vw; padding: 6px 10px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font: inherit; font-size: 14px;
+  }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .search-results {
+    position: absolute; right: 0; top: calc(100% + 2px); width: 420px; max-width: calc(100vw - 32px);
+    max-height: 70vh; overflow-y: auto; z-index: 20;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.15); padding: 4px;
+  }
+  .search-results a {
+    display: block; padding: 8px 10px; border-radius: 6px; color: var(--text); text-decoration: none;
+  }
+  .search-results a:hover, .search-results a.selected { background: var(--sidebar); }
+  .search-results .r-title { font-weight: 600; font-size: 14px; }
+  .search-results .r-tab { font-size: 12px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+  .search-results .r-snippet { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .search-results mark { background: var(--warn-bg); color: inherit; border-radius: 2px; }
+  .search-results .r-empty { padding: 8px 10px; font-size: 14px; color: var(--muted); }
+
+  /* terminal-style sample output with the board's colours */
+  .terminal { background: #0d1117; color: #e6edf3; border-color: #3d444d; }
+  .terminal .t-red { color: #ff7b72; }
+  .terminal .t-green { color: #7ee787; }
+  .terminal .t-yellow { color: #e3b341; }
+  .terminal .t-blue { color: #79c0ff; }
+  .terminal .t-magenta { color: #d2a8ff; }
+  .terminal .t-cyan { color: #56d4dd; }
+
   @media (max-width: 760px) {
     .layout { display: block; }
     nav { position: static; width: auto; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
     main { padding: 24px 16px 80px; }
+    .topbar { position: static; }
+    .search { margin-left: 0; width: 100%; }
+    .search input { width: 100%; max-width: none; }
+    nav { top: 0; }
   }
 </style>
 </head>
@@ -125,14 +162,20 @@
 
 <header class="topbar">
   <span class="brand">Board Game DSL</span>
-  <a class="tab" data-tab="manual" href="#manual">Manual</a>
-  <a class="tab" data-tab="api" href="#api">Scripting API</a>
+  <a class="tab" data-tab="start" href="#start">Getting Started</a>
+  <a class="tab" data-tab="language" href="#language">Language</a>
+  <a class="tab" data-tab="display" href="#display">Display</a>
+  <a class="tab" data-tab="builtins" href="#builtins">Built-ins</a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Search the docs ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div class="search-results" id="search-results" hidden></div>
+  </div>
 </header>
 
 <!-- =========================================================== -->
-<!-- MANUAL                                                      -->
+<!-- GETTING STARTED                                             -->
 <!-- =========================================================== -->
-<div class="layout" data-panel="manual">
+<div class="layout" data-panel="start">
 
 <nav>
   <h3>Getting started</h3>
@@ -140,46 +183,15 @@
   <a href="#example">Example program</a>
   <a href="#tutorial">Tutorial: your first game</a>
 
-  <h3>Lexical rules</h3>
-  <a href="#comments">Comments</a>
-  <a href="#identifiers">Identifiers</a>
-  <a href="#keywords">Keywords</a>
-  <a href="#numbers">Numbers</a>
-  <a href="#strings">Strings</a>
-  <a href="#booleans">Booleans</a>
-  <a href="#none">None</a>
-  <a href="#indentation">Indentation</a>
-
-  <h3>Variables and data</h3>
-  <a href="#variables">Variables</a>
-  <a href="#properties">Properties</a>
-  <a href="#arrays">Arrays</a>
-
-  <h3>Operators</h3>
-  <a href="#precedence">Operator precedence</a>
-  <a href="#special">Special operators</a>
-  <a href="#arithmetic">Arithmetic operators</a>
-  <a href="#comparison">Comparison operators</a>
-  <a href="#logical">Logical/Boolean operators</a>
-
-  <h3>Control flow</h3>
-  <a href="#if">Conditionals</a>
-  <a href="#loops">Loops</a>
-  <a href="#options">Player choices</a>
-  <a href="#functions">Functions</a>
-
-  <h3>Appendix</h3>
-  <a href="#errors">Errors</a>
+  <h3>Where to go next</h3>
+  <a href="#language">Language</a>
+  <a href="#display">Display</a>
+  <a href="#builtins">Built-ins</a>
 </nav>
 
 <main>
 
-<h1>Manual</h1>
-
-<p class="provisional">
-  Sections marked <span class="badge">To be implemented</span> describe features the parser and
-  interpreter have not finalized. They may change.
-</p>
+<h1>Getting Started</h1>
 
 <!-- ====================================================== -->
 <h2 id="overview">Overview</h2>
@@ -188,6 +200,14 @@ in which players move pieces along a single track, such as Snakes and Ladders an
 <p>Its syntax is modelled on Python: code blocks are defined by line breaks and indentation,
 and game objects are accessed with dot notation.</p>
 <p>The DSL is implemented in C++.</p>
+<p>This reference has four parts:</p>
+<table>
+  <tr><th>Tab</th><th>What it covers</th></tr>
+  <tr><td>Getting Started</td><td>An example game and a step-by-step tutorial.</td></tr>
+  <tr><td><a href="#language">Language</a></td><td>How the language works: syntax, variables, operators, control flow, and how a game runs.</td></tr>
+  <tr><td><a href="#display">Display</a></td><td>What players see in the terminal, and how to change it: tile names, tile colours, messages and menus.</td></tr>
+  <tr><td><a href="#builtins">Built-ins</a></td><td>Every built-in game object and function, such as <code>tiles</code>, <code>current_player</code> and <code>advance()</code>.</td></tr>
+</table>
 
 <h2 id="example">Example program</h2>
 <p>A complete 4×4 Snakes and Ladders game:</p>
@@ -351,7 +371,60 @@ gameloop = func():
 </p>
 <p>
   This is a complete, playable game, and the same program as the
-  <a href="#example">example program</a>.
+  <a href="#example">example program</a>. To make the board easier to read, for example by
+  colouring the ladder and snake tiles or giving tiles names, see <a href="#display">Display</a>.
+</p>
+
+</main>
+</div>
+
+<!-- =========================================================== -->
+<!-- LANGUAGE                                                    -->
+<!-- =========================================================== -->
+<div class="layout" data-panel="language" hidden>
+
+<nav>
+  <h3>Lexical rules</h3>
+  <a href="#comments">Comments</a>
+  <a href="#identifiers">Identifiers</a>
+  <a href="#keywords">Keywords</a>
+  <a href="#numbers">Numbers</a>
+  <a href="#strings">Strings</a>
+  <a href="#booleans">Booleans</a>
+  <a href="#none">none</a>
+  <a href="#indentation">Indentation</a>
+
+  <h3>Variables and data</h3>
+  <a href="#variables">Variables</a>
+  <a href="#properties">Properties</a>
+  <a href="#arrays">Arrays</a>
+
+  <h3>Operators</h3>
+  <a href="#precedence">Operator precedence</a>
+  <a href="#special">Special operators</a>
+  <a href="#arithmetic">Arithmetic operators</a>
+  <a href="#comparison">Comparison operators</a>
+  <a href="#logical">Logical/Boolean operators</a>
+
+  <h3>Control flow</h3>
+  <a href="#if">Conditionals</a>
+  <a href="#loops">Loops</a>
+  <a href="#options">Player choices</a>
+  <a href="#functions">Functions</a>
+
+  <h3>Running a game</h3>
+  <a href="#game-flow">How a game runs</a>
+
+  <h3>Appendix</h3>
+  <a href="#errors">Errors</a>
+</nav>
+
+<main>
+
+<h1>Language</h1>
+
+<p class="provisional">
+  Sections marked <span class="badge">To be implemented</span> describe features that have not been finalized.
 </p>
 
 <!-- ====================================================== -->
@@ -407,7 +480,7 @@ if                 // error: if is a keyword</code></pre>
     <tr><td>Player choices</td><td><code>options</code></td></tr>
     <tr><td>Functions</td><td><code>func</code></td></tr>
     <tr><td>Logic</td><td><code>and</code> <code>or</code> <code>not</code></td></tr>
-    <tr><td>Boolean literals</td><td><code>True</code> <code>False</code></td></tr>
+    <tr><td>Literals</td><td><code>True</code> <code>False</code> <code>none</code></td></tr>
     <tr><td>Syntactic sugar</td><td><code>set</code> <code>to</code></td></tr>
   </table>
 </div>
@@ -473,15 +546,23 @@ print("Coins: " + coins)         // prints Coins: followed by the value of coins
 </div>
 
 <div class="entry" id="none">
-  <h3>None</h3>
+  <h3>none</h3>
   <p>
-    <code>None</code> is a value that means "nothing". <code>none</code> means the same thing.
-    A function that does not <code>return</code> a value gives back <code>none</code>, and
-    setting an event property such as <a href="#tile"><code>on_land</code></a> to <code>none</code>
-    removes the event.
+    <code>none</code> is a value that means "nothing". A function that does not
+    <code>return</code> a value gives back <code>none</code>, and setting an event property
+    such as <a href="#tile"><code>on_land</code></a> to <code>none</code> removes the event.
+    A property set to <code>none</code> counts as not set for the game's own properties,
+    such as a tile's <a href="#tile-names"><code>alias</code></a> or <a href="#tile-colors"><code>color</code></a>.
   </p>
   <div class="label">Example</div>
-  <pre><code>tiles[6].on_land = none   // landing on tile 6 does nothing again</code></pre>
+  <pre><code>tiles[6].on_land = none   // landing on tile 6 does nothing again
+if tiles[6].owner == none:
+  print("Nobody owns tile 6")</code></pre>
+  <div class="label">Notes</div>
+  <p>
+    <code>none</code> is a keyword. <code>None</code> also currently means nothing, but it is a
+    predefined variable rather than a keyword, so it can be reassigned. Use <code>none</code>.
+  </p>
 </div>
 
 <div class="entry" id="indentation">
@@ -495,8 +576,9 @@ print("Coins: " + coins)         // prints Coins: followed by the value of coins
     <li>Any consistent number of spaces works. A tab counts as 4 spaces.</li>
     <li>When a block ends, the new line must return exactly to an earlier indentation level.</li>
     <li>
-      Inside parentheses <code>( )</code> or square brackets <code>[ ]</code>, line breaks and
-      indentation are ignored, so a long expression or argument list can span several lines.
+      Inside parentheses <code>( )</code>, square brackets <code>[ ]</code> or curly braces
+      <code>{ }</code>, line breaks and indentation are ignored, so a long expression, argument
+      list or array can span several lines.
     </li>
   </ul>
   <div class="label">Example</div>
@@ -541,15 +623,20 @@ coins = "none left" // coins now holds a string</code></pre>
     A variable assigned outside every function is <strong>global</strong> and can be used anywhere.
     Parameters, and variables first assigned inside a function, are <strong>local</strong>:
     they exist only while that call runs. If a global with the same name already exists,
-    assigning to it inside a function changes the global instead. <code>if</code> and
-    <code>while</code> blocks do not create their own variables; they use the variables of the
-    code around them.
+    assigning to it inside a function changes the global instead. <code>if</code>,
+    <code>while</code> and <code>foreach</code> blocks do not create their own variables; they
+    use the variables of the code around them.
   </p>
   <pre><code>score = 0                    // global
 add_points = func(n):        // n is local
   bonus = 5                  // bonus is local; it is gone after the call
   score = score + n + bonus  // score already exists globally, so the global changes
 add_points(10)               // score is now 15</code></pre>
+  <p>
+    Because a function can only change a global that already exists, create every global you
+    plan to change at the top of the program, even if it starts as <code>0</code> or
+    <code>False</code>.
+  </p>
 </div>
 
 <div class="entry" id="properties">
@@ -561,7 +648,7 @@ object.property = expression</code></pre>
     A property is a named value that belongs to a game object, such as a player's
     <code>location</code> or a tile's <code>on_land</code>. The dot <code>.</code> reads or
     assigns it: the name on the left is the object, and the name on the right is the property.
-    The built-in properties of each game object are listed in the <a href="#api">Scripting API</a>.
+    The built-in properties of each game object are listed in <a href="#builtins">Built-ins</a>.
   </p>
   <ul>
     <li>Assigning to a property that does not exist yet creates it, so game objects can hold extra values of your own.</li>
@@ -584,18 +671,25 @@ name[position] = expression</code></pre>
   <p>
     An array is a single value that holds several values in order. Curly braces
     <code>{ }</code> create an array, with its values separated by commas; <code>{}</code>
-    creates an empty array. Square brackets <code>[ ]</code> read or assign one element by its
+    creates an empty array. Square brackets <code>[ ]</code> read or replace one element by its
     position. Positions are whole numbers starting at 1.
   </p>
   <p>
-    Arrays do not store their length. Keep track of how many elements an array has yourself,
-    or go through every element with <a href="#loops"><code>foreach</code></a>.
+    Arrays do not store their length. Go through every element with
+    <a href="#loops"><code>foreach</code></a>, or keep track of the length yourself.
   </p>
   <p>
     The game objects <a href="#tiles"><code>tiles</code></a> and
     <a href="#players"><code>players</code></a> are arrays.
   </p>
-  <div class="label">Array functions</div>
+  <div class="label">Example</div>
+  <pre><code>scores = {10, 20, 30}
+print(scores[2])     // 20
+scores[2] = 25       // scores is now {10, 25, 30}
+empty = {}           // an empty array
+foreach s in scores:
+  print(s)           // 10, then 25, then 30</code></pre>
+  <div class="label">Array functions <span class="badge">To be implemented</span></div>
   <table>
     <tr><th>Function</th><th>Description</th></tr>
     <tr><td><code>array.push(value)</code></td><td>Adds <em>value</em> to the end of the array.</td></tr>
@@ -603,19 +697,18 @@ name[position] = expression</code></pre>
     <tr><td><code>array.pop(position)</code></td><td>Removes the element at <em>position</em> and returns it. Later elements move back by one.</td></tr>
     <tr><td><code>array.insert(position, value)</code></td><td>Inserts <em>value</em> at <em>position</em>. Elements from that position onward move forward by one.</td></tr>
   </table>
-  <div class="label">Example</div>
-  <pre><code>scores = {10, 20, 30}
-scores[2]            // 20
-scores[2] = 25       // scores is now {10, 25, 30}
-scores.push(40)      // {10, 25, 30, 40}
-last = scores.pop()  // last is 40; scores is {10, 25, 30}
-scores.insert(1, 5)  // {5, 10, 25, 30}
-scores.pop(2)        // removes 10; scores is {5, 25, 30}
-empty = {}           // an empty array</code></pre>
+  <p>
+    Until these exist, an array keeps the number of elements it was created with: elements
+    can be replaced, but not added or removed.
+  </p>
+  <div class="label">Notes</div>
+  <ul>
+    <li>Two arrays are equal with <code>==</code> only if they are the same array, not just arrays with the same elements.</li>
+    <li>Assigning an array to another variable does not copy it: both names refer to the same array.</li>
+  </ul>
   <div class="label">Errors</div>
   <ul>
     <li>A position is not a whole number, or is outside the array.</li>
-    <li><code>pop()</code> is used on an empty array.</li>
   </ul>
 </div>
 
@@ -708,7 +801,7 @@ total = (a + b) * 2                // adds a and b first, then doubles the resul
   <p>
     <code>==</code> and <code>!=</code> work on any two values. Values of different types are
     never equal, so <code>4 == "4"</code> is <code>False</code>. String comparison is
-    case-sensitive. Game objects, such as tiles, are equal only if they are the same object.
+    case-sensitive. Game objects and arrays are equal only if they are the same object.
   </p>
   <pre><code>"Apple" == "Banana"    // returns False
 "Banana" == "Banana"   // returns True
@@ -799,9 +892,9 @@ foreach name in array:
     <code>False</code> from the start, the block never runs.
   </p>
   <p>
-    A <code>foreach</code> loop runs its block once
-    for every element of an <a href="#arrays">array</a>. On each pass, the name after
-    <code>foreach</code> refers to the current element.
+    A <code>foreach</code> loop runs its block once for every element of an
+    <a href="#arrays">array</a>, in order. On each pass, the name after <code>foreach</code>
+    is assigned the current element.
   </p>
   <p>
     <code>break</code> exits the loop immediately. Using <code>break</code> outside a loop is
@@ -815,6 +908,13 @@ while count &lt;= 3:                             // repeat while count is 3 or l
 foreach tile in tiles:                         // go through every tile on the board
   if tile == current_player.location:          // stop once the player's tile is found
     break</code></pre>
+  <div class="label">Notes</div>
+  <p>
+    The <code>foreach</code> name is an ordinary variable, assigned with the normal
+    <a href="#scope">scope rules</a>. It still exists after the loop ends, holding the last
+    element. At the top level it becomes a global, and inside a function it changes a global
+    with the same name if one exists, so pick a name that is not already in use.
+  </p>
 </div>
 
 <div class="entry" id="options">
@@ -827,13 +927,14 @@ foreach tile in tiles:                         // go through every tile on the b
     statements</code></pre>
   <p>
     An <code>options</code> statement asks a player to choose between several actions.
-    It shows <em>prompt</em>, followed by a numbered menu with one entry for each choice.
-    When the player picks a choice, the statements under that choice run, and then the
-    program continues after the whole <code>options</code> block.
+    It shows <em>prompt</em>, followed by a numbered menu with one entry for each choice, and
+    waits until a choice is made (see <a href="#menus">Menus</a> for how it looks).
+    The statements under that choice then run, and the program continues after the whole
+    <code>options</code> block.
   </p>
   <ul>
     <li><em>player</em> is the player who makes the choice, usually <a href="#current-player"><code>current_player</code></a>.</li>
-    <li><em>prompt</em> is a string shown above the menu.</li>
+    <li><em>prompt</em> is a string shown above the menu. It must be written as a string in quotes; it cannot be built with <code>+</code>.</li>
     <li>Each choice is a string, which is the menu entry's label, followed by <code>:</code> and an indented block.</li>
     <li>There must be at least one choice.</li>
   </ul>
@@ -848,8 +949,12 @@ foreach tile in tiles:                         // go through every tile on the b
     win()</code></pre>
   <div class="label">Notes</div>
   <p>
-    <span class="badge">To be implemented</span> The interpreter currently ignores <em>player</em>
-    and shows the menu as numbered text. Whoever is at the keyboard types the number of their choice.
+    To show changing information with a menu, such as a price, <a href="#print"><code>print</code></a>
+    it on the line before the <code>options</code> statement.
+  </p>
+  <p>
+    <span class="badge">To be implemented</span> The interpreter currently ignores <em>player</em>.
+    Whoever is at the keyboard types the number of their choice.
   </p>
 </div>
 
@@ -910,10 +1015,39 @@ advance(roll_two_dice())                   // move by the total of both dice</co
 </div>
 
 <!-- ====================================================== -->
+<h2 id="game-flow">How a game runs</h2>
+<p>
+  A game file is a program that sets up the game, followed by a game loop that the game runs
+  turn after turn. When a game file is run, these steps happen in order:
+</p>
+<ol>
+  <li><strong>Setup:</strong> all top-level code runs once, from the first line to the last. This is where
+    <a href="#settings"><code>settings</code></a>, <a href="#board"><code>board</code></a>,
+    <a href="#tiles"><code>tiles</code></a>, <a href="#default-player"><code>default_player</code></a>
+    and <a href="#gameloop"><code>gameloop</code></a> are set. No player exists yet, so
+    <code>current_player</code>, <code>advance()</code> and <code>win()</code> cannot be used here.</li>
+  <li><strong>Checks:</strong> the game checks that the board has tiles, that <code>gameloop</code> is a
+    function, and that the player counts in <code>settings</code> are valid.</li>
+  <li><strong>Start:</strong> the title is shown, and the game asks how many players there are if
+    <code>max_players</code> is greater than <code>min_players</code>.</li>
+  <li><strong>Players are created:</strong> each player starts on <code>tiles[1]</code>, gets a copy of every
+    property of <code>default_player</code>, and gets its <code>number</code>.</li>
+  <li><strong>Turns:</strong> for each player in order, the board is shown,
+    <code>current_player</code> is set, and <code>gameloop</code> is called. After the last
+    player, it starts again from player 1. A turn ends when <code>gameloop</code> finishes or
+    <a href="#endturn"><code>endturn()</code></a> is called.</li>
+  <li><strong>End:</strong> the game ends when <a href="#win"><code>win()</code></a> is called, and
+    <code>current_player</code> is announced as the winner.</li>
+</ol>
+<p>
+  Everything the game shows on screen during these steps is described in <a href="#display">Display</a>.
+</p>
+
+<!-- ====================================================== -->
 <h2 id="errors">Appendix: Errors</h2>
 <p>
   Errors stop the program and show a message. Errors specific to a game object or built-in
-  function are listed on that item's page in the <a href="#api">Scripting API</a>.
+  function are listed on that item's page in <a href="#builtins">Built-ins</a>.
 </p>
 
 <h3>Errors in the program text</h3>
@@ -946,15 +1080,232 @@ Syntax error at LINE:COLUMN: bad indentation</code></pre>
   <tr><td>break outside a loop</td><td><code>break</code> is used where there is no loop.</td><td><code>break</code> at top level</td></tr>
   <tr><td>return outside a function</td><td><code>return</code> is used at top level.</td><td><code>return 5</code> at top level</td></tr>
   <tr><td>Too many nested calls</td><td>Functions call each other more than 200 levels deep, usually a function calling itself forever.</td><td><code>f = func(): f()</code></td></tr>
+  <tr><td>Unknown color</td><td>A tile's <code>color</code> is not one of the allowed colours. Shown when the board is drawn.</td><td><code>tiles[2].color = "orange"</code></td></tr>
 </table>
 
 </main>
 </div>
 
 <!-- =========================================================== -->
-<!-- SCRIPTING API                                               -->
+<!-- DISPLAY                                                     -->
 <!-- =========================================================== -->
-<div class="layout" data-panel="api" hidden>
+<div class="layout" data-panel="display" hidden>
+
+<nav>
+  <h3>Display</h3>
+  <a href="#display-overview">What players see</a>
+  <a href="#board-view">The board</a>
+  <a href="#tile-names">Tile names</a>
+  <a href="#tile-colors">Tile colours</a>
+  <a href="#game-messages">Game messages</a>
+  <a href="#own-messages">Your own messages</a>
+  <a href="#menus">Menus</a>
+  <a href="#display-example">Example</a>
+</nav>
+
+<main>
+
+<h1>Display</h1>
+
+<p>
+  Games are played in a terminal. This tab describes everything the game shows on screen,
+  and the properties and functions that change it.
+</p>
+
+<!-- ====================================================== -->
+<h2 id="display-overview">What players see</h2>
+<p>When a game starts, the title is shown, followed by a question about the number of players:</p>
+<pre class="terminal"><code>=== 4x4 Snakes and Ladders ===
+How many players? (1-4): 2</code></pre>
+<p>
+  The question is skipped if <a href="#settings"><code>settings.min_players</code></a> and
+  <code>settings.max_players</code> are the same. Then, at the start of every turn, the game
+  shows a blank line, <a href="#board-view">the board</a>, and whose turn it is:
+</p>
+<pre class="terminal"><code>[1 P2] [2] [3] [4] [5 P1] [6] [7] [8] [9] [10]
+[11] [12] [13] [14] [15] [16]
+--- Player 1's turn ---</code></pre>
+<p>
+  Everything after that line comes from the turn itself: <a href="#menus">menus</a>,
+  <a href="#game-messages">messages from the game</a>, and <a href="#own-messages">your own messages</a>.
+</p>
+
+<!-- ====================================================== -->
+<h2 id="board-view">The board</h2>
+<p>
+  The board is shown as rows of 10 cells, in tile order. Each cell is written as
+  <code>[name P1 P2 ...]</code>:
+</p>
+<ul>
+  <li><em>name</em> is the tile's <a href="#tile-names"><code>alias</code></a> if it has one, or its number otherwise.</li>
+  <li><code>P1</code>, <code>P2</code>, ... are the players standing on that tile.</li>
+  <li>The cell is drawn in the tile's <a href="#tile-colors"><code>color</code></a>, if it has one.</li>
+</ul>
+<p>The board is drawn automatically at the start of every turn; it cannot be drawn on demand.</p>
+
+<!-- ====================================================== -->
+<div class="entry" id="tile-names">
+  <h2>Tile names</h2>
+  <div class="label">Syntax</div>
+  <pre><code>tiles[n].alias = "name"</code></pre>
+  <p>
+    A tile's <code>alias</code> is the name shown for it on the board and in move messages,
+    instead of its number. Set it to <a href="#none"><code>none</code></a> to go back to the number.
+  </p>
+  <div class="label">Example</div>
+  <pre><code>tiles[1].alias = "Start"
+tiles[16].alias = "Finish"</code></pre>
+  <pre class="terminal"><code>[Start P1 P2] [2] [3] ... [15] [Finish]
+Player 1 moves 4 to tile 5
+Player 2 moves 15 to Finish</code></pre>
+  <div class="label">Notes</div>
+  <ul>
+    <li>Long aliases make the board wide, since every cell gets longer. Short names work best.</li>
+    <li>The alias is only for display. Tiles are still reached by number: <code>tiles[16]</code>.</li>
+  </ul>
+</div>
+
+<!-- ====================================================== -->
+<div class="entry" id="tile-colors">
+  <h2>Tile colours</h2>
+  <div class="label">Syntax</div>
+  <pre><code>tiles[n].color = "colour"</code></pre>
+  <p>
+    A tile's <code>color</code> sets the colour its cell is drawn in on the board, and the
+    colour of its name in move messages. Tiles without a colour are drawn in the terminal's
+    normal text colour. Set it to <a href="#none"><code>none</code></a> to remove the colour.
+  </p>
+  <div class="label">Allowed colours</div>
+  <table>
+    <tr><th>Colour</th><th>Shown as</th></tr>
+    <tr><td><code>"black"</code></td><td>Black</td></tr>
+    <tr><td><code>"red"</code></td><td>Red</td></tr>
+    <tr><td><code>"green"</code></td><td>Green</td></tr>
+    <tr><td><code>"yellow"</code></td><td>Yellow</td></tr>
+    <tr><td><code>"brown"</code></td><td>Yellow (the same as <code>"yellow"</code>)</td></tr>
+    <tr><td><code>"blue"</code></td><td>Blue</td></tr>
+    <tr><td><code>"magenta"</code></td><td>Magenta</td></tr>
+    <tr><td><code>"purple"</code></td><td>Magenta (the same as <code>"magenta"</code>)</td></tr>
+    <tr><td><code>"cyan"</code></td><td>Cyan</td></tr>
+    <tr><td><code>"white"</code></td><td>White</td></tr>
+  </table>
+  <div class="label">Example</div>
+  <pre><code>tiles[2].color = "green"    // a ladder
+tiles[6].color = "red"      // a snake</code></pre>
+  <div class="label">Notes</div>
+  <ul>
+    <li>Terminals only offer these basic colours, so the exact shade depends on the terminal's colour scheme.</li>
+    <li><code>color</code> is used by the board. To group tiles in your own game logic, such as Monopoly colour groups, use a property of your own, for example <code>tiles[2].group = "brown"</code>.</li>
+  </ul>
+  <div class="label">Errors</div>
+  <ul>
+    <li><code>color</code> is not one of the allowed colours. The error appears when the board is next drawn, not on the line that sets it.</li>
+  </ul>
+</div>
+
+<!-- ====================================================== -->
+<h2 id="game-messages">Game messages</h2>
+<p>The game prints these messages by itself:</p>
+<table>
+  <tr><th>When</th><th>Message</th></tr>
+  <tr><td>The game starts</td><td><code>=== <em>title</em> ===</code></td></tr>
+  <tr><td>Each turn starts</td><td>The board, then <code>--- Player <em>N</em>'s turn ---</code></td></tr>
+  <tr><td><a href="#advance"><code>advance(n)</code></a> moves a player</td><td><code>Player <em>N</em> moves <em>n</em> to tile <em>T</em></code>, or <code>... to <em>alias</em></code> if the tile has an <a href="#tile-names">alias</a></td></tr>
+  <tr><td><a href="#win"><code>win()</code></a> is called</td><td><code>Player <em>N</em> wins!</code></td></tr>
+</table>
+<p>
+  Moving a player by setting <code>location</code> directly, as a ladder does, prints nothing.
+  Use <a href="#own-messages"><code>print</code></a> to tell players about it.
+</p>
+
+<!-- ====================================================== -->
+<h2 id="own-messages">Your own messages</h2>
+<p>
+  <a href="#print"><code>print(values...)</code></a> shows any values on one line, separated by spaces.
+  Use it to explain what just happened, since the game only reports moves made with
+  <code>advance</code>.
+</p>
+<pre><code>tiles[2].on_land = func():
+  print("Ladder! You climb to tile 7.")
+  current_player.location = tiles[7]</code></pre>
+<p>
+  Numbers print without a trailing <code>.0</code>, booleans print as <code>True</code> or
+  <code>False</code>, and <code>none</code> prints as <code>none</code>. Game objects and arrays
+  print as <code>&lt;object&gt;</code>, so print their properties instead, such as
+  <code>current_player.location.number</code>.
+</p>
+
+<!-- ====================================================== -->
+<h2 id="menus">Menus</h2>
+<p>An <a href="#options"><code>options</code></a> statement shows its prompt and a numbered list of choices:</p>
+<pre><code>options current_player, "What would you like to do?":
+  "Roll the die":
+    advance(random(6))
+  "Skip my turn":
+    endturn()</code></pre>
+<pre class="terminal"><code>What would you like to do?
+  1) Roll the die
+  2) Skip my turn
+Your choice (1-2): </code></pre>
+<p>
+  The player types the number of a choice and presses <kbd>Enter</kbd>. Anything else, such as
+  a number outside the list or a word, shows
+  <code>Please enter a whole number from 1 to 2.</code> and asks again.
+</p>
+<p>
+  The prompt and the labels must be written as strings in quotes. To show something that
+  changes, such as a price, <code>print</code> it just before the menu.
+</p>
+
+<!-- ====================================================== -->
+<h2 id="display-example">Example</h2>
+<p>The <a href="#example">example program</a> with a named start and finish, and coloured ladder and snake tiles:</p>
+<pre><code>settings.title = "4x4 Snakes and Ladders"
+settings.min_players = 1
+settings.max_players = 4
+
+board.num_tiles = 16
+tiles[1].alias = "Start"
+tiles[16].alias = "Finish"
+
+// ladder: tile 2 to tile 7
+tiles[2].color = "green"
+tiles[2].on_land = func():
+  print("Ladder! You climb to tile 7.")
+  current_player.location = tiles[7]
+
+// snake: tile 6 to tile 3
+tiles[6].color = "red"
+tiles[6].on_land = func():
+  print("Snake! You slide down to tile 3.")
+  current_player.location = tiles[3]
+
+gameloop = func():
+  options current_player, "What would you like to do?":
+    "Roll the die":
+      advance(random(6))
+    "Skip my turn":
+      endturn()
+  if current_player.location == tiles[16]:
+    win()</code></pre>
+<p>A turn then looks like this:</p>
+<pre class="terminal"><code>[Start P2] <span class="t-green">[2]</span> [3] [4] [5] <span class="t-red">[6]</span> [7] [8] [9] [10]
+[11] [12] [13] [14] [15] [Finish]
+--- Player 1's turn ---
+What would you like to do?
+  1) Roll the die
+  2) Skip my turn
+Your choice (1-2): 1
+Player 1 moves 1 to <span class="t-green">tile 2</span>
+Ladder! You climb to tile 7.</code></pre>
+
+</main>
+</div>
+
+<!-- =========================================================== -->
+<!-- BUILT-INS                                                   -->
+<!-- =========================================================== -->
+<div class="layout" data-panel="builtins" hidden>
 
 <nav>
   <h3>Game objects</h3>
@@ -979,13 +1330,11 @@ Syntax error at LINE:COLUMN: bad indentation</code></pre>
 
 <main>
 
-<h1>Scripting API</h1>
+<h1>Built-ins</h1>
 
 <p class="provisional">
-  Sections marked <span class="badge">To be implemented</span> describe features the parser and
-  interpreter have not finalized. They may change.
+  Sections marked <span class="badge">To be implemented</span> describe features that have not been finalized.
 </p>
-
 
 <!-- ====================================================== -->
 <h2 id="game-objects">Game objects</h2>
@@ -1041,7 +1390,7 @@ tiles[2].on_land = func():          // correct: comes after num_tiles
   <p>
     A tile is one space on the board. Each element of the <a href="#tiles"><code>tiles</code></a> array
     is a tile, and its properties control what happens when a player moves along or
-    lands on it.
+    lands on it, and how it is shown.
   </p>
   <table>
     <tr><th>Property</th><th>Type</th><th>Description</th></tr>
@@ -1075,6 +1424,16 @@ tiles[2].on_land = func():          // correct: comes after num_tiles
         numbered one higher. The last tile has no next tile unless this is set.
       </td>
     </tr>
+    <tr>
+      <td><code>alias</code></td>
+      <td>string</td>
+      <td>The name shown for the tile on the board and in move messages. Optional; without it, the tile's number is shown. See <a href="#tile-names">Tile names</a>.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>string</td>
+      <td>The colour the tile is drawn in. Optional; must be one of the allowed colours. See <a href="#tile-colors">Tile colours</a>.</td>
+    </tr>
   </table>
   <div class="label">Notes</div>
   <p>
@@ -1089,10 +1448,13 @@ tiles[2].on_land = func():          // correct: comes after num_tiles
 tiles[5].on_pass = func():                // when the player moves through tile 5
   print("Passed tile 5")
 
-tiles[16].next_tile = 1                    // after tile 16, continue from tile 1</code></pre>
+tiles[16].next_tile = 1                    // after tile 16, continue from tile 1
+tiles[16].alias = "Finish"                 // show "Finish" instead of 16
+tiles[2].color = "green"                   // draw tile 2 in green</code></pre>
   <div class="label">Errors</div>
   <ul>
     <li><code>next_tile</code> is not a whole number, or is not the number of a tile on the board.</li>
+    <li><code>color</code> is not one of the allowed colours.</li>
   </ul>
 </div>
 
@@ -1142,7 +1504,8 @@ tiles[6].on_land = func():          // ...except tile 6, which has its own on_la
   <h3>player</h3>
   <p>
     One person playing the game. Players are created when the game starts, one for each
-    person playing, and every player starts on <code>tiles[1]</code>.
+    person playing. Every player starts on <code>tiles[1]</code>, with a copy of every property
+    of <a href="#default-player"><code>default_player</code></a>.
   </p>
   <table>
     <tr><th>Property</th><th>Type</th><th>Description</th></tr>
@@ -1182,17 +1545,27 @@ tiles[6].on_land = func():          // ...except tile 6, which has its own on_la
 </div>
 
 <div class="entry" id="default-player">
-  <h3>default_player <span class="badge">To be implemented</span></h3>
+  <h3>default_player</h3>
   <p>
-    Not available yet; every player currently starts on <code>tiles[1]</code>. Planned: the
-    starting values given to every player when the game begins.
+    The starting values for every player. When the game creates the players, each one gets a
+    copy of every property set on <code>default_player</code>. Use it to give players their
+    own properties, such as money, before the game starts.
   </p>
   <table>
     <tr><th>Property</th><th>Type</th><th>Description</th></tr>
-    <tr><td><code>location</code></td><td>tile</td><td>The tile every player starts on. Defaults to <code>tiles[1]</code>.</td></tr>
+    <tr><td><code>location</code></td><td>tile</td><td>The tile every player starts on. Optional; defaults to <code>tiles[1]</code>.</td></tr>
+    <tr><td><em>any</em></td><td>any</td><td>Any other property you set is copied to every player.</td></tr>
   </table>
   <div class="label">Example</div>
-  <pre><code>default_player.location = tiles[1]   // every player starts on the first tile</code></pre>
+  <pre><code>default_player.money = 1500          // every player starts with 1500
+default_player.in_jail = False
+default_player.location = tiles[1]   // every player starts on the first tile</code></pre>
+  <div class="label">Notes</div>
+  <ul>
+    <li>Properties are copied once, when the game starts. Changing <code>default_player</code> during the game does not change existing players.</li>
+    <li><code>number</code> cannot be set this way; each player's number is always set by the game.</li>
+    <li>An array or object is not copied: every player gets the same one. <code>default_player.cards = {}</code> gives all players one shared array.</li>
+  </ul>
 </div>
 
 <div class="entry" id="gameloop">
@@ -1200,21 +1573,13 @@ tiles[6].on_land = func():          // ...except tile 6, which has its own on_la
   <p>
     A function that runs once per turn, for every player. The game continues to call
     <code>gameloop</code> until <a href="#win"><code>win()</code></a> is called. Every
-    program must set <code>gameloop</code>.
+    program must set <code>gameloop</code>. See <a href="#game-flow">How a game runs</a> for
+    where it fits in a game.
   </p>
   <p>
     To let the player choose what to do on their turn, use an
     <a href="#options"><code>options</code></a> statement inside <code>gameloop</code>.
   </p>
-  <div class="label">How a game runs</div>
-  <ol>
-    <li>All top-level code runs, from the first line to the last.</li>
-    <li>The game checks the settings, the board, and <code>gameloop</code>.</li>
-    <li>The title is shown, and the game asks how many players there are if needed.</li>
-    <li>Players take turns in order: <code>current_player</code> is set and <code>gameloop</code>
-      is called. After the last player, it starts again from player 1.</li>
-    <li>The game ends when <code>win()</code> is called.</li>
-  </ol>
   <div class="label">Example</div>
   <pre><code>gameloop = func():
   coin = random(2)   // every player tosses a coin
@@ -1235,7 +1600,7 @@ tiles[6].on_land = func():          // ...except tile 6, which has its own on_la
     Moves <code>current_player</code> forward <code>n</code> tiles, one tile at a time,
     following each tile's <code>next_tile</code>. Tiles moved through trigger their
     <code>on_pass</code>, and the tile the player stops on triggers its <code>on_land</code>.
-    A message saying where the player moved is shown.
+    A <a href="#game-messages">message</a> saying where the player moved is shown.
   </p>
   <ul>
     <li>If the player reaches the last tile and it has no <code>next_tile</code>, they stop there and the remaining steps are lost.</li>
@@ -1268,7 +1633,7 @@ random(0, 9)    // a digit from 0 to 9</code></pre>
 
 <div class="entry" id="win">
   <h3>win()</h3>
-  <p>Ends the game, with <code>current_player</code> as the winner.</p>
+  <p>Ends the game, with <code>current_player</code> as the winner. <code>Player <em>N</em> wins!</code> is shown.</p>
   <div class="label">Errors</div>
   <ul>
     <li>It is given any arguments.</li>
@@ -1298,7 +1663,8 @@ random(0, 9)    // a digit from 0 to 9</code></pre>
   <h3>print(values...)</h3>
   <p>
     Shows its arguments on one line, separated by spaces. Any number of arguments can be given,
-    including none, which prints an empty line.
+    including none, which prints an empty line. See <a href="#own-messages">Your own messages</a>
+    for how each kind of value is shown.
   </p>
   <pre><code>print("Rolled", 4)                 // Rolled 4
 print("Player", current_player.number, "is on tile", current_player.location.number)</code></pre>
@@ -1312,7 +1678,7 @@ print("Player", current_player.number, "is on tile", current_player.location.num
   const tabs = document.querySelectorAll('.tab');
 
   function show(hash) {
-    const id = decodeURIComponent(hash.slice(1)) || 'manual';
+    const id = decodeURIComponent(hash.slice(1)) || 'start';
     let panel = document.querySelector('[data-panel="' + id + '"]');
     let target = null;
     if (!panel) {                                   // a section id such as #tiles
@@ -1327,6 +1693,134 @@ print("Player", current_player.number, "is on tile", current_player.location.num
 
   window.addEventListener('hashchange', () => show(location.hash));
   show(location.hash);
+
+  // ---------- search ----------
+  const tabNames = {};
+  tabs.forEach(t => tabNames[t.dataset.tab] = t.textContent);
+
+  // One search entry per documented item (.entry) and per section heading (h2 with an id).
+  const index = [];
+  document.querySelectorAll('[data-panel] main .entry[id]').forEach(el => {
+    const heading = el.querySelector('h2, h3');
+    index.push({ id: el.id, title: heading ? heading.textContent : el.id,
+                 text: el.textContent, tab: tabNames[el.closest('[data-panel]').dataset.panel] });
+  });
+  document.querySelectorAll('[data-panel] main h2[id]').forEach(h => {
+    let text = '';
+    for (let n = h.nextElementSibling; n && n.tagName !== 'H2' && !(n.classList && n.classList.contains('entry')); n = n.nextElementSibling) {
+      text += ' ' + n.textContent;
+    }
+    index.push({ id: h.id, title: h.textContent, text: h.textContent + text,
+                 tab: tabNames[h.closest('[data-panel]').dataset.panel] });
+  });
+  index.forEach(item => {
+    item.title = item.title.replace(/\s+/g, ' ').trim();
+    item.text = item.text.replace(/\s+/g, ' ').trim();
+    item.lowerTitle = item.title.toLowerCase();
+    item.lowerText = item.text.toLowerCase();
+  });
+
+  const input = document.getElementById('search-input');
+  const resultsBox = document.getElementById('search-results');
+  let results = [];
+  let selected = 0;
+
+  const escapeHtml = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  function highlight(text, words) {
+    let html = escapeHtml(text);
+    words.forEach(w => {
+      html = html.replace(new RegExp('(' + escapeRegex(escapeHtml(w)) + ')', 'gi'), '<mark>$1</mark>');
+    });
+    return html;
+  }
+
+  function snippet(item, words) {
+    const at = Math.max(0, item.lowerText.indexOf(words[0]));
+    const start = Math.max(0, at - 40);
+    let text = item.text.slice(start, start + 120);
+    if (start > 0) text = '…' + text;
+    if (start + 120 < item.text.length) text += '…';
+    return text;
+  }
+
+  function search(query) {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    return index
+      .filter(item => words.every(w => item.lowerText.includes(w) || item.lowerTitle.includes(w)))
+      .map(item => {
+        let score = 0;
+        words.forEach(w => {
+          if (item.lowerTitle === w) score += 10;
+          else if (item.lowerTitle.includes(w)) score += 5;
+          score += Math.min(item.lowerText.split(w).length - 1, 5);
+        });
+        return { item, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10)
+      .map(r => r.item);
+  }
+
+  function render() {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) { resultsBox.hidden = true; return; }
+    if (!results.length) {
+      resultsBox.innerHTML = '<div class="r-empty">No results for "' + escapeHtml(input.value) + '"</div>';
+    } else {
+      resultsBox.innerHTML = results.map((item, i) =>
+        '<a href="#' + item.id + '" class="' + (i === selected ? 'selected' : '') + '">' +
+          '<div class="r-title">' + highlight(item.title, words) + '<span class="r-tab">' + escapeHtml(item.tab) + '</span></div>' +
+          '<div class="r-snippet">' + highlight(snippet(item, words), words) + '</div>' +
+        '</a>').join('');
+    }
+    resultsBox.hidden = false;
+  }
+
+  function closeSearch() {
+    resultsBox.hidden = true;
+  }
+
+  function go(item) {
+    if (!item) return;
+    closeSearch();
+    input.blur();
+    if (location.hash === '#' + item.id) show(location.hash);
+    else location.hash = item.id;
+  }
+
+  input.addEventListener('input', () => {
+    results = search(input.value);
+    selected = 0;
+    render();
+  });
+  input.addEventListener('focus', () => { if (input.value.trim()) render(); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && results.length) { selected = (selected + 1) % results.length; render(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp' && results.length) { selected = (selected - 1 + results.length) % results.length; render(); e.preventDefault(); }
+    else if (e.key === 'Enter') { go(results[selected]); e.preventDefault(); }
+    else if (e.key === 'Escape') { closeSearch(); input.blur(); }
+  });
+  resultsBox.addEventListener('mousedown', e => e.preventDefault());   // keep focus while clicking
+  resultsBox.addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (!link) return;
+    e.preventDefault();
+    go(results.find(r => '#' + r.id === link.getAttribute('href')));
+  });
+  input.addEventListener('blur', closeSearch);
+
+  // press / anywhere to jump to the search box
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== input &&
+        !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
 </script>
 
 </body>

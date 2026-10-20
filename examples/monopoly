@@ -1,0 +1,926 @@
+// =====================================================================
+// MONOPOLY
+// Rules follow the Wikibooks "Monopoly/Official Rules" page.
+// Card texts are the standard US Chance and Community Chest decks.
+// Not implemented: auctions, trading, the 10% income tax option.
+// =====================================================================
+
+settings.title = "Monopoly"
+settings.min_players = 2
+settings.max_players = 8
+
+board.num_tiles = 40
+tiles[40].next_tile = 1
+
+// Globals. A function can only change a global that already exists,
+// so every global is created here first.
+started = False
+last_roll = 0
+houses_left = 32
+hotels_left = 12
+card_rule = "none"
+round = 0
+
+
+// =====================================================================
+// SMALL HELPERS
+// =====================================================================
+
+nothing_here = func():
+    return
+
+show_money = func(who):
+    print("Player " + who.number + " now has $" + who.money + ".")
+
+collect_salary = func():
+    current_player.money = current_player.money + 200
+    print("Player " + current_player.number + " collects $200 from Go.")
+    show_money(current_player)
+
+gain = func(amount):
+    current_player.money = current_player.money + amount
+    show_money(current_player)
+
+setup_players = func():
+    foreach p in players:
+        p.money = 1500
+        p.bankrupt = False
+        p.in_jail = False
+        p.jail_turns = 0
+        p.jail_cards = 0
+
+active_count = func():
+    count = 0
+    foreach p in players:
+        if not p.bankrupt:
+            count = count + 1
+    return count
+
+// how many tiles of a colour group (or "railroad" / "utility") a player owns
+count_owned = func(owner, group):
+    count = 0
+    foreach t in tiles:
+        if t.group == group and t.owner == owner:
+            count = count + 1
+    return count
+
+// True if the player owns every tile in the colour group
+owns_group = func(owner, group):
+    foreach t in tiles:
+        if t.group == group and t.owner != owner:
+            return False
+    return True
+
+// Shows buildings and mortgages on the board by changing the tile's alias:
+// [40 2H] = 2 houses, [40 Hotel] = a hotel, [40 M] = mortgaged.
+// A tile with nothing on it goes back to showing just its number.
+refresh_alias = func(tile):
+    text = "" + tile.number
+    if tile.houses == 5:
+        text = text + " Hotel"
+    else:
+        if tile.houses > 0:
+            text = text + " " + tile.houses + "H"
+    if tile.mortgaged:
+        text = text + " M"
+    if text == "" + tile.number:
+        tile.alias = none
+    else:
+        tile.alias = text
+
+// 10% interest, rounded up to a whole dollar
+interest_on = func(value):
+    interest = value / 10
+    extra = interest % 1
+    if extra > 0:
+        interest = interest - extra + 1
+    return interest
+
+// the number of the next tile ahead of the current player with this colour
+next_of_kind = func(group):
+    n = current_player.location.number
+    while True:
+        n = n + 1
+        if n > 40:
+            n = 1
+        t = tiles[n]
+        if t.group == group:
+            return n
+
+
+// =====================================================================
+// MOVING AND JAIL
+// =====================================================================
+
+// moves the current player straight to tile n and runs that tile's event
+move_to = func(n, may_collect):
+    cur = current_player.location.number
+    if may_collect and n < cur and n != 1:
+        collect_salary()
+    target = tiles[n]
+    current_player.location = target
+    print("Player " + current_player.number + " moves to " + target.label + ".")
+    land = target.on_land
+    land()
+
+send_to_jail = func():
+    print("Player " + current_player.number + " goes directly to jail. Do not pass Go.")
+    current_player.location = tiles[11]
+    current_player.in_jail = True
+    current_player.jail_turns = 0
+    endturn()
+
+// the player is already on tile 11, so leaving jail only changes their status
+leave_jail = func():
+    current_player.in_jail = False
+    current_player.jail_turns = 0
+
+pay_bail = func():
+    print("You pay $50 bail.")
+    charge(current_player, 50, none)
+    leave_jail()
+
+jail_turn = func():
+    current_player.jail_turns = current_player.jail_turns + 1
+    print("You are in jail. This is turn " + current_player.jail_turns + " of 3.")
+    if current_player.jail_cards > 0:
+        print()
+        options current_player, "How do you want to get out of jail?":
+            "Use a Get Out of Jail Free card":
+                current_player.jail_cards = current_player.jail_cards - 1
+                print("You use your Get Out of Jail Free card.")
+                leave_jail()
+                return
+            "Pay $50 bail":
+                pay_bail()
+                return
+            "Try to roll doubles":
+                print("You try to roll doubles.")
+    else:
+        print()
+        options current_player, "How do you want to get out of jail?":
+            "Pay $50 bail":
+                pay_bail()
+                return
+            "Try to roll doubles":
+                print("You try to roll doubles.")
+    d1 = random(6)
+    d2 = random(6)
+    print()
+    print("You rolled " + d1 + " and " + d2 + ".")
+    if d1 == d2:
+        print("Doubles! You are out of jail.")
+        leave_jail()
+        last_roll = d1 + d2
+        advance(d1 + d2)
+        endturn()
+    if current_player.jail_turns == 3:
+        print("That was your third try. You must pay $50 and leave jail.")
+        charge(current_player, 50, none)
+        leave_jail()
+        last_roll = d1 + d2
+        advance(d1 + d2)
+        endturn()
+    print("No doubles. You stay in jail.")
+    endturn()
+
+
+// =====================================================================
+// MONEY, DEBT AND BANKRUPTCY
+// =====================================================================
+
+// payer pays amount to creditor (none means the bank)
+charge = func(payer, amount, creditor):
+    payer.money = payer.money - amount
+    if payer.money < 0:
+        settle_debt(payer)
+    paid = amount
+    if payer.bankrupt:
+        paid = amount + payer.money
+        payer.money = 0
+        give_assets(payer, creditor)
+    if creditor != none:
+        creditor.money = creditor.money + paid
+        print("Player " + payer.number + " now has $" + payer.money + ". Player " + creditor.number + " now has $" + creditor.money + ".")
+    else:
+        if not payer.bankrupt:
+            show_money(payer)
+    if payer.bankrupt:
+        if payer == current_player:
+            endturn()
+
+// lets a player in debt sell or mortgage until they are out of debt, or give up
+settle_debt = func(payer):
+    while payer.money < 0 and (not payer.bankrupt):
+        print("Player " + payer.number + " owes $" + (0 - payer.money) + " and must raise money.")
+        print()
+        options current_player, "How will you raise the money?":
+            "Sell a house or hotel":
+                group = choose_group()
+                if group != "none":
+                    sell_in_group(payer, group)
+            "Mortgage a property":
+                group = choose_group()
+                if group != "none":
+                    mortgage_in_group(payer, group)
+            "Show my properties":
+                show_assets(payer)
+            "Declare bankruptcy":
+                payer.bankrupt = True
+
+// a bankrupt player's properties go to the creditor, or back to the bank
+give_assets = func(payer, creditor):
+    foreach t in tiles:
+        if t.owner == payer:
+            if t.houses == 5:
+                hotels_left = hotels_left + 1
+            else:
+                houses_left = houses_left + t.houses
+            t.houses = 0
+            if creditor == none:
+                t.owner = none
+                t.mortgaged = False
+            else:
+                t.owner = creditor
+            refresh_alias(t)
+    if creditor != none:
+        creditor.jail_cards = creditor.jail_cards + payer.jail_cards
+    payer.jail_cards = 0
+    print("Player " + payer.number + " is bankrupt and out of the game.")
+
+
+// =====================================================================
+// BUYING AND RENT
+// =====================================================================
+
+offer_purchase = func(tile):
+    if current_player.money < tile.price:
+        print(tile.label + " costs $" + tile.price + ", but you only have $" + current_player.money + ".")
+        return
+    print(tile.label + " costs $" + tile.price + ". You have $" + current_player.money + ".")
+    print()
+    options current_player, "Do you want to buy it?":
+        "Buy it":
+            current_player.money = current_player.money - tile.price
+            tile.owner = current_player
+            print("You bought " + tile.label + ".")
+            show_money(current_player)
+        "Do not buy it":
+            print("You did not buy " + tile.label + ".")
+
+rent_for = func(tile, rule):
+    if tile.kind == "railroad":
+        owned = count_owned(tile.owner, "railroad")
+        amount = 25
+        while owned > 1:
+            amount = amount * 2
+            owned = owned - 1
+        return amount
+    if tile.kind == "utility":
+        if rule == "utility10":
+            d1 = random(6)
+            d2 = random(6)
+            print("You roll " + d1 + " and " + d2 + " for the utility.")
+            return (d1 + d2) * 10
+        owned = count_owned(tile.owner, "utility")
+        if owned == 2:
+            return last_roll * 10
+        return last_roll * 4
+    if tile.houses == 0:
+        full = owns_group(tile.owner, tile.group)
+        if full:
+            return tile.rent_base * 2
+        return tile.rent_base
+    if tile.houses == 1:
+        return tile.rent1
+    if tile.houses == 2:
+        return tile.rent2
+    if tile.houses == 3:
+        return tile.rent3
+    if tile.houses == 4:
+        return tile.rent4
+    return tile.rent_hotel
+
+// what happens when a player lands on a property, railroad or utility
+deed_landing = func(tile):
+    rule = card_rule
+    card_rule = "none"
+    print("You landed on " + tile.label + ".")
+    if tile.owner == none:
+        offer_purchase(tile)
+        return
+    if tile.owner == current_player:
+        print("You own " + tile.label + ".")
+        return
+    if tile.mortgaged:
+        print(tile.label + " is mortgaged, so no rent is due.")
+        return
+    amount = rent_for(tile, rule)
+    if rule == "double":
+        amount = amount * 2
+    print("You owe Player " + tile.owner.number + " $" + amount + " in rent.")
+    charge(current_player, amount, tile.owner)
+
+land_on_deed = func():
+    deed_landing(current_player.location)
+
+
+// =====================================================================
+// HOUSES, HOTELS AND MORTGAGES
+// =====================================================================
+
+choose_group = func():
+    print()
+    options current_player, "Which group?":
+        "Brown: Mediterranean (2), Baltic (4)":
+            return "brown"
+        "Light blue: Oriental (7), Vermont (9), Connecticut (10)":
+            return "lightblue"
+        "Pink: St. Charles (12), States (14), Virginia (15)":
+            return "pink"
+        "Orange: St. James (17), Tennessee (19), New York (20)":
+            return "orange"
+        "Red: Kentucky (22), Indiana (24), Illinois (25)":
+            return "red"
+        "Yellow: Atlantic (27), Ventnor (28), Marvin Gardens (30)":
+            return "yellow"
+        "Green: Pacific (32), North Carolina (33), Pennsylvania (35)":
+            return "green"
+        "Dark blue: Park Place (38), Boardwalk (40)":
+            return "darkblue"
+        "Railroads: Reading (6), Pennsylvania (16), B&O (26), Short Line (36)":
+            return "railroad"
+        "Utilities: Electric Company (13), Water Works (29)":
+            return "utility"
+        "Cancel":
+            return "none"
+
+// builds one house (or a hotel) on the property with the fewest houses,
+// which keeps building even across the group
+build_in_group = func(who, group):
+    if group == "railroad" or group == "utility":
+        print("You cannot build on railroads or utilities.")
+        return
+    owned = owns_group(who, group)
+    if not owned:
+        print("You must own the whole colour group before building.")
+        return
+    best = none
+    foreach t in tiles:
+        if t.group == group:
+            if t.mortgaged:
+                print("You cannot build while a property in this group is mortgaged.")
+                return
+            if best == none:
+                best = t
+            else:
+                if t.houses < best.houses:
+                    best = t
+    if best.houses == 5:
+        print("Every property in this group already has a hotel.")
+        return
+    cost = best.house_cost
+    if who.money < cost:
+        print("Building costs $" + cost + ", but you only have $" + who.money + ".")
+        return
+    if best.houses == 4:
+        if hotels_left == 0:
+            print("The bank has no hotels left.")
+            return
+        hotels_left = hotels_left - 1
+        houses_left = houses_left + 4
+        print("You build a hotel on " + best.label + " for $" + cost + ".")
+    else:
+        if houses_left == 0:
+            print("The bank has no houses left.")
+            return
+        houses_left = houses_left - 1
+        print("You build a house on " + best.label + " for $" + cost + ".")
+    best.houses = best.houses + 1
+    who.money = who.money - cost
+    refresh_alias(best)
+    show_money(who)
+
+// sells one house (or a hotel) from the property with the most houses, for half price
+sell_in_group = func(who, group):
+    best = none
+    foreach t in tiles:
+        if t.group == group and t.owner == who:
+            if best == none:
+                best = t
+            else:
+                if t.houses > best.houses:
+                    best = t
+    if best == none:
+        print("You do not own anything in this group.")
+        return
+    if best.houses == 0:
+        print("There are no buildings to sell in this group.")
+        return
+    refund = best.house_cost / 2
+    if best.houses == 5:
+        if houses_left < 4:
+            print("The bank does not have 4 houses to replace the hotel.")
+            return
+        hotels_left = hotels_left + 1
+        houses_left = houses_left - 4
+        print("You sell the hotel on " + best.label + " for $" + refund + ".")
+    else:
+        houses_left = houses_left + 1
+        print("You sell a house on " + best.label + " for $" + refund + ".")
+    best.houses = best.houses - 1
+    who.money = who.money + refund
+    refresh_alias(best)
+    show_money(who)
+
+mortgage_in_group = func(who, group):
+    foreach t in tiles:
+        if t.group == group and t.houses > 0:
+            print("Sell every building in this group before mortgaging.")
+            return
+    found = False
+    foreach t in tiles:
+        if t.group == group and t.owner == who:
+            if not t.mortgaged:
+                found = True
+                value = t.price / 2
+                print(t.label + " can be mortgaged for $" + value + ".")
+                print()
+                options current_player, "Mortgage this property?":
+                    "Mortgage it":
+                        t.mortgaged = True
+                        who.money = who.money + value
+                        refresh_alias(t)
+                        print("You mortgaged " + t.label + ".")
+                        show_money(who)
+                    "Skip":
+                        print("You skipped " + t.label + ".")
+    if not found:
+        print("You have nothing to mortgage in this group.")
+
+unmortgage_in_group = func(who, group):
+    found = False
+    foreach t in tiles:
+        if t.group == group and t.owner == who:
+            if t.mortgaged:
+                found = True
+                value = t.price / 2
+                interest = interest_on(value)
+                cost = value + interest
+                print(t.label + " costs $" + cost + " to unmortgage.")
+                print()
+                options current_player, "Unmortgage this property?":
+                    "Unmortgage it":
+                        if who.money < cost:
+                            print("You only have $" + who.money + ".")
+                        else:
+                            t.mortgaged = False
+                            who.money = who.money - cost
+                            refresh_alias(t)
+                            print("You unmortgaged " + t.label + ".")
+                            show_money(who)
+                    "Skip":
+                        print("You skipped " + t.label + ".")
+    if not found:
+        print("You have nothing mortgaged in this group.")
+
+// prints the board with who owns each tile, its buildings, and where the players are
+print_board = func():
+    row = ""
+    foreach t in tiles:
+        cell = "[" + t.number
+        if t.owner != none:
+            cell = cell + " $" + t.owner.number
+        if t.houses == 5:
+            cell = cell + " Hotel"
+        else:
+            if t.houses > 0:
+                cell = cell + " " + t.houses + "H"
+        if t.mortgaged:
+            cell = cell + " M"
+        foreach p in players:
+            if p.location == t and (not p.bankrupt):
+                cell = cell + " P" + p.number
+        cell = cell + "]"
+        if row == "":
+            row = cell
+        else:
+            row = row + " " + cell
+        if t.number % 10 == 0:
+            print(row)
+            row = ""
+    if row != "":
+        print(row)
+    print("$2 = owned by Player 2, 3H = 3 houses, M = mortgaged, P1 = Player 1 is here")
+
+show_assets = func(who):
+    print()
+    print_board()
+    print()
+    print("Player " + who.number + " has $" + who.money + " and " + who.jail_cards + " Get Out of Jail Free card(s).")
+    foreach t in tiles:
+        if t.owner == who:
+            line = "  " + t.label
+            if t.houses == 5:
+                line = line + " (hotel)"
+            else:
+                if t.houses > 0:
+                    line = line + " (" + t.houses + " houses)"
+            if t.mortgaged:
+                line = line + " (mortgaged)"
+            print(line)
+
+manage_menu = func(who):
+    print()
+    options current_player, "What do you want to do?":
+        "Build a house or hotel":
+            group = choose_group()
+            if group != "none":
+                build_in_group(who, group)
+        "Sell a house or hotel":
+            group = choose_group()
+            if group != "none":
+                sell_in_group(who, group)
+        "Mortgage a property":
+            group = choose_group()
+            if group != "none":
+                mortgage_in_group(who, group)
+        "Unmortgage a property":
+            group = choose_group()
+            if group != "none":
+                unmortgage_in_group(who, group)
+        "Show my properties":
+            show_assets(who)
+        "Back":
+            return
+
+
+// =====================================================================
+// CARDS
+// =====================================================================
+
+pay_repairs = func(per_house, per_hotel):
+    total = 0
+    foreach t in tiles:
+        if t.owner == current_player:
+            if t.houses == 5:
+                total = total + per_hotel
+            else:
+                total = total + t.houses * per_house
+    print("Your repairs cost $" + total + ".")
+    if total > 0:
+        charge(current_player, total, none)
+
+draw_chance = func():
+    print()
+    card = random(16)
+    if card == 1:
+        print("Chance: Advance to Boardwalk.")
+        move_to(40, True)
+        return
+    if card == 2:
+        print("Chance: Advance to Go. Collect $200.")
+        move_to(1, True)
+        return
+    if card == 3:
+        print("Chance: Advance to Illinois Avenue. If you pass Go, collect $200.")
+        move_to(25, True)
+        return
+    if card == 4:
+        print("Chance: Advance to St. Charles Place. If you pass Go, collect $200.")
+        move_to(12, True)
+        return
+    if card == 5 or card == 6:
+        print("Chance: Advance to the nearest railroad. If it is owned, pay the owner twice the rent.")
+        target = next_of_kind("railroad")
+        card_rule = "double"
+        move_to(target, True)
+        return
+    if card == 7:
+        print("Chance: Advance to the nearest utility. If it is owned, roll the dice and pay the owner 10 times the roll.")
+        target = next_of_kind("utility")
+        card_rule = "utility10"
+        move_to(target, True)
+        return
+    if card == 8:
+        print("Chance: The bank pays you a dividend of $50.")
+        gain(50)
+        return
+    if card == 9:
+        print("Chance: Get Out of Jail Free. Keep this card until needed.")
+        current_player.jail_cards = current_player.jail_cards + 1
+        return
+    if card == 10:
+        print("Chance: Go back 3 spaces.")
+        target = current_player.location.number - 3
+        move_to(target, False)
+        return
+    if card == 11:
+        print("Chance: Go to jail.")
+        send_to_jail()
+    if card == 12:
+        print("Chance: Make general repairs on all your property. Pay $25 per house and $100 per hotel.")
+        pay_repairs(25, 100)
+        return
+    if card == 13:
+        print("Chance: Speeding fine. Pay $15.")
+        charge(current_player, 15, none)
+        return
+    if card == 14:
+        print("Chance: Take a trip to Reading Railroad. If you pass Go, collect $200.")
+        move_to(6, True)
+        return
+    if card == 15:
+        print("Chance: You have been elected Chairman of the Board. Pay each player $50.")
+        foreach p in players:
+            if p != current_player and (not p.bankrupt):
+                charge(current_player, 50, p)
+        return
+    print("Chance: Your building loan matures. Collect $150.")
+    gain(150)
+
+draw_chest = func():
+    print()
+    card = random(16)
+    if card == 1:
+        print("Community Chest: Advance to Go. Collect $200.")
+        move_to(1, True)
+        return
+    if card == 2:
+        print("Community Chest: Bank error in your favour. Collect $200.")
+        gain(200)
+        return
+    if card == 3:
+        print("Community Chest: Doctor's fee. Pay $50.")
+        charge(current_player, 50, none)
+        return
+    if card == 4:
+        print("Community Chest: From sale of stock you get $50.")
+        gain(50)
+        return
+    if card == 5:
+        print("Community Chest: Get Out of Jail Free. Keep this card until needed.")
+        current_player.jail_cards = current_player.jail_cards + 1
+        return
+    if card == 6:
+        print("Community Chest: Go to jail.")
+        send_to_jail()
+    if card == 7:
+        print("Community Chest: Holiday fund matures. Receive $100.")
+        gain(100)
+        return
+    if card == 8:
+        print("Community Chest: Income tax refund. Collect $20.")
+        gain(20)
+        return
+    if card == 9:
+        print("Community Chest: It is your birthday. Collect $10 from every player.")
+        foreach p in players:
+            if p != current_player and (not p.bankrupt):
+                charge(p, 10, current_player)
+        return
+    if card == 10:
+        print("Community Chest: Life insurance matures. Collect $100.")
+        gain(100)
+        return
+    if card == 11:
+        print("Community Chest: Pay hospital fees of $100.")
+        charge(current_player, 100, none)
+        return
+    if card == 12:
+        print("Community Chest: Pay school fees of $50.")
+        charge(current_player, 50, none)
+        return
+    if card == 13:
+        print("Community Chest: Receive a $25 consultancy fee.")
+        gain(25)
+        return
+    if card == 14:
+        print("Community Chest: You are assessed for street repairs. Pay $40 per house and $115 per hotel.")
+        pay_repairs(40, 115)
+        return
+    if card == 15:
+        print("Community Chest: You have won second prize in a beauty contest. Collect $10.")
+        gain(10)
+        return
+    print("Community Chest: You inherit $100.")
+    gain(100)
+
+
+// =====================================================================
+// OTHER SPACES
+// =====================================================================
+
+income_tax = func():
+    print("Income Tax: pay $200.")
+    charge(current_player, 200, none)
+
+luxury_tax = func():
+    print("Luxury Tax: pay $100.")
+    charge(current_player, 100, none)
+
+free_parking = func():
+    print("Free Parking. Nothing happens.")
+
+just_visiting = func():
+    print("You are just visiting jail.")
+
+land_on_go = func():
+    print("You landed on Go.")
+    collect_salary()
+
+
+// =====================================================================
+// BOARD SETUP
+// =====================================================================
+
+make_space = func(n, name, handler):
+    t = tiles[n]
+    t.name = name
+    t.label = name + " (tile " + n + ")"
+    t.on_land = handler
+
+// the board can only show these colours, so each group gets the closest one
+color_for = func(group):
+    if group == "brown":
+        return "brown"
+    if group == "lightblue":
+        return "cyan"
+    if group == "pink":
+        return "magenta"
+    if group == "orange":
+        return "purple"
+    if group == "red":
+        return "red"
+    if group == "yellow":
+        return "yellow"
+    if group == "green":
+        return "green"
+    return "blue"
+
+make_property = func(n, name, group, price, house_cost, base, r1, r2, r3, r4, hotel):
+    t = tiles[n]
+    t.kind = "property"
+    t.name = name
+    t.label = name + " (tile " + n + ")"
+    t.group = group
+    t.color = color_for(group)
+    t.price = price
+    t.house_cost = house_cost
+    t.rent_base = base
+    t.rent1 = r1
+    t.rent2 = r2
+    t.rent3 = r3
+    t.rent4 = r4
+    t.rent_hotel = hotel
+    t.on_land = land_on_deed
+
+make_railroad = func(n, name):
+    t = tiles[n]
+    t.kind = "railroad"
+    t.name = name
+    t.label = name + " (tile " + n + ")"
+    t.group = "railroad"
+    t.price = 200
+    t.on_land = land_on_deed
+
+make_utility = func(n, name):
+    t = tiles[n]
+    t.kind = "utility"
+    t.name = name
+    t.label = name + " (tile " + n + ")"
+    t.group = "utility"
+    t.price = 150
+    t.on_land = land_on_deed
+
+// every tile starts empty and unowned
+foreach init_tile in tiles:
+    init_tile.kind = "space"
+    init_tile.name = ""
+    init_tile.label = ""
+    init_tile.group = "none"
+    init_tile.owner = none
+    init_tile.houses = 0
+    init_tile.mortgaged = False
+    init_tile.price = 0
+    init_tile.house_cost = 0
+    init_tile.on_land = nothing_here
+
+//            tile  name                     colour       price house  base  1h    2h    3h    4h    hotel
+make_space(1, "Go", land_on_go)
+tiles[1].on_pass = collect_salary
+make_property(2,  "Mediterranean Avenue",  "brown",      60,  50,   2,   10,   30,   90,  160,  250)
+make_space(3, "Community Chest", draw_chest)
+make_property(4,  "Baltic Avenue",         "brown",      60,  50,   4,   20,   60,  180,  320,  450)
+make_space(5, "Income Tax", income_tax)
+make_railroad(6, "Reading Railroad")
+make_property(7,  "Oriental Avenue",       "lightblue", 100,  50,   6,   30,   90,  270,  400,  550)
+make_space(8, "Chance", draw_chance)
+make_property(9,  "Vermont Avenue",        "lightblue", 100,  50,   6,   30,   90,  270,  400,  550)
+make_property(10, "Connecticut Avenue",    "lightblue", 120,  50,   8,   40,  100,  300,  450,  600)
+make_space(11, "Jail", just_visiting)
+make_property(12, "St. Charles Place",     "pink",      140, 100,  10,   50,  150,  450,  625,  750)
+make_utility(13, "Electric Company")
+make_property(14, "States Avenue",         "pink",      140, 100,  10,   50,  150,  450,  625,  750)
+make_property(15, "Virginia Avenue",       "pink",      160, 100,  12,   60,  180,  500,  700,  900)
+make_railroad(16, "Pennsylvania Railroad")
+make_property(17, "St. James Place",       "orange",    180, 100,  14,   70,  200,  550,  750,  950)
+make_space(18, "Community Chest", draw_chest)
+make_property(19, "Tennessee Avenue",      "orange",    180, 100,  14,   70,  200,  550,  750,  950)
+make_property(20, "New York Avenue",       "orange",    200, 100,  16,   80,  220,  600,  800, 1000)
+make_space(21, "Free Parking", free_parking)
+make_property(22, "Kentucky Avenue",       "red",       220, 150,  18,   90,  250,  700,  875, 1050)
+make_space(23, "Chance", draw_chance)
+make_property(24, "Indiana Avenue",        "red",       220, 150,  18,   90,  250,  700,  875, 1050)
+make_property(25, "Illinois Avenue",       "red",       240, 150,  20,  100,  300,  750,  925, 1100)
+make_railroad(26, "B&O Railroad")
+make_property(27, "Atlantic Avenue",       "yellow",    260, 150,  22,  110,  330,  800,  975, 1150)
+make_property(28, "Ventnor Avenue",        "yellow",    260, 150,  22,  110,  330,  800,  975, 1150)
+make_utility(29, "Water Works")
+make_property(30, "Marvin Gardens",        "yellow",    280, 150,  24,  120,  360,  850, 1025, 1200)
+make_space(31, "Go To Jail", send_to_jail)
+make_property(32, "Pacific Avenue",        "green",     300, 200,  26,  130,  390,  900, 1100, 1275)
+make_property(33, "North Carolina Avenue", "green",     300, 200,  26,  130,  390,  900, 1100, 1275)
+make_space(34, "Community Chest", draw_chest)
+make_property(35, "Pennsylvania Avenue",   "green",     320, 200,  28,  150,  450, 1000, 1200, 1400)
+make_railroad(36, "Short Line")
+make_space(37, "Chance", draw_chance)
+make_property(38, "Park Place",            "darkblue",  350, 200,  35,  175,  500, 1100, 1300, 1500)
+make_space(39, "Luxury Tax", luxury_tax)
+make_property(40, "Boardwalk",             "darkblue",  400, 200,  50,  200,  600, 1400, 1700, 2000)
+
+
+// =====================================================================
+// TURNS
+// =====================================================================
+
+take_rolls = func():
+    doubles_count = 0
+    keep_rolling = True
+    while keep_rolling:
+        keep_rolling = False
+        d1 = random(6)
+        d2 = random(6)
+        print()
+        print("You rolled " + d1 + " and " + d2 + ".")
+        if d1 == d2:
+            doubles_count = doubles_count + 1
+            if doubles_count == 3:
+                print("Three doubles in a row!")
+                send_to_jail()
+        last_roll = d1 + d2
+        advance(d1 + d2)
+        if d1 == d2:
+            // keep showing this menu until the player chooses to roll
+            choosing = True
+            while choosing:
+                print()
+                options current_player, "You rolled doubles, so you roll again.":
+                    "Roll again":
+                        keep_rolling = True
+                        choosing = False
+                    "Manage properties first":
+                        manage_menu(current_player)
+
+gameloop = func():
+    if not started:
+        setup_players()
+        started = True
+
+    // a new round starts with player 1's turn
+    if current_player.number == 1:
+        round = round + 1
+
+    // bankrupt players are skipped; the last player standing wins
+    if current_player.bankrupt:
+        endturn()
+    remaining = active_count()
+    if remaining == 1:
+        print("Every other player is bankrupt.")
+        win()
+
+    card_rule = "none"
+    print("Round " + round + ". Player " + current_player.number + " has $" + current_player.money + ".")
+
+    if current_player.in_jail:
+        print("Player " + current_player.number + " is in jail.")
+        jail_turn()
+
+    rolled = False
+    while not rolled:
+        print()
+        options current_player, "What would you like to do?":
+            "Roll the dice":
+                take_rolls()
+                rolled = True
+            "Manage properties":
+                manage_menu(current_player)
+
+    done = False
+    while not done:
+        print()
+        options current_player, "Anything else before you end your turn?":
+            "End turn":
+                done = True
+            "Manage properties":
+                manage_menu(current_player)
