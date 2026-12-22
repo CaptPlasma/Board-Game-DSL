@@ -2,6 +2,8 @@
 
 Board Game DSL
 
+Note: Collaborator names, emails, and course identifiers have been anonymized to protect team privacy and follow academic guidelines
+
 ## Prerequisites
 
 Before building the project, ensure you have the following dependencies installed:
