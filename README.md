@@ -2,6 +2,14 @@
 
 Board Game DSL
 
+## My Contributions
+* **Parser & Direct AST Construction**:
+  Engineered a unified parser that translates token streams directly into a strongly typed Abstract Syntax Tree without an intermediate parse tree, handling full grammar validation and syntax error reporting
+* **Visitor Infrastructure & Stage Interfaces**:
+  Designed the AST Visitor pattern and so downstream passes could be developed and integrated independently and established frozen header contracts early on to expose a single clean entry-point call per stage
+* **Project Architecture & Core Delivery**:
+  Built the complete CLI driver and dependency-injected console I/O layer and led repository and build/test setup
+
 Note: Collaborator names, emails, and course identifiers have been anonymized to protect team privacy and follow academic guidelines
 
 ## Prerequisites
